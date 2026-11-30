@@ -4,7 +4,8 @@
 --   apps     the Flatpak apps, and with Tab the AppImages in the folders of
 --            `launcher.menus.appimages`; Return starts one, detached
 --   web      history, bookmarks, search and the like; anything else typed opens
---            as an address, or is searched on the first engine, in $BROWSER
+--            as an address, or is searched on the first engine, in $BROWSER,
+--            with the matching history under it, each with its site's favicon
 --   dmenu    lines handed in, and the one picked handed back
 --
 -- What they read lies in the settings under `launcher.menus`. The history is any
@@ -179,24 +180,91 @@ if [ -z "$db" ]; then
   query=$1
 fi
 [ -n "$db" ] || exit 1
-copy=$(mktemp) && cp -f "$db" "$copy" && sqlite3 -separator "$(printf '\t')" "$copy" "$query"; rm -f "$copy"]]
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+cp -f "$db" "$tmp/h.sqlite" || exit 1
+[ -f "$db-wal" ] && cp -f "$db-wal" "$tmp/h.sqlite-wal"
+icons=$(dirname "$db")/favicons.sqlite
+if [ -f "$icons" ] && [ -z "$(find "$2/.stamp" -mmin -10 2>/dev/null)" ] \
+  && { [ ! -f "$2/.stamp" ] || [ "$icons" -nt "$2/.stamp" ] || [ "$icons-wal" -nt "$2/.stamp" ]; }; then
+  mkdir -p "$2" && cp -f "$icons" "$tmp/i.sqlite" && { [ ! -f "$icons-wal" ] || cp -f "$icons-wal" "$tmp/i.sqlite-wal"; } \
+    && (cd "$2" && sqlite3 "$tmp/i.sqlite" "$3" >/dev/null) && touch "$2/.stamp"
+fi
+sqlite3 -separator "$(printf '\t')" "$tmp/h.sqlite" "$query"]]
 
-local function refresh_history()
-  morf.process.run({ "sh", "-c", HISTORY_SCRIPT, FIREFOX_QUERY, CHROMIUM_QUERY }, { max_output = 4 * 1024 * 1024 }, function(result)
+-- Each site's cached favicon written as <host>.png or <host>.svg: the one nearest
+-- 32 px, from the icons of its pages or its root /favicon.ico. Icons are joined
+-- by id and their data read once, since the page links run into the millions.
+local ICONS_QUERY = [[
+WITH pages AS (
+  SELECT t.icon_id AS id, substr(p.page_url, instr(p.page_url, '://') + 3) AS r
+  FROM moz_icons_to_pages t JOIN moz_pages_w_icons p ON p.id = t.page_id WHERE p.page_url LIKE 'http%'
+  UNION ALL SELECT id, substr(icon_url, instr(icon_url, '://') + 3) FROM moz_icons WHERE root = 1 AND icon_url LIKE 'http%'
+), hosts AS (
+  SELECT DISTINCT lower(CASE WHEN instr(r, '/') > 0 THEN substr(r, 1, instr(r, '/') - 1) ELSE r END) AS host, id FROM pages
+), typed AS (
+  SELECT h.host, i.id, i.width AS w,
+    CASE WHEN hex(substr(i.data, 1, 4)) = '89504E47' THEN 'png' WHEN instr(substr(i.data, 1, 64), '<') > 0 THEN 'svg' END AS ext
+  FROM hosts h JOIN moz_icons i ON i.id = h.id WHERE h.host <> ''
+), ranked AS (
+  SELECT host, id, ext, row_number() OVER (PARTITION BY host ORDER BY w < 32, abs(w - 32), ext = 'svg') AS n
+  FROM typed WHERE ext IS NOT NULL
+)
+SELECT count(writefile(host || '.' || ext, (SELECT data FROM moz_icons WHERE id = ranked.id))) FROM ranked WHERE n = 1;]]
+
+local function favicon_dir() return morf.paths.cache("favicons") end
+
+local favicons = {}
+
+--- The cached favicon of `url`'s site, or nil.
+function M.favicon(url)
+  local host = tostring(url or ""):match("^%a+://([^/?#]+)")
+  if not host then return nil end
+  host = host:lower()
+  if favicons[host] == nil then
+    favicons[host] = false
+    for _, ext in ipairs { "png", "svg" } do
+      local path = favicon_dir() .. "/" .. host .. "." .. ext
+      if morf.fs.exists(path) then favicons[host] = path break end
+    end
+  end
+  return favicons[host] or nil
+end
+
+local last_refresh = -math.huge
+
+local function refresh_history(force)
+  local now = morf.time.now_ms()
+  if not force and now - last_refresh < 30000 then return end
+  last_refresh = now
+  morf.process.run({ "sh", "-c", HISTORY_SCRIPT, FIREFOX_QUERY, CHROMIUM_QUERY, favicon_dir(), ICONS_QUERY },
+    { max_output = 4 * 1024 * 1024 }, function(result)
     if not (result and result.ok) then return end
+    favicons = {}
     local list = {}
     for line in tostring(result.stdout or ""):gmatch("[^\n]+") do
       local url, title = line:match("^([^\t]*)\t?(.*)$")
       if url and url ~= "" then
         local shown = url:gsub("^https?://", ""):gsub("/$", "")
+        local icon = M.favicon(url)
         list[#list + 1] = {
           id = "history:" .. #list, name = title ~= "" and title or shown,
-          description = shown, material = "history", url = url,
+          description = shown, icon = icon, material = not icon and "history" or nil, url = url,
         }
       end
     end
     history:set(list)
   end)
+end
+
+local function history_rows(query, limit)
+  local out = {}
+  for i, h in ipairs(fuzzy(history:get(), query)) do
+    if i > limit then break end
+    out[i] = { kind = "menu", id = h.id, name = h.name, description = h.description, icon = h.icon,
+      material = h.material, run = function() return browser_open(h.url) end }
+  end
+  return out
 end
 
 local web = require("web")
@@ -220,7 +288,7 @@ end
 local function go(page)
   return function()
     M.page:set(page)
-    if page == "history" then refresh_history() end
+    if page == "history" then refresh_history(true) end
     return ""
   end
 end
@@ -268,16 +336,11 @@ local function web_page(query)
     if query ~= "" then
       local exact = out[1] and out[1].name:lower():find(query:lower(), 1, true) == 1
       if exact then out[#out + 1] = typed_row(query) else table.insert(out, 1, typed_row(query)) end
+      for _, h in ipairs(history_rows(query, 100)) do out[#out + 1] = h end
     end
     return out
   elseif page == "history" then
-    local out = {}
-    for i, h in ipairs(fuzzy(history:get(), query)) do
-      if i > 200 then break end
-      out[i] = { kind = "menu", id = h.id, name = h.name, description = h.description, material = h.material,
-        run = function() return browser_open(h.url) end }
-    end
-    return out
+    return history_rows(query, 200)
   elseif page == "bookmarks" then
     local marks = require("launcher_modes.web")
     local out = {}
@@ -390,6 +453,8 @@ function M.open(source)
   if M.source:get() == "apps" then
     M.group:set(M.GROUPS[1].id)
     M.refresh_apps()
+  elseif M.source:get() == "web" then
+    refresh_history()
   end
 end
 
