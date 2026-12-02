@@ -1,7 +1,7 @@
--- build.bresilla.com builds eva on every push to main and pins it in the bresilla cache.
+-- build.bresilla.com builds each v* release of eva and pins it in the bresilla cache.
 local muros = require("muros")
 
-muros.trigger = { mode = "push", branches = { "main" }, manual = true }
+muros.trigger = { mode = "tag", branches = { "main" }, tags = { "v*" }, manual = true }
 muros.cache = {
     default = "bresilla",
     pin = true,
