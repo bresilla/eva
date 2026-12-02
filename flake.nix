@@ -85,6 +85,8 @@
             }
           );
         };
+        # What build.bresilla.com builds and pins on every push to main.
+        release = { inherit eva; };
         checks = {
           inherit eva;
           module = machine { };
