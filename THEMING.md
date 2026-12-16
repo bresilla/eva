@@ -962,7 +962,8 @@ kit, before its skins are defined. It sets `kit.tokens`:
   wallpaper's Material scheme (backgrounds from the surface containers,
   foregrounds from `onSurface`, accent from `primary`, error and destructive
   from `error`). No Material role says success or warning, so those are fixed
-  Adwaita tones for the scheme's dark or light mode. The shades are opaque:
+  Adwaita tones for the scheme's dark or light mode, the light inks darker to
+  read at 4.5:1 or more on the light surfaces. The shades are opaque:
   `surfaceContainerLowest` in dark, `surfaceDim` in light.
 - `type`: eva's size scale (`theme.size`) and fonts.
 - `shape`: radii through `kit.round`, so Tsugumori stays square.

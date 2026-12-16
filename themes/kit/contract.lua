@@ -28,13 +28,17 @@ local ROLE = {
   dim_fg = "onSurfaceVariant", track = "surfaceContainerHighest", knob = "onSurface", focus = "primary",
   info_bg = "tertiary", info = "tertiary", extra_bg = "secondary", extra = "secondary",
 }
--- Success and warning in Adwaita's tones, by the scheme's mode.
+-- Success and warning in Adwaita's tones, by the scheme's mode; the light
+-- inks darker, at 4.5:1 or more on every light surface container.
 local STATUS = {
   dark = { success_bg = "#26a269", success_fg = "#ffffff", success = "#8ff0a4",
     warning_bg = "#cd9309", warning_fg = "#000000cc", warning = "#f8e45c" },
-  light = { success_bg = "#2ec27e", success_fg = "#ffffff", success = "#1b8553",
-    warning_bg = "#e5a50a", warning_fg = "#000000cc", warning = "#9c6e03" },
+  light = { success_bg = "#2ec27e", success_fg = "#ffffff", success = "#007242",
+    warning_bg = "#e5a50a", warning_fg = "#000000cc", warning = "#875a00" },
 }
+-- The container roles an avatar takes, ground and ink, by its name.
+local AVATAR = { { "primaryContainer", "onPrimaryContainer" }, { "secondaryContainer", "onSecondaryContainer" },
+  { "tertiaryContainer", "onTertiaryContainer" } }
 -- Shades: the lowest container in dark, the dim surface in light.
 local SHADE = { shade = true, headerbar_shade = true, sidebar_shade = true, secondary_sidebar_shade = true,
   card_shade = true, popover_shade = true }
@@ -113,6 +117,27 @@ return function(kit, theme)
     return text(props)
   end
   for _, file in ipairs { "containers", "display" } do require("lib.kit.skins.default." .. file)(S, look, draw) end
+  -- The default avatar on the container pair its name hashes to, in the theme's corners.
+  local avatar, draw_text, draw_icon = S.avatar, draw.text, draw.icon
+  function S.avatar(spec)
+    local function role(n)
+      local name, h = spec.text, 0
+      if type(name) == "function" then name = name() end
+      name = tostring(name or "")
+      for i = 1, #name do h = (h * 31 + name:byte(i)) % 65521 end
+      return theme.color[AVATAR[h % #AVATAR + 1][n]]
+    end
+    local function ink() return role(2) end
+    function draw.text(props) props.color = ink return draw_text(props) end
+    function draw.icon(name, size, _, props) return draw_icon(name, size, ink, props) end
+    local ok, node = pcall(avatar, spec)
+    draw.text, draw.icon = draw_text, draw_icon
+    if not ok then error(node, 0) end
+    node.color = function() return role(1) end
+    node.gradient = function() return {} end
+    node.radius = round((spec.size or 32) / 2)
+    return node
+  end
   -- The look as kit.theme, where morf's controls read the palette.
   kit.theme = kit.theme or look
   kit.skins = kit.skins or {}
