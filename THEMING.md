@@ -951,6 +951,34 @@ Per-theme views are limited to the screen chrome: `frame` and `rail` (the
 border around the screen and the workspace strip in it). Their geometry
 (`V.insets`, `V.geometry`, rail item/gap sizes) must match across themes.
 
+## Kit contract
+
+`themes/kit/contract.lua` gives both themes morf's kit contract (morf's
+`lib/kit/contract.lua`, checked by `lib.kit.check`). `shell/kit.lua` calls
+`require("themes.kit.contract")(kit, theme)` right after building the theme's
+kit, before its skins are defined. It sets `kit.tokens`:
+
+- `colors`: Adwaita's colour names, each read live from a role of the
+  wallpaper's Material scheme (backgrounds from the surface containers,
+  foregrounds from `onSurface`, accent from `primary`, error and destructive
+  from `error`). No Material role says success or warning, so those are fixed
+  Adwaita tones for the scheme's dark or light mode. The shades are opaque:
+  `surfaceContainerLowest` in dark, `surfaceDim` in light.
+- `type`: eva's size scale (`theme.size`) and fonts.
+- `shape`: radii through `kit.round`, so Tsugumori stays square.
+- `motion`: the theme's springs, durations and standard easing (its name;
+  Material's curve stands as `out_cubic`); reduced motion zeroes the
+  springs and durations.
+
+It also gives `kit.skins` a skin for each of the contract's display widgets
+the theme draws none of, made by running morf's default `text`, `containers`
+and `display` skin files over a look built from the same palette and sizes,
+with the person's font file under the theme's face. Before this, morf fell
+back to its default kit for those, in Adwaita's colours. The look is also
+`kit.theme`, where morf's own controls read their palette (a text field's
+ink, a drawer's ground). `tests/kit_contract_spec.lua` holds both themes to
+the contract and checks that the colours follow a new scheme.
+
 ## Reference
 
 [Tsugumori](https://github.com/Aleph1-9012/Tsugumori) is the design reference.

@@ -3,6 +3,8 @@
 local theme = require("theme")
 local kit = require(theme.appearance.components)(theme)
 local widgets = require("themes.kit.widgets")
+-- The kit contract's tokens and display skins, on this theme's look.
+require("themes.kit.contract")(kit, theme)
 
 require("haptics").attach(require("lib.kit.control"))
 
