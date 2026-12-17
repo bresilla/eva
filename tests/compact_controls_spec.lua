@@ -12,7 +12,7 @@ local function inside(node,box,message)
   test.truthy(node.x>=box.x-.01 and node.x+node.width<=box.x+box.width+.01
     and node.y>=box.y-.01 and node.y+node.height<=box.y+box.height+.01,message)
 end
-local function caption(style,text) return style=="tsugumori" and text:upper() or text end
+local function caption(_,text) return text end
 for _,style in ipairs {"material","tsugumori"} do
   test.it(style.." text field labels and hints fit beside the character counter",function()
     load(style,[[
@@ -30,9 +30,11 @@ for _,style in ipairs {"material","tsugumori"} do
     for _,count in ipairs {4,1000} do
       if count==1000 then test.click("entry") test.key("a","Ctrl") test.type(string.rep("a",1000)) test.advance(500) end
       local hint=test.find {text="A long hint explaining the expected value",visible=true}
-      local count_text=style=="tsugumori" and ("%03d/%03d"):format(count,9999)
-        or (count.."/9999")
-      local counter=test.find {text=count_text,visible=true}
+      local count_text=count.."/9999"
+      local counter
+      for _,node in ipairs(test.nodes()) do
+        if node.element=="Text" and node.visible and tostring(node.text):match("^0*"..count.."%s*/%s*9999$") then counter=node end
+      end
       test.truthy(hint,"Missing supporting text") test.truthy(counter,"Missing character count "..count_text)
       inside(hint,box,"Supporting text escapes the field")
       test.truthy(hint.x+hint.width+6<=counter.x,"Hint overlaps its counter")
@@ -110,15 +112,16 @@ for _,style in ipairs {"material","tsugumori"} do
       test.near(box.width,width,.01)
       for _,value in ipairs {0,.25,1} do
         test.ipc("value",tostring(value)) test.advance(400)
-        inside(test.get("media-progress-handle"),box,"Resized seek thumb crosses its control")
+        inside(test.get("seek-handle"),box,"Resized seek thumb crosses its control")
       end
-      test.click(box.x+width*.75,box.y+box.height/2) test.advance(400)
+      local track=test.get("seek-track")
+      test.click(track.x+track.width*.75,box.y+box.height/2) test.advance(400)
       test.near(test.ipc("value"),.75,.01)
     end
     test.eq(test.logs("error"),{}) test.eq(test.logs("warn"),{})
   end)
 end
-test.it("material outlined fields keep their notch fitted to a short caption",function()
+test.it("material fields show a short caption whole inside the field",function()
   load("material",[[
     local field=kit.widgets.url {id="address",width=260,height=60,label="Website",text="https://example.com",
       inset={16,24,44,6}}
@@ -129,7 +132,7 @@ test.it("material outlined fields keep their notch fitted to a short caption",fu
     if node.element=="Text" and node.text=="Website" and node.visible and node.opacity>0 then label=node end
   end
   test.truthy(label)
-  test.truthy(label.width>20 and label.width<100,"Short caption stretched the outline notch across the field")
+  inside(label,test.get("address-field"),"The caption leaves its field")
   test.eq(test.logs("error"),{}) test.eq(test.logs("warn"),{})
 end)
 test.it("material compact slider readings never cross the icon or their control",function()

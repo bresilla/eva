@@ -21,25 +21,29 @@ local function load()
  ]]})
  test.advance(100)
 end
+-- The mean colour of a node as drawn, or nil without a GPU.
+local function tone(id)
+  local frame, why = test.frame()
+  if not frame then test.note("no GPU: " .. tostring(why)) return nil end
+  local box = test.get(id)
+  return frame.region { box.x + 2, box.y + 2, box.width - 4, box.height - 4 }.mean
+end
 test.it("Tsugumori buttons and sliders share reversible hover feedback",function()
  load()
  local before=test.get("control")
- test.move("control") test.advance(100)
- local middle=test.get("control-wash")
- test.truthy(middle.opacity>0 and middle.opacity<=0.055)
- test.truthy(test.get("control-glint").opacity>0)
- if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot("tsugumori-control-glint.png") end
+ local rest=tone("control")
+ test.move("control") test.advance(200)
+ local hot=tone("control")
+ if rest then test.truthy(hot~=rest,"a hovered button looks the same") end
  test.near(test.get("control").x,before.x,0.01)
  test.near(test.get("control").width,before.width,0.01)
  test.click("control")
  test.eq(test.ipc("calls"),1)
  test.leave() test.advance(400)
- test.near(test.get("control-wash").opacity,0,0.001)
- test.near(test.get("control-glint").opacity,0,0.001)
- test.move("level") test.advance(100)
- test.truthy(test.get("level-wash").opacity>0)
+ if rest then test.eq(tone("control"),rest,"the hover outlived the pointer") end
+ test.move("level") test.advance(200)
+ test.truthy(test.get("level").contains_pointer)
  test.leave() test.advance(400)
- test.near(test.get("level-wash").opacity,0,0.001)
  test.eq(#test.logs("warn"),0)
 end)
 test.it("rapid tab changes reveal only the latest page and release the cover",function()

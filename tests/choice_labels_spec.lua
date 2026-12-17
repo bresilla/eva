@@ -16,24 +16,31 @@ local function load(style)
   test.advance(1800)
 end
 
--- What each label measures in full, from the unseen copy each button keeps.
-local function naturals()
-  local nodes, by_handle, widths = test.nodes(), {}, {}
-  for _, node in ipairs(nodes) do by_handle[node.handle] = node end
+-- What each label measures in full, from the unseen copy its control keeps
+-- beside it (by the control's content and text), else from any copy.
+local function naturals(nodes, by_handle)
+  local mine, any = {}, {}
   for _, node in ipairs(nodes) do
     local box = by_handle[node.parent]
     if node.element == "Text" and node.opacity == 0 and box and box.width == 1 and box.height == 1 then
-      widths[node.text] = math.max(widths[node.text] or 0, node.width)
+      local key = tostring(box.parent) .. "/" .. node.text
+      mine[key] = math.max(mine[key] or 0, node.width)
+      any[node.text] = math.max(any[node.text] or 0, node.width)
     end
   end
-  return widths
+  return mine, any
 end
 
 local function cut()
-  local widths, out = naturals(), {}
-  for _, node in ipairs(test.nodes()) do
-    local full = node.element == "Text" and node.visible and widths[node.text]
-    if full and node.width < full - 1 then out[#out + 1] = node.text end
+  local nodes, by_handle, out = test.nodes(), {}, {}
+  for _, node in ipairs(nodes) do by_handle[node.handle] = node end
+  local mine, any = naturals(nodes, by_handle)
+  for _, node in ipairs(nodes) do
+    if node.element == "Text" and node.visible then
+      local box = by_handle[node.parent]
+      local full = (box and mine[tostring(box.parent) .. "/" .. node.text]) or any[node.text]
+      if full and node.width < full - 1 then out[#out + 1] = node.text end
+    end
   end
   return out
 end

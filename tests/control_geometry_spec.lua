@@ -24,12 +24,12 @@ for _,style in ipairs {"material","tsugumori"} do
           seek=function(v) seeks=seeks+1 value:set(v) end}}
       morf.ipc.state=function() return {value=value:get(),seeks=seeks} end
     ]])
-    local box=test.get("direct-seek")
+    local box,track=test.get("direct-seek"),test.get("direct-seek-track")
     local y=box.y+box.height/2
-    test.press(box.x+box.width*.2,y)
-    local x=box.x+box.width*.8
+    test.press(track.x+track.width*.2,y)
+    local x=track.x+track.width*.8
     test.move(x,y) test.advance(16)
-    local handle=test.get("media-progress-handle")
+    local handle=test.get("direct-seek-handle")
     test.near(handle.x+handle.width/2,x,1,"Seeking thumb lags behind the hand")
     test.eq(test.ipc("state").seeks,0)
     test.release(x,y) test.advance(400)
@@ -84,7 +84,7 @@ for _,style in ipairs {"material","tsugumori"} do
     for _,value in ipairs {0,1} do
       test.ipc("value",tostring(value)) test.advance(1800)
       inside(test.get("plain-handle"),test.get("plain"),"Slider thumb crosses its edge")
-      inside(test.get("media-progress-handle"),test.get("seek"),"Seek thumb crosses its edge")
+      inside(test.get("seek-handle"),test.get("seek"),"Seek thumb crosses its edge")
     end
     test.eq(#test.logs("error"),0)
   end)

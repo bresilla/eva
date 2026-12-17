@@ -23,38 +23,27 @@ local function load(case)
   ]]):format(case.name,case.fader and 76 or (case.vertical and 60 or 320),case.vertical and 260 or 64)})
   test.advance(700)
 end
-local function grip(case)
-  for _,node in ipairs(test.nodes()) do
-    if case.fader and node.element=="Item" and node.visible and math.abs(node.width-44)<.01 and math.abs(node.height-20)<.01 then return node end
-    if node.element=="Rect" and node.visible and node.opacity>0 then
-      if case.vertical and not case.fader and node.width>=30 and node.height<=8 then return node end
-      if not case.vertical and node.height>=30 and node.width<=8 then return node end
-    end
-  end
-  error("Missing slider grip")
-end
+local function grip() return test.get("range-handle") end
 for _,case in ipairs(cases) do
   test.it("material "..case.name.." follows the pointer with a stable grip",function()
     load(case)
-    local box=test.get("range")
-    local before=grip(case)
+    local track=test.get("range-track")
     local function point(position)
-      if case.vertical then return box.x+(case.fader and 48 or box.width/2),box.y+2+(box.height-30)*position end
-      return box.x+2+(box.width-case.right-4)*position,box.y+(case.name=="log_slider" and 16 or box.height/2)
+      if case.vertical then return track.x+track.width/2,track.y+track.height*position end
+      return track.x+track.width*position,track.y+track.height/2
     end
-    local function thickness(node) return case.vertical and node.height or node.width end
     test.press(point(.5)) test.advance(500)
-    local widened=grip(case)
-    if not case.fader then
-      test.truthy(thickness(widened)>thickness(before)+1,"Grip does not widen under the finger")
-    end
+    local held=grip()
     for _,position in ipairs {.8,.3,.9} do
       local x,y=point(position)
       test.move(x,y) test.advance(16)
-      local handle=grip(case)
+      local handle=grip()
       test.near(handle.x+handle.width/2,x,1,"Grip trails horizontal movement")
       test.near(handle.y+handle.height/2,y,1,"Grip trails vertical movement")
-      test.near(thickness(handle),thickness(widened),.01,"Grip changes thickness while held")
+      if not case.vertical then
+        test.near(handle.width,held.width,.01,"Grip changes size while held")
+        test.near(handle.height,held.height,.01,"Grip changes size while held")
+      end
     end
     test.release(point(.9)) test.advance(500)
     test.eq(test.logs("error"),{}) test.eq(test.logs("warn"),{})

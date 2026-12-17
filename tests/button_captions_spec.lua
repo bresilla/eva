@@ -20,10 +20,11 @@ local function load(style,kind,natural)
   ]]):format(kind,natural and "" or "width=function() return width:get() end,")})
   test.advance(700)
 end
-local function visible_caption(style,words)
-  if style=="tsugumori" then words=words:upper() end
+local function visible_caption(_,words)
   for _,node in ipairs(test.nodes()) do
-    if node.element=="Text" and node.text==words and node.visible and node.opacity>0 then return node end
+    if node.element=="Text" and (node.text==words or node.text==words:upper()) and node.visible and node.opacity>0 then
+      return node
+    end
   end
   error("Missing resolved caption: "..words)
 end

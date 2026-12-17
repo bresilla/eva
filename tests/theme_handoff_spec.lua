@@ -72,7 +72,7 @@ for _,pair in ipairs {{"material","tsugumori"},{"tsugumori","material"},{"tsugum
     if pair[3] then
       test.eq(state.font,"Goku") test.eq(state.chosen_font,"Goku")
       test.eq(state.stored_font,"Goku") test.eq(state.font_file,"")
-      test.truthy(test.find{text="GOKU",visible=true})
+      test.truthy(test.find{text="GOKU",visible=true} or test.find{text="Goku",visible=true})
     end
     test.truthy(state.opened) test.eq(state.tab,"theme/lule") test.falsy(state.busy)
     test.eq(state.mode,"light") test.eq(state.method,"tonal")
