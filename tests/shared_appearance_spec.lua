@@ -87,6 +87,20 @@ test.it("leaves a fixture's file where it is", function()
   test.eq(morf.fs.exists(dir .. "/config/morf/appearance.json"), false)
 end)
 
+test.it("hands the scheme's source colour to morf as the seed", function()
+  local dir = fresh("seed")
+  write(dir .. "/eva.json", {})
+  test.load("../shell/init.lua", { env = { EVA_APPEARANCE = dir .. "/eva.json", MORF_APPEARANCE = dir .. "/morf.json",
+    EVA_SETTINGS = "/nonexistent/eva.json" }, source = [[
+      morf.ipc.follow = function(source) require("palette").follow(source, nil, "dark") return true end
+      return require("morf.ui").Item { width = 10, height = 10 }
+    ]] })
+  test.ipc("follow", "#3366cc")
+  local saved = read(dir .. "/morf.json")
+  test.eq(saved.seed, "#3366cc")
+  test.eq(saved.palette_variant, "tonal_spot")
+end)
+
 test.it("gives the greeter the person's skin through the public file", function()
   local dir = fresh("greet")
   write(dir .. "/scale.json", { zoom = 0, skin = "tsugumori", scheme = "light", mode = "light" })

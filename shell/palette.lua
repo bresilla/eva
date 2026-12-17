@@ -86,8 +86,10 @@ function M.apply_lule(tool)
   end
 end
 
---- Puts every role of scheme `s` in place.
+--- Puts every role of scheme `s` in place, and its source colour in the
+--- appearance every morf process reads.
 function M.apply(s)
+  require("themes.appearance").seed(s.source, config.get("theme.variant"))
   s = sharpened(s)
   for name in pairs(roles) do
     if s[name] ~= nil then M.color[name] = s[name] end

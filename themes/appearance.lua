@@ -58,6 +58,25 @@ function M.wrap(own, known)
   return handle
 end
 
+--- Puts a scheme's source colour and variant in morf's file, so every morf
+--- process grows its palette from the colour eva shows. Reads the file, not
+--- the appearance, so the effect calling it follows nothing new.
+function M.seed(color, variant)
+  local appearance = M.shared()
+  if not appearance or color == nil then return end
+  local ok, hex = pcall(function() return morf.color(color):hex() end)
+  if not ok then return end
+  variant = variant ~= "" and variant or "tonal_spot"
+  local path = appearance.files().user
+  local held = {}
+  if morf.fs.exists(path) then
+    local fine, value = pcall(function() return morf.json.decode(morf.fs.read(path)) end)
+    if fine and type(value) == "table" then held = value end
+  end
+  if held.seed == hex and (held.palette_variant or "tonal_spot") == variant then return end
+  save(appearance, { seed = hex, palette_variant = variant })
+end
+
 --- Keeps `values` (eva's keys) in the file the scale shares, under eva's
 --- names and morf's, for a greeter reading it as either.
 function M.share(values)
