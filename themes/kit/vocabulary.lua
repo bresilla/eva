@@ -117,6 +117,13 @@ end
 --- Registers the vocabulary, its defaults drawn by `material` (Material's
 --- skins in eva's live colours, by name, else its archetype's, which knows
 --- the name): every desktop name morf has no drawing of its own for.
+--- Whether `name` is one of eva's own widgets (themes.kit.widgets NAMES).
+local desktop
+function M.desktop(name)
+  desktop = desktop or archetypes()
+  return desktop[name] ~= nil
+end
+
 function M.register(material)
   local group, core = archetypes(), {}
   local skin = require("lib.kit.skin")

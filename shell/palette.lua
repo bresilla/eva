@@ -48,7 +48,7 @@ end
 local function skinned(s)
   local themes = package.loaded["themes"]
   local skin = type(themes) == "table" and themes.current and themes.current.skin
-  if not skin then return s end
+  if not skin or themes.current.own then return s end
   return require("themes.desk.palette")(skin, s)
 end
 

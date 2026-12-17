@@ -9,8 +9,15 @@ docs/UI.md, "Skins", describes the package itself.
 
 | skin | how eva draws the desktop |
 |---|---|
-| `material`, `tsugumori` | eva's own themes, `themes/material` and `themes/tsugumori` |
+| `material`, `tsugumori` | eva's own themes, each over morf's package of the same id (`skin = "<id>", own = true` in its manifest). eva's drawings and the desktop's parts draw, in the wallpaper's scheme: `themes/<id>/components.lua`, its skins, lock, greeter, battery, rail and frame, and `themes/kit/contract.lua`'s tokens and display widgets. morf's package draws only a control that neither eva's skins nor its archetype's draw, made the first time one is drawn; eva's skins cover all twelve of morf's archetypes, so today that is none. |
 | any other package (`base`, `adwaita`, `pixel`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
+
+eva's own two keep their control drawings. Drawn by morf's packages instead,
+78 of eva's specs failed: the sliders' grips, media seek bars, faders, press
+feel, panel budgets and display widgets in the scheme's colours are the
+desktop's own. Linking eva's skin to the package's along morf's skin chain
+cost every control's lookup enough to put Tsugumori's panels over
+`tests/cost_spec.lua`'s budgets, so the stand-ins sit in eva's own table.
 
 - `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
   - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale`), else by Material's drawing;
