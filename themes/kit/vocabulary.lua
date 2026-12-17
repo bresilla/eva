@@ -53,6 +53,31 @@ M.ALIAS = {
   tree_node = { "tree_expander" }, split_pane = { "paned" }, tab_pages = { "tab_view" },
 }
 
+--- The desktop's own parts a package may draw, as `desk_<part>` among its
+--- drawings, called as the kit calls Material's: `heading(props, extras)`
+--- (a ui.Text's props; `extras` eva's own: level, active, scope, ..., and
+--- `ink`, the colour a filled ground asks for, which a heading should take),
+--- `subtitle`, `section_label`, `menu_label` and `card` (a ui.Text's or a
+--- ui.Rect's props), `gauge(spec)`, `meter(spec)`, `decor(name, spec)`, and
+--- the views `frame` and `rail` (what `themes.view` returns for them).
+M.PARTS = { "heading", "subtitle", "section_label", "menu_label", "card", "gauge", "meter", "decor", "frame", "rail" }
+
+local EXTRAS = { "active", "reveal_delay", "scope", "level", "ink", "decode_lead", "decode_stagger", "viewport",
+  "still", "morph" }
+
+--- Part `name` as the package draws it (`own`), in the kit's place.
+function M.part(name, own)
+  if name ~= "heading" then return own end
+  return function(props)
+    local extras = {}
+    for _, key in ipairs(EXTRAS) do extras[key], props[key] = props[key], nil end
+    if not extras.still then
+      props.accessible_role, props.accessible = "heading", { level = extras.level == "section" and 2 or 1 }
+    end
+    return own(props, extras)
+  end
+end
+
 -- What a layout draws itself: Material's keyboard ring alone, as Material has it.
 local OWN = { area = true, segment = true, shield = true }
 local HOLDS_OWN = { "Press", "Disclosure", "Plane", "Control" }
@@ -104,12 +129,14 @@ function M.register(material)
   for name in pairs(group) do
     if not core[name] then widgets[#widgets + 1] = name end
   end
+  for _, part in ipairs(M.PARTS) do widgets[#widgets + 1] = "desk_" .. part end
   table.sort(widgets)
   skin.vocabulary("desktop", { widgets = widgets, names = M.ROLES, draw = { function(S)
     for _, name in ipairs(widgets) do
       local a = M.ALIAS[name]
+      if group[name] == nil then a = false end
       if a then S[name] = alias(S, group[name], a[1], a[2])
-      else S[name] = material[name] or material[group[name]] end
+      elseif group[name] then S[name] = material[name] or material[group[name]] end
     end
   end } })
   return widgets

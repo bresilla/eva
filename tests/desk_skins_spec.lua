@@ -11,7 +11,7 @@ local PROBE = morf.paths.shell("fixtures/skins/probe")
 local function install_probe()
   local site = morf.env("XDG_DATA_HOME") .. "/morf/site/skins/probe"
   morf.fs.mkdir(site, { parents = true })
-  for _, name in ipairs { "skin.lua", "palette.lua", "tokens.lua", "motion.lua", "draw.lua" } do
+  for _, name in ipairs { "skin.lua", "palette.lua", "tokens.lua", "motion.lua", "draw.lua", "desk.lua" } do
     morf.fs.write(site .. "/" .. name, morf.fs.read(PROBE .. "/" .. name))
   end
 end
@@ -53,6 +53,19 @@ test.it("gives the lock the package's colours", function()
 end)
 
 install_probe()
+test.it("takes a part of the desktop a package draws", function()
+  for _, skin in ipairs { "probe", "base" } do
+    test.load("../shell/init.lua", { env = env(skin), source = [[
+      local heading = require("kit").heading { id = "probe-heading", text = "Weather", level = "section",
+        scope = "dashboard" }
+      return require("morf.ui").Item { width = 200, height = 40, heading }
+    ]] })
+    test.settle(30)
+    test.eq(test.get("probe-heading").text, skin == "probe" and "| WEATHER" or "Weather")
+    quiet(skin)
+  end
+end)
+
 for _, skin in ipairs(SKINS) do
   test.describe(skin, function()
     test.it("draws every surface", function()

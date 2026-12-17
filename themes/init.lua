@@ -106,6 +106,8 @@ end
 -- A theme may reuse another theme's individual views while replacing others,
 -- and draws `themes/layouts/views` for the rest; a name with neither is an error.
 function M.view(name)
+  local drawn = M.current.drawn and M.current.drawn["desk_" .. name]
+  if drawn ~= nil then return drawn end
   local selected, seen = M.current, {}
   while selected do
     assert(not seen[selected.id], "Visual theme inheritance cycle")
