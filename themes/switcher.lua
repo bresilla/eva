@@ -17,7 +17,7 @@ local mode = session.transition and session.transition.mode or "wipe"
 local FEATHER, COVER, REVEAL = 80, 220, 380
 local requested = false
 local function resolve(target)
-  if target == "material" or target == "tsugumori" then return target, themes.font or "" end
+  if type(target) == "string" and target:match("^[a-z][a-z0-9_]*$") then return target, themes.font or "" end
   if type(target) == "string" and target:sub(1,5) == "font:" then
     local family = target:sub(6)
     if fonts.fit(family) then return themes.current.id, family end
@@ -194,6 +194,19 @@ function M.start(check)
     if target and (not require("services").here()) then return end
     if target then return M.request(target) end
     return {theme=themes.current.id,font=themes.font or "",busy=M.busy:get(),message=M.message:get(),output=own}
+  end
+  -- A skin chosen in morf's appearance from elsewhere is switched to here.
+  local shared=require("themes.appearance").shared()
+  if shared then
+    shared.on_change(function(changed)
+      for _,name in ipairs(changed) do
+        if name=="skin" then
+          local skin=shared.get("skin")
+          if shared.stated("skin") and skin~=themes.current.id and not themes.problem(skin) then M.request(skin) end
+          return
+        end
+      end
+    end)
   end
   -- An authentication request arriving during the covering animation cancels it.
   morf.effect("eva.appearance.guard",function()

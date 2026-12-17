@@ -22,6 +22,11 @@ local PROBE = [[
   morf.ipc.theme = function() return themes.current.id end
   morf.ipc.mode = function(value) require("themes.color_mode").set(value) return true end
   morf.ipc.set = function(key, value) return require("config").set(key, value) end
+  morf.ipc.list = function()
+    local ids = {}
+    for _, entry in ipairs(themes.list()) do ids[#ids + 1] = entry.id end
+    return table.concat(ids, " ")
+  end
   return require("morf.ui").Item { width = 10, height = 10 }
 ]]
 
@@ -58,10 +63,10 @@ test.it("reads morf's file where it states a field", function()
   test.eq(test.ipc("get", "density"), "spacious")
 end)
 
-test.it("keeps eva's own where morf's names a skin eva does not draw", function()
+test.it("keeps eva's own where morf's names a skin nothing draws", function()
   local dir = fresh("unknown")
   write(dir .. "/eva.json", { theme = "tsugumori" })
-  write(dir .. "/morf.json", { skin = "adwaita" })
+  write(dir .. "/morf.json", { skin = "nowhere" })
   load("shell", { EVA_APPEARANCE = dir .. "/eva.json", MORF_APPEARANCE = dir .. "/morf.json" })
   test.eq(test.ipc("get", "theme"), "tsugumori")
 end)
@@ -99,6 +104,34 @@ test.it("hands the scheme's source colour to morf as the seed", function()
   local saved = read(dir .. "/morf.json")
   test.eq(saved.seed, "#3366cc")
   test.eq(saved.palette_variant, "tonal_spot")
+end)
+
+test.it("lists eva's themes, then each package of another id", function()
+  local dir = fresh("list")
+  load("shell", { EVA_APPEARANCE = dir .. "/eva.json", MORF_APPEARANCE = dir .. "/morf.json" })
+  local ids = test.ipc("list")
+  test.eq(ids:sub(1, 19), "material tsugumori ")
+  for _, id in ipairs { "base", "adwaita", "pixel" } do test.truthy(ids:find(" " .. id, 1, true), id) end
+  local _, twice = ids:gsub("material", "")
+  test.eq(twice, 1)
+end)
+
+test.it("switches to a skin chosen in morf's file", function()
+  local dir = fresh("follow")
+  local shared = dir .. "/morf.json"
+  write(shared, { skin = "material" })
+  test.load("../shell/init.lua", { size = { 1920, 1080 }, env = { EVA_DRY_RUN = "1", HYPRLAND_INSTANCE_SIGNATURE = false,
+    EVA_APPEARANCE = dir .. "/eva.json", MORF_APPEARANCE = shared, EVA_SETTINGS = "/nonexistent/eva.json" }, source = [[
+      require("services").here = function() return true end
+      require("init")
+      morf.reload = function() end
+      morf.broadcast = function() return false end
+      morf.ipc.target = function() return require("themes").current.id, require("themes.session").snapshot().target or "" end
+    ]] })
+  test.advance(400)
+  test.eq(test.ipc("target"), "material")
+  write(shared, { skin = "pixel" })
+  test.wait(function() return select(2, test.ipc("target")) == "pixel" end, 3000, "the shell did not switch to pixel")
 end)
 
 test.it("gives the greeter the person's skin through the public file", function()

@@ -11,7 +11,7 @@ require("haptics").attach(require("lib.kit.control"))
 -- The theme's skins draw the kit's archetypes (lib.kit.skin).
 if kit.skins then
   local skin = require("lib.kit.skin")
-  skin.define(theme.appearance.id, { skins = kit.skins, defaults = kit.skin_defaults })
+  skin.define(theme.appearance.id, { skins = kit.skins, defaults = kit.skin_defaults, motion = kit.skin_motion })
   skin.use(theme.appearance.id)
 end
 

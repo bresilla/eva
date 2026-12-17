@@ -43,7 +43,14 @@ local function needs(package)
 end
 function M.load(name)
   assert(type(name) == "string" and name:match("^[a-z][a-z0-9_]*$"), "Invalid visual theme name")
-  local package = require("themes." .. name .. ".manifest")
+  local own, package = pcall(require, "themes." .. name .. ".manifest")
+  -- No theme of eva's own: a morf skin package draws the desktop (themes.desk).
+  if not own then
+    if not tostring(package):find("`themes." .. name .. ".manifest` is not available", 1, true) then error(package, 0) end
+    local why
+    package, why = require("themes.desk").manifest(name)
+    if not package then error("No visual theme " .. name .. ": " .. tostring(why), 0) end
+  end
   assert(package.api == 1 and package.id == name, "Incompatible visual theme: " .. name)
   assert(type(package.tokens) == "table" and type(package.components) == "string", "Incomplete visual theme: " .. name)
   local refused = needs(package)
@@ -77,6 +84,23 @@ if M.refused then
   requested = "material"
 end
 M.current = M.load(requested)
+--- Every theme that can be chosen, `{ id, name }`: eva's own, then each
+--- morf skin package of another id that this engine can draw.
+function M.list()
+  local out, seen = {}, {}
+  for _, id in ipairs { "material", "tsugumori" } do
+    if not M.problem(id) then
+      out[#out + 1], seen[id] = { id = id, name = M.load(id).name or id }, true
+    end
+  end
+  local ok, list = pcall(function() return require("lib.kit.skin_package").list() end)
+  for _, entry in ipairs(ok and list or {}) do
+    if not seen[entry.id] and not entry.problem then
+      out[#out + 1], seen[entry.id] = { id = entry.id, name = entry.name or entry.id }, true
+    end
+  end
+  return out
+end
 -- A theme may reuse another theme's individual views while replacing others.
 -- This is explicit inheritance, not an implicit fallback for misspelled files.
 function M.view(name)

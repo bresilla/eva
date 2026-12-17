@@ -44,12 +44,20 @@ local function source_setting()
   return pcall(morf.color, source) and source or "auto"
 end
 
+-- Under a skin package (themes.desk), its roles in the scheme's place.
+local function skinned(s)
+  local themes = package.loaded["themes"]
+  local skin = type(themes) == "table" and themes.current and themes.current.skin
+  if not skin then return s end
+  return require("themes.desk.palette")(skin, s)
+end
+
 local function initial()
   local source = source_setting()
   if source == "" or source == "wallpaper" or source == "auto" or source == "lule" then
     source = M.FALLBACK_SOURCE
   end
-  return material.scheme(source, { variant = config.get("theme.variant"), mode = color_mode.resolve() })
+  return skinned(material.scheme(source, { variant = config.get("theme.variant"), mode = color_mode.resolve() }))
 end
 
 local roles = {}
@@ -90,7 +98,7 @@ end
 --- appearance every morf process reads.
 function M.apply(s)
   require("themes.appearance").seed(s.source, config.get("theme.variant"))
-  s = sharpened(s)
+  s = sharpened(skinned(s))
   for name in pairs(roles) do
     if s[name] ~= nil then M.color[name] = s[name] end
   end

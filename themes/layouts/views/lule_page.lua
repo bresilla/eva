@@ -303,10 +303,10 @@ function M.build(state, width)
       group = "lule-method", on_clicked = function() state.set_method(method) end,
       selected = function() return state.method:get() == method end }
   end
-  for _, style in ipairs { { "material", "Material" }, { "tsugumori", "Tsugumori" } } do
-    styles[#styles + 1] = { id = "lule-theme-" .. style[1], label = style[2], group = "lule-theme",
-      on_clicked = function() appearance.request(style[1]) end,
-      selected = function() return require("themes").current.id == style[1] end }
+  for _, style in ipairs(require("themes").list()) do
+    styles[#styles + 1] = { id = "lule-theme-" .. style.id, label = style.name, group = "lule-theme",
+      on_clicked = function() appearance.request(style.id) end,
+      selected = function() return require("themes").current.id == style.id end }
   end
   local font = button { id = "lule-font", icon = "expand_more", width = ci,
     label = function() local name = require("themes").font return name and name ~= "" and name or "Theme default" end,
