@@ -9,15 +9,18 @@ docs/UI.md, "Skins", describes the package itself.
 
 | skin | how eva draws the desktop |
 |---|---|
-| `material`, `tsugumori` | eva's own themes, each over morf's package of the same id (`skin = "<id>", own = true` in its manifest). eva's drawings and the desktop's parts draw, in the wallpaper's scheme: `themes/<id>/components.lua`, its skins, lock, greeter, battery, rail and frame, and `themes/kit/contract.lua`'s tokens and display widgets. morf's package draws only a control that neither eva's skins nor its archetype's draw, made the first time one is drawn; eva's skins cover all twelve of morf's archetypes, so today that is none. |
+| `material`, `tsugumori` | eva's own themes, each morf's package of the same id in the wallpaper's scheme (`skin = "<id>", own = true` in its manifest). The package gives the kit's tokens, the display widgets, morf's own widgets and the motion verbs; eva's widgets keep the theme's drawings (`themes/<id>/skins.lua`, through `themes/desk/extend.lua`); the desktop's parts are the shared kit (`themes/desk/kit.lua`), or Tsugumori's own (`themes/tsugumori/desk.lua`), with its lock, greeter, battery, rail and frame. |
 | any other package (`base`, `adwaita`, `pixel`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
 
-eva's own two keep their control drawings. Drawn by morf's packages instead,
-78 of eva's specs failed: the sliders' grips, media seek bars, faders, press
-feel, panel budgets and display widgets in the scheme's colours are the
-desktop's own. Linking eva's skin to the package's along morf's skin chain
-cost every control's lookup enough to put Tsugumori's panels over
-`tests/cost_spec.lua`'s budgets, so the stand-ins sit in eva's own table.
+Under eva's own two, eva's widgets keep the theme's drawings. Drawn by
+morf's packages instead, 72 of eva's specs failed: the sliders' grips, media
+seek bars, faders, captions, press feel and panel budgets are the desktop's
+own. Every one of eva's widgets is drawn by one side, so a form or a menu
+never mixes two looks. `themes/desk/colours.lua` gives the package the
+wallpaper's scheme as its palette (Adwaita's names and morf's roles, live);
+`themes/desk/extend.lua`, run after the package's own drawings, puts eva's
+drawings under each of eva's widget names and archetypes and the avatar on
+the scheme's container roles.
 
 - `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
   - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale`), else by Material's drawing;
@@ -985,7 +988,7 @@ Rules:
    theme-specific shapes in a layout. A layout may compose kit calls into
    bigger pieces (see `themes/layouts/parts.lua`), and may place, size and
    group them freely: that arrangement is shared by every theme.
-2. **No theme uses another theme's style code.** A theme's `components.lua`,
+2. **No theme uses another theme's style code.** A theme's desktop kit,
    `motion.lua`, tokens, auth style, frame and rail never `require` another
    theme's modules. Non-visual helpers live in `themes/kit_common.lua`
    (numbers, bytes, clamp, collect, signal plumbing) and may be shared.
@@ -1005,32 +1008,26 @@ border around the screen and the workspace strip in it). Their geometry
 
 ## Kit contract
 
-`themes/kit/contract.lua` gives both themes morf's kit contract (morf's
-`lib/kit/contract.lua`, checked by `lib.kit.check`). `shell/kit.lua` calls
-`require("themes.kit.contract")(kit, theme)` right after building the theme's
-kit, before its skins are defined. It sets `kit.tokens`:
+morf's package of the theme's skin gives the kit contract (morf's
+`lib/kit/contract.lua`, checked by `lib.kit.check`): `themes/desk/components.lua`
+makes it and sets `kit.tokens`, `kit.theme` and `kit.skins` from it.
+Under eva's own two the package paints in the wallpaper's scheme
+(`themes/desk/colours.lua`):
 
-- `colors`: Adwaita's colour names, each read live from a role of the
-  wallpaper's Material scheme (backgrounds from the surface containers,
-  foregrounds from `onSurface`, accent from `primary`, error and destructive
-  from `error`). No Material role says success or warning, so those are fixed
-  Adwaita tones for the scheme's dark or light mode, the light inks darker to
-  read at 4.5:1 or more on the light surfaces. The shades are opaque:
-  `surfaceContainerLowest` in dark, `surfaceDim` in light.
-- `type`: eva's size scale (`theme.size`) and fonts.
-- `shape`: radii through `kit.round`, so Tsugumori stays square.
-- `motion`: the theme's springs, durations and standard easing (its name;
-  Material's curve stands as `out_cubic`); reduced motion zeroes the
-  springs and durations.
+- Adwaita's colour names and morf's roles, each read live from a role of
+  the wallpaper's Material scheme (backgrounds from the surface containers,
+  foregrounds from `onSurface`, accent from `primary`, error and
+  destructive from `error`). No Material role says success or warning, so
+  those are fixed Adwaita tones for the scheme's dark or light mode, the
+  light inks darker to read at 4.5:1 or more on the light surfaces. The
+  shades are opaque: `surfaceContainerLowest` in dark, `surfaceDim` in
+  light.
+- A name the scheme has none of is the package's own palette's.
 
-It also gives `kit.skins` a skin for each of the contract's display widgets
-the theme draws none of, made by running morf's default `text`, `containers`
-and `display` skin files over a look built from the same palette and sizes,
-with the person's font file under the theme's face. Before this, morf fell
-back to its default kit for those, in Adwaita's colours. The look is also
-`kit.theme`, where morf's own controls read their palette (a text field's
-ink, a drawer's ground). `tests/kit_contract_spec.lua` holds both themes to
-the contract and checks that the colours follow a new scheme.
+The package's display widgets draw in those colours, and an avatar takes
+the container pair its name hashes to, in the theme's corners.
+`tests/kit_contract_spec.lua` holds both themes to the contract and checks
+that the colours follow a new scheme.
 
 ## Reference
 

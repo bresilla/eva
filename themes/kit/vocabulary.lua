@@ -114,17 +114,11 @@ local function alias(S, archetype, target, added)
   end
 end
 
---- Registers the vocabulary, its defaults drawn by `material` (Material's
+--- Registers the vocabulary, its defaults drawn by `material` (a theme's
 --- skins in eva's live colours, by name, else its archetype's, which knows
---- the name): every desktop name morf has no drawing of its own for.
---- Whether `name` is one of eva's own widgets (themes.kit.widgets NAMES).
-local desktop
-function M.desktop(name)
-  desktop = desktop or archetypes()
-  return desktop[name] ~= nil
-end
-
-function M.register(material)
+--- the name): every desktop name morf has no drawing of its own for, each
+--- drawn as morf's widget of its kind unless `plain`.
+function M.register(material, plain)
   local group, core = archetypes(), {}
   local skin = require("lib.kit.skin")
   for _, vocabulary in ipairs(skin.vocabularies()) do
@@ -141,7 +135,7 @@ function M.register(material)
   skin.vocabulary("desktop", { widgets = widgets, names = M.ROLES, draw = { function(S)
     for _, name in ipairs(widgets) do
       local a = M.ALIAS[name]
-      if group[name] == nil then a = false end
+      if group[name] == nil or plain then a = false end
       if a then S[name] = alias(S, group[name], a[1], a[2])
       elseif group[name] then S[name] = material[name] or material[group[name]] end
     end
