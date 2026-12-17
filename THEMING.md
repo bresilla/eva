@@ -1,3 +1,47 @@
+# Skins
+
+One skin for the whole system. morf's appearance file
+(`~/.config/morf/appearance.json`, field `skin`) names it, and the shell,
+the lock, the greeter and every morf application draw in it. A skin is a morf
+skin package, a folder `skins/<id>/` holding a `skin.lua` on a module path:
+morf's library, `~/.local/share/morf/site`, or `$XDG_DATA_DIRS`. morf's
+docs/UI.md, "Skins", describes the package itself.
+
+| skin | how eva draws the desktop |
+|---|---|
+| `material`, `tsugumori` | eva's own themes, `themes/material` and `themes/tsugumori` |
+| any other package (`base`, `adwaita`, `pixel`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
+
+- `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
+  - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale`), else by Material's drawing;
+  - its Material colour names, mapped onto morf's roles.
+- `themes/appearance.lua` maps eva's keys onto morf's fields:
+
+  | eva | morf |
+  |---|---|
+  | `theme` | `skin` |
+  | `mode` | `scheme` |
+  | `font` | `font` |
+  | `motion` | `motion` |
+  | `reduce_motion` | `reduce_motion` |
+  | `density` (`spacious`) | `density` (`roomy`) |
+  | `corners` | `corners` |
+
+  - It reads morf's file wherever that states a field, and writes both files.
+  - It brings a person's old `~/.config/eva/appearance.json` across once.
+  - The wallpaper's source colour and palette variant become morf's `seed` and `palette_variant`, so applications grow the same palette.
+- A skin chosen anywhere switches the running shell, with its usual cover. "Anywhere" means an application, a settings page, or the file itself. The Lule page lists every skin `themes.list()` finds.
+- The greeter has no home of its own, so it reads morf's appearance from the public file the scale shares. The NixOS module sets `MORF_APPEARANCE` to `EVA_SCALE_FILE` for it.
+- `tests/desk_skins_spec.lua` draws every surface, the lock and the greeter under each skin. It also does so under `tests/fixtures/skins/probe`, a package from outside both repositories.
+
+**Adding a skin:**
+1. Write a morf package. morf's `examples/skins/probe` is a small one to start from.
+2. Check it with `morf check --skin DIR`.
+3. Copy it to `~/.local/share/morf/site/skins/<id>`.
+4. Choose it: put `{"skin": "<id>"}` in morf's appearance file, or pick it on the Lule page.
+
+The sections below are the earlier record of eva's own two themes.
+
 # Whole-shell visual themes — implementation and verification
 
 The requested end state is a themeable shell, lock screen and greeter, with

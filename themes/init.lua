@@ -101,8 +101,8 @@ function M.list()
   end
   return out
 end
--- A theme may reuse another theme's individual views while replacing others.
--- This is explicit inheritance, not an implicit fallback for misspelled files.
+-- A theme may reuse another theme's individual views while replacing others,
+-- and draws `themes/layouts/views` for the rest; a name with neither is an error.
 function M.view(name)
   local selected, seen = M.current, {}
   while selected do
@@ -112,6 +112,10 @@ function M.view(name)
     if module then return require(module) end
     selected = selected.inherits and M.load(selected.inherits) or nil
   end
+  -- Every theme draws the shared layouts where it has no view of its own.
+  local ok, view = pcall(require, "themes.layouts.views." .. name)
+  if ok then return view end
+  if not tostring(view):find("`themes.layouts.views." .. name .. "` is not available", 1, true) then error(view, 0) end
   error("Visual theme " .. M.current.id .. " has no view: " .. name)
 end
 return M

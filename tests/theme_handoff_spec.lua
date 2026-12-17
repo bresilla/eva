@@ -16,7 +16,8 @@ local inspect=[[
       stored=require("themes").preferences.get("theme")}
   end
 ]]
-for _,pair in ipairs {{"material","tsugumori"},{"tsugumori","material"},{"tsugumori","tsugumori","Goku"}} do
+for _,pair in ipairs {{"material","tsugumori"},{"tsugumori","material"},{"tsugumori","tsugumori","Goku"},
+    {"material","pixel"},{"pixel","adwaita"},{"adwaita","tsugumori"}} do
   test.it(pair[1].." hands off an open Lule page and graph history to "..(pair[3] or pair[2]),function()
     test.stub_run("task",{code=0,stdout="[]"})
     test.stub_run("fc-list",{code=0,stdout="Goku\nIBM Plex Mono\nRubik\nGoku\n"})
