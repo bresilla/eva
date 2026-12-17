@@ -14,7 +14,8 @@ docs/UI.md, "Skins", describes the package itself.
 
 - `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
   - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale`), else by Material's drawing;
-  - its Material colour names, mapped onto morf's roles.
+  - its Material colour names, mapped onto morf's roles;
+  - the desktop's own parts a package may draw, as `desk_<part>` among its drawings: `heading`, `subtitle`, `section_label`, `menu_label`, `card`, `gauge`, `meter`, `decor`, and the `frame` and `rail` views. A part the package leaves out stays Material's. The probe fixture draws its own `desk_heading`.
 - `themes/appearance.lua` maps eva's keys onto morf's fields:
 
   | eva | morf |
