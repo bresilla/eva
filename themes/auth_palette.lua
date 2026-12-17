@@ -24,10 +24,13 @@ return function(name,contrast)
   else
     current=lule.watch("eva." .. name .. ".palette")
   end
+  -- Under a skin package (themes.desk), its roles in the scheme's place.
+  local skin = require("themes").current.skin
   local function scheme()
     local tool = current:get()
-    return material.scheme(tool and tool.accent or accent,
+    local s = material.scheme(tool and tool.accent or accent,
       { variant = "tonal_spot", mode = require("themes.color_mode").resolve(tool and tool.theme) })
+    return skin and require("themes.desk.palette")(skin, s) or s
   end
   local roles = {}
   for key, value in pairs(scheme()) do

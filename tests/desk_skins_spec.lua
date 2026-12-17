@@ -38,6 +38,20 @@ local SURFACES = {
   { "utilities", "open" }, { "osd", "volume" },
 }
 
+test.it("gives the lock the package's colours", function()
+  local e = env("adwaita")
+  e.EVA_THEME_MODE = "dark"
+  test.load("../lock/init.lua", { env = e, size = { 40, 40 }, source = [[
+    local C = require("themes.auth_palette")("lock")
+    morf.ipc.ground = function() return C.surface:hex(), C.primary:hex() end
+    return require("morf.ui").Item { width = 10, height = 10 }
+  ]] })
+  test.advance(450)
+  local ground, accent = test.ipc("ground")
+  test.eq(ground, "#222226")
+  test.eq(accent, "#3584e4")
+end)
+
 install_probe()
 for _, skin in ipairs(SKINS) do
   test.describe(skin, function()
