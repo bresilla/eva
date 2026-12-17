@@ -69,7 +69,9 @@ local function known(name) return type(name) == "string" and M.problem(name) == 
 local state = morf.env("XDG_STATE_HOME") or (morf.fs.home() .. "/.local/state")
 local personal = own.path == root .. "/eva/appearance.json" or own.path == state .. "/eva/appearance/appearance.json"
 if personal and not morf.env("MORF_APPEARANCE") then shared.migrate(own, known) end
-local preferences = shared.wrap(own, known)
+-- A fixture's file (a spec's, a preview's) keeps to itself unless morf's is named too.
+shared.on = personal or morf.env("MORF_APPEARANCE") ~= nil
+local preferences = shared.on and shared.wrap(own, known) or own
 M.preferences = preferences
 local session = require("themes.session")
 M.font = session.font

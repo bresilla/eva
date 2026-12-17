@@ -5,6 +5,9 @@ local morf = require("morf")
 
 local M = {}
 
+--- Whether this process shares its appearance with morf's (themes/init.lua).
+M.on = true
+
 local function same(v) return v end
 local DENSITY_IN, DENSITY_OUT = { spacious = "roomy" }, { roomy = "spacious" }
 
@@ -62,7 +65,7 @@ end
 --- process grows its palette from the colour eva shows. Reads the file, not
 --- the appearance, so the effect calling it follows nothing new.
 function M.seed(color, variant)
-  local appearance = M.shared()
+  local appearance = M.on and M.shared()
   if not appearance or color == nil then return end
   local ok, hex = pcall(function() return morf.color(color):hex() end)
   if not ok then return end
