@@ -9,21 +9,21 @@ docs/UI.md, "Skins", describes the package itself.
 
 | skin | how eva draws the desktop |
 |---|---|
-| `material`, `tsugumori` | eva's own themes, each morf's package of the same id in the wallpaper's scheme (`skin = "<id>", own = true` in its manifest). The package gives the kit's tokens, the display widgets, morf's own widgets and the motion verbs; eva's widgets keep the theme's drawings (`themes/<id>/skins.lua`, through `themes/desk/extend.lua`); the desktop's parts are the shared kit (`themes/desk/kit.lua`), or Tsugumori's own (`themes/tsugumori/desk.lua`), with its lock, greeter, battery, rail and frame. |
+| `material`, `tsugumori` | eva's own themes, each morf's package of the same id in the wallpaper's scheme (`skin = "<id>", own = true` in its manifest). The package gives the kit's tokens, the display widgets, the motion verbs and every control, eva's widgets drawn as its widget of their kind; the desktop's parts are the shared kit (`themes/desk/kit.lua`), or Tsugumori's own (`themes/tsugumori/desk.lua`), with its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`themes/tsugumori/dress.lua`). |
 | any other package (`base`, `adwaita`, `pixel`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
 
-Under eva's own two, eva's widgets keep the theme's drawings. Drawn by
-morf's packages instead, 72 of eva's specs failed: the sliders' grips, media
-seek bars, faders, captions, press feel and panel budgets are the desktop's
-own. Every one of eva's widgets is drawn by one side, so a form or a menu
-never mixes two looks. `themes/desk/colours.lua` gives the package the
-wallpaper's scheme as its palette (Adwaita's names and morf's roles, live);
-`themes/desk/extend.lua`, run after the package's own drawings, puts eva's
-drawings under each of eva's widget names and archetypes and the avatar on
-the scheme's container roles.
+Under eva's own two the package draws every control, eva's widgets as
+morf's widget of their kind, so a form or a menu never mixes two looks.
+`themes/desk/colours.lua` gives the package the wallpaper's scheme as its
+palette (Adwaita's names and morf's roles, live); `themes/desk/extend.lua`,
+run after the package's own drawings, puts the avatar on the scheme's
+container roles and lays the theme's `dress` over the drawings it names:
+under Tsugumori, a button's reticle, wash and press scan
+(`themes/tsugumori/interaction.lua`, built the first time the pointer
+reaches it) and the boot pass a popup plays as it opens.
 
 - `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
-  - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale`), else by Material's drawing;
+  - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale` with its reading, `check_menu_item` as a checked `menu_item`), else by the theme's own drawing;
   - its Material colour names, mapped onto morf's roles;
   - the desktop's own parts a package may draw, as `desk_<part>` among its drawings: `heading`, `subtitle`, `section_label`, `menu_label`, `card`, `gauge`, `meter`, `decor`, and the `frame` and `rail` views. A part the package leaves out stays Material's. The probe fixture draws its own `desk_heading`.
 - `themes/appearance.lua` maps eva's keys onto morf's fields:
@@ -1024,8 +1024,8 @@ Under eva's own two the package paints in the wallpaper's scheme
   light.
 - A name the scheme has none of is the package's own palette's.
 
-The package's display widgets draw in those colours, and an avatar takes
-the container pair its name hashes to, in the theme's corners.
+The package's controls and display widgets draw in those colours, and an
+avatar takes the container pair its name hashes to, in the theme's corners.
 `tests/kit_contract_spec.lua` holds both themes to the contract and checks
 that the colours follow a new scheme.
 

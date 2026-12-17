@@ -248,8 +248,27 @@ local function chat_rows(spec)
   return spec
 end
 
+-- A copy button says "Copied", with a tick, for a moment after its press.
+local function copying(spec)
+  local copied, timer = morf.signal("eva.copy." .. tostring({}), false), nil
+  local label, icon, clicked = spec.label, spec.icon, spec.on_clicked
+  if label ~= nil then spec.label = function() return copied:get() and "Copied" or get(label) end end
+  spec.icon = function() return copied:get() and "check" or (get(icon) or "content_copy") end
+  spec.on_clicked = function(...)
+    copied:set(true)
+    if timer then timer:cancel() end
+    timer = morf.time.timer(1400, function() timer = nil copied:set(false) end, false)
+    if clicked then return clicked(...) end
+  end
+  return spec
+end
+
 local MAKE = {
-  Press = function(w, spec) return (control.make("Press", w, with_defaults("Press", w, spec))) end,
+  Press = function(w, spec)
+    local merged = with_defaults("Press", w, spec)
+    if w == "copy" then copying(merged) end
+    return (control.make("Press", w, merged))
+  end,
   Range = function(w, spec) return (control.make("Range", w, with_defaults("Range", w, spec))) end,
   Plane = function(w, spec) return (control.make("Plane", w, with_defaults("Plane", w, spec))) end,
   Selection = function(w, spec)

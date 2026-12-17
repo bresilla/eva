@@ -1654,5 +1654,6 @@ return function(theme)
   M.selection, M.keycap = hud().selection, hud().keycap
 
   for name, skin in pairs(require("themes.tsugumori.skins")(theme, M, hud)) do M.skins[name] = skin end
+  M.dress = require("themes.tsugumori.dress")(theme, M.feedback)
   return M
 end

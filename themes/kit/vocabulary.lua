@@ -19,6 +19,16 @@ M.ROLES = {
 }
 
 local CIRCLE = "flat circular"
+-- A slider's reading: its own `reading(v)`, else the share it stands at;
+-- none where `label` is false.
+local function reading(as, spec)
+  if spec.label == false or spec.digits ~= nil then return end
+  local from, to = tonumber(spec.from) or 0, tonumber(spec.to) or 1
+  as.digits = 0
+  as.format = spec.reading or function(v)
+    return ("%d%%"):format(math.floor(math.max(0, math.min(1, (v - from) / math.max(1e-9, to - from))) * 100 + 0.5))
+  end
+end
 --- morf's widget each of eva's is drawn as, and the variant it adds.
 M.ALIAS = {
   push = { "button" }, suggested = { "button", "suggested" }, destructive = { "button", "destructive" },
@@ -34,10 +44,13 @@ M.ALIAS = {
   chip_assist = { "button", "pill" }, chip_filter = { "toggle_button", "pill" }, chip_input = { "button", "pill" },
   chip_suggestion = { "button", "pill" }, tag = { "button", "pill" }, rating_star = { "toggle_button", "flat" },
   checkbox = { "check_button" }, radio = { "check_button" },
-  check_menu_item = { "menu_item" }, radio_menu_item = { "menu_item" },
-  slider = { "scale" }, vertical_slider = { "scale" }, discrete_slider = { "scale" }, log_slider = { "scale" },
-  fader = { "scale" }, seek_bar = { "scale" }, volume = { "scale" }, brightness = { "scale" }, zoom = { "scale" },
-  scrubber = { "scale" }, level_control = { "scale" }, scroll_bar = { "scrollbar" },
+  check_menu_item = { "menu_item", nil, function(as) as.kind = "check" end },
+  radio_menu_item = { "menu_item", nil, function(as) as.kind = "radio" end },
+  slider = { "scale", nil, reading }, vertical_slider = { "scale", nil, reading },
+  discrete_slider = { "scale", nil, reading }, log_slider = { "scale", nil, reading }, fader = { "scale", nil, reading },
+  seek_bar = { "scale" }, volume = { "scale", nil, reading }, brightness = { "scale", nil, reading },
+  zoom = { "scale", nil, reading }, scrubber = { "scale" }, level_control = { "scale", nil, reading },
+  scroll_bar = { "scrollbar" },
   segmented = { "toggle_group" }, carousel_dots = { "carousel_indicator_dots" },
   menu = { "popover_menu" }, context_menu = { "popover_menu" }, menu_bar_menu = { "popover_menu" },
   submenu = { "popover_menu" }, rich_tooltip = { "popover" }, hover_card = { "popover" },
@@ -80,7 +93,6 @@ end
 
 -- What a layout draws itself: Material's keyboard ring alone, as Material has it.
 local OWN = { area = true, segment = true, shield = true }
-local HOLDS_OWN = { "Press", "Disclosure", "Plane", "Control" }
 
 local function archetypes()
   local out = {}
@@ -106,19 +118,12 @@ local function slots(draw, t, spec, node, send)
   return out
 end
 
-local function alias(S, archetype, target, added)
-  return function(t, spec, node, send)
-    local as = setmetatable({ widget = target }, { __index = spec })
-    if added then as.variant = variant_of(spec, added) end
-    return slots(S[target] or S[archetype], t, as, node, send)
-  end
-end
-
 --- Registers the vocabulary, its defaults drawn by `material` (a theme's
---- skins in eva's live colours, by name, else its archetype's, which knows
---- the name): every desktop name morf has no drawing of its own for, each
---- drawn as morf's widget of its kind unless `plain`.
-function M.register(material, plain)
+--- skins in eva's live colours): every desktop name morf has no drawing of
+--- its own for. A name drawn as morf's widget of its kind (`ALIAS`), or by
+--- its archetype's drawing, has no entry of its own: `glue` sends it on,
+--- so a control is drawn once.
+function M.register(material)
   local group, core = archetypes(), {}
   local skin = require("lib.kit.skin")
   for _, vocabulary in ipairs(skin.vocabularies()) do
@@ -134,25 +139,43 @@ function M.register(material, plain)
   table.sort(widgets)
   skin.vocabulary("desktop", { widgets = widgets, names = M.ROLES, draw = { function(S)
     for _, name in ipairs(widgets) do
-      local a = M.ALIAS[name]
-      if group[name] == nil or plain then a = false end
-      if a then S[name] = alias(S, group[name], a[1], a[2])
-      elseif group[name] then S[name] = material[name] or material[group[name]] end
+      if group[name] and not M.ALIAS[name] and material[name] ~= nil then S[name] = material[name] end
     end
   end } })
   return widgets
 end
 
---- Over a package's finished drawings: an area, a segment or a shield a
---- layout draws itself gets Material's ring alone, and no disabled fade.
+--- Over a package's finished drawings, each archetype's drawing sends on
+--- what has no entry of its own: an area, a segment or a shield a layout
+--- draws itself to Material's ring alone, with no disabled fade; one of
+--- eva's names to morf's widget of its kind with the variant it adds
+--- (`ALIAS`, eva's name kept as `named`), else to Material's drawing; the
+--- rest to the package's.
 function M.glue(material)
+  local group, core = archetypes(), {}
+  for _, vocabulary in ipairs(require("lib.kit.skin").vocabularies()) do
+    if vocabulary.name ~= "desktop" then
+      for _, name in ipairs(vocabulary.widgets) do core[name] = true end
+    end
+  end
   return function(S)
-    for _, archetype in ipairs(HOLDS_OWN) do
-      local package = S[archetype]
-      if material[archetype] ~= nil then
+    local archetypes_seen = { Control = true }
+    for _, archetype in pairs(group) do archetypes_seen[archetype] = true end
+    for archetype in pairs(archetypes_seen) do
+      local package, own = S[archetype], material[archetype]
+      if package ~= nil or own ~= nil then
         S[archetype] = function(t, spec, node, send)
-          if OWN[spec.widget] then return slots(material[archetype], t, spec, node, send) end
-          return slots(package, t, spec, node, send)
+          local widget = spec.widget
+          if OWN[widget] then return slots(own or package, t, spec, node, send) end
+          local a = M.ALIAS[widget]
+          if a and group[widget] then
+            local as = setmetatable({ widget = a[1], named = widget }, { __index = spec })
+            if a[2] then as.variant = variant_of(spec, a[2]) end
+            if a[3] then a[3](as, spec) end
+            return slots(S[a[1]] or package or own, t, as, node, send)
+          end
+          if group[widget] and not core[widget] then return slots(own or package, t, spec, node, send) end
+          return slots(package or own, t, spec, node, send)
         end
       end
     end

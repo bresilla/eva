@@ -2,15 +2,14 @@
 -- theme's own desktop drawings, else the shared kit, themes.desk.kit), the
 -- package drawing morf's controls and display widgets, and each part of
 -- the desktop the package draws (themes.kit.vocabulary, PARTS) in the
--- desktop's part's place. Under a theme of eva's own (`own`) the package
--- paints in the wallpaper's scheme and eva's widgets keep the theme's
--- drawings (themes.desk.extend); otherwise each is drawn as the package's
--- widget of its kind.
+-- desktop's part's place; each of eva's widgets is drawn as the package's
+-- widget of its kind. Under a theme of eva's own (`own`) the package paints
+-- in the wallpaper's scheme (themes.desk.colours, themes.desk.extend).
 return function(theme)
   local M = require(theme.appearance.desktop or "themes.desk.kit")(theme)
   local id, own = theme.appearance.skin, theme.appearance.own
   local vocabulary = require("themes.kit.vocabulary")
-  vocabulary.register(M.skins, own)
+  vocabulary.register(M.skins)
   local packages = require("lib.kit.skin_package")
   local options = { use = false }
   if own then
@@ -24,7 +23,7 @@ return function(theme)
     if type(drawn) == "function" and M[part] ~= nil then M[part] = vocabulary.part(part, drawn) end
   end
   theme.appearance.drawn = made.skins
-  if not own then vocabulary.glue(M.skins)(made.skins) end
+  vocabulary.glue(M.skins)(made.skins)
   M.skins, M.skin_motion, M.theme, M.tokens, M.package = made.skins, made.package.motion, made.theme, made.tokens, made
   return M
 end

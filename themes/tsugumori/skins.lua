@@ -721,7 +721,7 @@ return function(theme, M, hud)
     end
   end
 
-  S.feedback = nil
+  M.feedback, S.feedback = S.feedback, nil
   require("themes.kit.widgets").fade(S,0.45)
 
   return S
