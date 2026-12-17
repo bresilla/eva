@@ -29,6 +29,11 @@ local PROBE = [[
 ]]
 
 local serial = 0
+-- morf's appearance file of a load's own, as its eva file is.
+local function morf_file()
+  serial = serial + 1
+  return morf.env("XDG_CACHE_HOME") .. "/motion-reach-morf-" .. serial .. ".json"
+end
 local function appearance(values)
   serial = serial + 1
   local path = morf.env("XDG_CACHE_HOME") .. "/motion-reach-" .. serial .. ".json"
@@ -45,7 +50,7 @@ test.describe("the shared file", function()
       morf.ipc.m_flush = function() end
       local ui = require("morf.ui")
       return ui.Item { width = 10, height = 10 }
-    ]], env = { EVA_APPEARANCE = path, EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. "/motion-reach-settings.json" } })
+    ]], env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = path, EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. "/motion-reach-settings.json" } })
     test.ipc("m_set", "appearance.motion", "playful")
     test.ipc("m_set", "appearance.reduce_motion", true)
     test.advance(16)
@@ -62,18 +67,18 @@ test.describe("the shared file", function()
       local config = require("config")
       morf.ipc.m_get = function() return config.get("appearance.motion") end
       return require("morf.ui").Item { width = 10, height = 10 }
-    ]], env = { EVA_APPEARANCE = path, EVA_SETTINGS = settings } })
+    ]], env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = path, EVA_SETTINGS = settings } })
     test.eq(test.ipc("m_get"), "calm")
   end)
 end)
 
 test.describe("a role without the shell's theme", function()
   test.it("takes the style in its springs", function()
-    test.load("../lock/init.lua", { source = PROBE, env = { EVA_APPEARANCE = appearance { motion = "balanced" } } })
+    test.load("../lock/init.lua", { source = PROBE, env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance { motion = "balanced" } } })
     local balanced = test.ipc("m_damping")
-    test.load("../lock/init.lua", { source = PROBE, env = { EVA_APPEARANCE = appearance { motion = "calm" } } })
+    test.load("../lock/init.lua", { source = PROBE, env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance { motion = "calm" } } })
     local calm = test.ipc("m_damping")
-    test.load("../lock/init.lua", { source = PROBE, env = { EVA_APPEARANCE = appearance { motion = "playful" } } })
+    test.load("../lock/init.lua", { source = PROBE, env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance { motion = "playful" } } })
     local playful = test.ipc("m_damping")
     test.eq(balanced, 20)
     test.truthy(calm > balanced, "calm is no calmer")
@@ -81,7 +86,7 @@ test.describe("a role without the shell's theme", function()
   end)
 
   test.it("lands everything under Reduce motion", function()
-    test.load("../lock/init.lua", { source = PROBE, env = { EVA_APPEARANCE = appearance { reduce_motion = true } } })
+    test.load("../lock/init.lua", { source = PROBE, env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance { reduce_motion = true } } })
     test.truthy(test.ipc("m_reduced"))
     test.eq(test.ipc("m_lands"), 0, "a spring still travels")
   end)
@@ -98,7 +103,7 @@ test.describe("the greeter, which has no home of the user's", function()
       morf.ipc.m_set = function(key, value) return config.set(key, value) end
       morf.ipc.m_mode = function(value) require("themes.color_mode").set(value) end
       return require("morf.ui").Item { width = 10, height = 10 }
-    ]], env = { EVA_SCALE_FILE = shared, EVA_APPEARANCE = appearance {},
+    ]], env = { EVA_SCALE_FILE = shared, MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance {},
       EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. "/motion-reach-share-settings.json" } })
     test.ipc("m_set", "appearance.motion", "calm")
     test.ipc("m_set", "appearance.reduce_motion", true)
@@ -112,7 +117,7 @@ test.describe("the greeter, which has no home of the user's", function()
   test.it("lands everything from that file alone", function()
     morf.fs.write(shared, morf.json.encode { zoom = 0, reduce_motion = true, motion = "calm", mode = "light" })
     morf.fs.remove(empty)
-    test.load("../greet/init.lua", { source = PROBE, env = { EVA_SCALE_FILE = shared, EVA_APPEARANCE = empty } })
+    test.load("../greet/init.lua", { source = PROBE, env = { EVA_SCALE_FILE = shared, MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = empty } })
     test.truthy(test.ipc("m_reduced"), "the greeter did not hear Reduce motion")
     test.eq(test.ipc("m_style"), "calm")
   end)
@@ -123,7 +128,7 @@ test.describe("the greeter, which has no home of the user's", function()
       local config = require("config")
       morf.ipc.m_set = function(key, value) return config.set(key, value) end
       return require("morf.ui").Item { width = 10, height = 10 }
-    ]], env = { EVA_SCALE_FILE = shared, EVA_APPEARANCE = appearance {},
+    ]], env = { EVA_SCALE_FILE = shared, MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance {},
       EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. "/motion-reach-share2-settings.json" } })
     test.ipc("m_set", "appearance.density", "compact")
     test.ipc("m_set", "appearance.zoom", 0.5)
@@ -135,7 +140,7 @@ test.describe("the greeter, which has no home of the user's", function()
 
   test.it("yields to a person's own file", function()
     morf.fs.write(shared, morf.json.encode { motion = "calm" })
-    test.load("../greet/init.lua", { source = PROBE, env = { EVA_SCALE_FILE = shared, EVA_APPEARANCE = appearance { motion = "playful" } } })
+    test.load("../greet/init.lua", { source = PROBE, env = { EVA_SCALE_FILE = shared, MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance { motion = "playful" } } })
     test.eq(test.ipc("m_style"), "playful")
   end)
 end)
@@ -145,7 +150,7 @@ for _, role in ipairs { "lock", "greet" } do
     test.it("builds whole under Reduce motion and under each style", function()
       for _, values in ipairs { { reduce_motion = true }, { motion = "calm" }, { motion = "playful" } } do
         test.load("../" .. role .. "/init.lua", { args = role == "lock" and { "window", "preview" } or { "preview" },
-          env = { EVA_APPEARANCE = appearance(values), EVA_STYLE = "tsugumori" } })
+          env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = appearance(values), EVA_STYLE = "tsugumori" } })
         test.advance(400)
         test.eq(#test.logs("error"), 0, table.concat(test.logs("error"), "\n"))
       end
@@ -166,7 +171,7 @@ test.describe("a tool", function()
       end
       require("common.frame").follow_appearance()
       require("morf.ui").Item { width = 1, height = 1 }
-    ]], env = { EVA_APPEARANCE = path, EVA_DRY_RUN = "1" } })
+    ]], env = { MORF_APPEARANCE = morf_file(), EVA_APPEARANCE = path, EVA_DRY_RUN = "1" } })
     test.advance(100)
     test.eq(test.ipc("m_reloads"), 0)
     test.ipc("m_change", "playful")

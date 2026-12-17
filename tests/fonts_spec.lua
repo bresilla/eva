@@ -29,7 +29,7 @@ local function environment(state, style, extra)
   local appearance = state .. "/appearance.json"
   morf.fs.write(appearance, morf.json.encode { theme = style or "material", font = "" })
   local env = { XDG_STATE_HOME = state, EVA_DRY_RUN = "0", EVA_SETTINGS = "/nonexistent/eva.json",
-    LULE_A = "/nonexistent/lule", EVA_APPEARANCE = appearance }
+    LULE_A = "/nonexistent/lule", EVA_APPEARANCE = appearance, MORF_APPEARANCE = state .. "/morf-appearance.json" }
   for key, value in pairs(extra or {}) do env[key] = value end
   return env
 end

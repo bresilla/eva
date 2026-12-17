@@ -210,6 +210,7 @@ function M.start(check)
       themes.preferences.set("theme",themes.current.id)
       themes.preferences.set("font",themes.font or "")
       themes.preferences.flush()
+      require("themes.appearance").share{theme=themes.current.id,font=themes.font or ""}
     end
     session.finish()
     -- Let layout and initial effects settle behind the fully closed cover.

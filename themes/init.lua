@@ -24,16 +24,17 @@ do
   local shared = morf.env("EVA_SCALE_FILE")
   local ok, value = pcall(function() return morf.json.decode(morf.fs.read(shared)) end)
   if shared and ok and type(value) == "table" then
+    if value.density == "roomy" then value.density = "spacious" end
     for _, key in ipairs { "mode", "motion", "reduce_motion", "density" } do
       if type(value[key]) == type(defaults[key]) then defaults[key] = value[key] end
     end
   end
 end
-local preferences = settings.open {
+local own = settings.open {
   path = morf.env("EVA_APPEARANCE") or (root .. "/eva/appearance.json"),
   name = "eva.appearance", defaults = defaults,
 }
-local M = { preferences = preferences }
+local M = {}
 -- The engine a theme needs: `morf` in its manifest, written as a shell's
 -- morf.lua writes it. An engine from before morf.satisfies cannot be asked.
 local function needs(package)
@@ -54,6 +55,15 @@ function M.problem(name)
   local ok, problem = pcall(M.load, name)
   return not ok and tostring(problem) or nil
 end
+-- The keys every morf process shares go through morf's appearance; the
+-- person's own file moves across once (not a greeter's, not a fixture's).
+local shared = require("themes.appearance")
+local function known(name) return type(name) == "string" and M.problem(name) == nil end
+local state = morf.env("XDG_STATE_HOME") or (morf.fs.home() .. "/.local/state")
+local personal = own.path == root .. "/eva/appearance.json" or own.path == state .. "/eva/appearance/appearance.json"
+if personal and not morf.env("MORF_APPEARANCE") then shared.migrate(own, known) end
+local preferences = shared.wrap(own, known)
+M.preferences = preferences
 local session = require("themes.session")
 M.font = session.font
 if M.font == nil then M.font = preferences.get("font") end

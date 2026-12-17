@@ -31,6 +31,9 @@ let
     if [ "$#" -gt 1 ]; then exec ${morf}/bin/morf "$@"; fi
     role="''${1:-shell}"
     case "$role" in shell|lock|greet) ;; *) exec ${morf}/bin/morf "$@" ;; esac
+    # The greeter has no home of the user's: morf's appearance is read from
+    # the public file the scale shares.
+    if [ "$role" = greet ]; then export MORF_APPEARANCE="''${MORF_APPEARANCE:-$EVA_SCALE_FILE}"; fi
     if [ "$role" = shell ] && [ -z "''${XDG_SESSION_ID:-}" ]; then
       # User services do not inherit UWSM's login session. Polkit needs the
       # graphical session, rather than the systemd user manager's session.

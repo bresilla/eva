@@ -26,7 +26,7 @@ end
 function M.set(mode)
   preferences.set("mode", mode)
   preferences.flush()
-  require("themes.ui_scale").share { mode = mode }
+  require("themes.appearance").share { mode = mode }
 end
 
 return M

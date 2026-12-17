@@ -41,7 +41,7 @@ function M.link(config)
     local ok, why = preferences.set(name, value)
     if ok then
       preferences.flush()
-      require("themes.ui_scale").share { [name] = value }
+      require("themes.appearance").share { [name] = value }
     end
     return ok, why
   end
