@@ -4,13 +4,21 @@
 # first, which shuts, and ends. With ARGS it is a job or a daemon, which runs
 # beside it.
 #
-# MORF is the binary (default: morf on PATH). EVA_APPEARANCE and EVA_SETTINGS
-# name the shell's files; unset, they are found here.
+# EVAA is the binary (default: evaa on PATH, falling back to MORF/morf).
+# EVA_APPEARANCE and EVA_SETTINGS name the shell's files; unset, they are found here.
 set -eu
 here=$(dirname -- "$(readlink -f -- "$0")")
 tool=${1:?usage: apps/launch TOOL [ARGS]}
 shift
 [ -f "$here/$tool/app.lua" ] || { echo "eva: no tool $tool" >&2; exit 1; }
+
+if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
+  runner=$EVAA
+elif command -v evaa > /dev/null 2>&1; then
+  runner=evaa
+else
+  runner=${MORF:-morf}
+fi
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}
 
@@ -26,20 +34,20 @@ if [ -z "${EVA_SETTINGS:-}" ]; then
   if [ -n "$named" ]; then export EVA_SETTINGS="$named"; fi
 fi
 
-# The capture tool: a plain morf on every screen, named by a socket of its own.
+# The capture tool: a shell instance on every screen, named by a socket of its own.
 if [ "$tool" = screenshot ]; then
   [ "$#" -gt 0 ] || set -- capture open
   display=${WAYLAND_DISPLAY:-wayland-0}
   unset MORF_APP
-  exec "${MORF:-morf}" -i "${display##*/}-screenshot" "$here/$tool/app.lua" -- "$@"
+  exec "$runner" -i "${display##*/}-screenshot" "$here/$tool/app.lua" -- "$@"
 fi
 
 if [ "$#" -gt 0 ]; then
-  exec "${MORF:-morf}" app "$here/$tool/app.lua" -- "$@"
+  exec "$runner" app "$here/$tool/app.lua" -- "$@"
 fi
 
 # The pid of this tool while it is up: the launcher's own, which `exec` hands
-# to morf.
+# to the engine.
 guard_dir=${XDG_RUNTIME_DIR:-/tmp}/eva
 guard=$guard_dir/$tool.window
 mkdir -p "$guard_dir"
@@ -52,10 +60,10 @@ open_window() {
 
 if ! (set -C; printf '%s' "$$" > "$guard") 2>/dev/null; then
   if open_window; then
-    env -u MORF_APP "${MORF:-morf}" -i "$(basename -- "${WAYLAND_DISPLAY:-wayland-0}")-app-$pid" \
+    env -u MORF_APP "$runner" -i "$(basename -- "${WAYLAND_DISPLAY:-wayland-0}")-app-$pid" \
       ipc call eva-raise > /dev/null 2>&1 || true
     exit 0
   fi
   printf '%s' "$$" > "$guard"
 fi
-exec "${MORF:-morf}" app "$here/$tool/app.lua"
+exec "$runner" app "$here/$tool/app.lua"

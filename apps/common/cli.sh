@@ -52,9 +52,11 @@ eva_tools() {
   eva_ipc tools "$@" > /dev/null
 }
 
-# The answer of a verb alone, unwrapped from morf's JSON reply.
+# The answer of a verb alone, unwrapped from evaa/morf's JSON reply.
 eva_answer() {
-  sed -e 's/.*"result":\[*//' -e 's/\]*}[[:space:]]*$//' -e 's/^"//' -e 's/"$//'
+  tr '\n' ' ' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
+    -e 's/.*"result":[[:space:]]*\[*//' -e 's/^\[[[:space:]]*//' \
+    -e 's/[[:space:]]*\]*}*[[:space:]]*$//' -e 's/^"//' -e 's/"$//'
 }
 
 # Runs a job, which answers in the file EVA_JOB_OUT names (lib/util/job.lua):
@@ -76,7 +78,13 @@ eva_relay() {
 
 # A command of the shell's own code with no shell running (apps/common/job).
 eva_job() {
-  eva_relay "${MORF:-morf}" app "$apps/common/job/app.lua" -- "$@"
+  if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
+    eva_relay "${EVAA}" app "$apps/common/job/app.lua" -- "$@"
+  elif command -v evaa > /dev/null 2>&1; then
+    eva_relay evaa app "$apps/common/job/app.lua" -- "$@"
+  else
+    eva_relay "${MORF:-morf}" app "$apps/common/job/app.lua" -- "$@"
+  fi
 }
 
 # A tool's own job with no window, `eva_tool_job TOOL ARGS`.

@@ -4,7 +4,7 @@
 # so the job runs through `morf check`.
 #
 #   nix build .#clock-test
-{ eva, morf }:
+{ eva }:
 {
   name = "eva-clock";
 
@@ -12,7 +12,7 @@
     { pkgs, ... }:
     let
       job = pkgs.writeShellScriptBin "clock-job" ''
-        exec ${morf}/bin/morf check ${eva}/share/eva/apps/common/job/app.lua \
+        exec ${eva}/bin/evaa check ${eva}/share/eva/apps/common/job/app.lua \
           --no-dbus --after 3000 --wait 3000 -- clock "$@"
       '';
       notify = pkgs.writeShellScriptBin "notify-send" ''
