@@ -86,10 +86,7 @@ let
       if [ "$role" = lock ]; then check_args=(-- window preview); fi
       if EVA_DRY_RUN=1 ${pkgs.coreutils}/bin/timeout 10 \
         ${evaa}/bin/evaa check "$candidate" --no-dbus --isolate --after 0 "''${check_args[@]}" >/dev/null; then
-        ${evaa}/bin/evaa "$candidate"
-        status=$?
-        if [ "$status" -eq 0 ]; then exit 0; fi
-        echo "evaa $role exited with $status; using $fallback" >&2
+        exec ${evaa}/bin/evaa "$candidate"
       else
         echo "evaa $role configuration failed validation; using $fallback" >&2
       fi
@@ -352,7 +349,6 @@ in
         };
         serviceConfig = {
           Type = "notify";
-          NotifyAccess = "all";
           WatchdogSec = 15;
           ExecStartPre = "-${bridge}/bin/eva-wallpaper adopt";
           ExecStart = "${evaaLauncher}/bin/evaa shell";
