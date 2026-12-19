@@ -1,0 +1,16 @@
+[package]
+name = "eva"
+version = "0.4.0"
+edition = "2024"
+description = "Eva desktop shell, lock screen, greeter, and apps built on Morf"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "eva"
+path = "src/main.rs"
+
+[dependencies]
+morf = { path = "/home/bresilla/data/code/paneworks/morf/crates/frontend/morf" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

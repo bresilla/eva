@@ -1,0 +1,530 @@
+//! Eva desktop shell binary linking the `morf` Rust library.
+
+mod native;
+
+use std::env;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::time::Instant;
+
+use morf::testing::TestOptions;
+use morf::{App, FromValue, IpcClient, Json, LogLevel, Shell, Value};
+
+fn resolve_root() -> PathBuf {
+    if let Ok(explicit) = env::var("EVA_ROOT") {
+        let p = PathBuf::from(explicit);
+        if p.join("shell/init.lua").is_file() {
+            return p;
+        }
+    }
+    if let Ok(cwd) = env::current_dir()
+        && cwd.join("shell/init.lua").is_file()
+    {
+        return cwd;
+    }
+    if let Ok(exe) = env::current_exe()
+        && let Some(dir) = exe.parent()
+    {
+        let share = dir.join("../share/eva");
+        if share.join("shell/init.lua").is_file() {
+            return share;
+        }
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn resolve_target(root: &Path, target: &str) -> Result<PathBuf, String> {
+    let candidate = match target {
+        "shell" => root.join("shell/init.lua"),
+        "lock" => root.join("lock/init.lua"),
+        "greet" => root.join("greet/init.lua"),
+        other => {
+            if let Some(app) = other.strip_prefix("app:") {
+                root.join("apps").join(app).join("app.lua")
+            } else {
+                let direct = PathBuf::from(other);
+                if direct.is_file() {
+                    direct
+                } else {
+                    let app_path = root.join("apps").join(other).join("app.lua");
+                    if app_path.is_file() {
+                        app_path
+                    } else {
+                        return Err(format!("unknown target `{other}`"));
+                    }
+                }
+            }
+        }
+    };
+    if candidate.is_file() {
+        Ok(candidate)
+    } else {
+        Err(format!("entry script not found: {}", candidate.display()))
+    }
+}
+
+fn seed_eva_env() {
+    let state_home = env::var("XDG_STATE_HOME").unwrap_or_else(|_| {
+        let home = env::var("HOME").unwrap_or_else(|_| "/tmp".to_owned());
+        format!("{home}/.local/state")
+    });
+    if env::var_os("EVA_APPEARANCE").is_none() {
+        let appearance = PathBuf::from(&state_home).join("eva/appearance/appearance.json");
+        if appearance.is_file() {
+            // SAFETY: invoked at process startup before host threads spawn.
+            unsafe { env::set_var("EVA_APPEARANCE", appearance) };
+        }
+    }
+    if env::var_os("EVA_SETTINGS").is_none() {
+        let path_file = PathBuf::from(&state_home).join("eva/settings-path");
+        if let Ok(content) = std::fs::read_to_string(path_file) {
+            let trimmed = content.trim();
+            if !trimmed.is_empty() {
+                // SAFETY: invoked at process startup before host threads spawn.
+                unsafe { env::set_var("EVA_SETTINGS", trimmed) };
+            }
+        }
+    }
+}
+
+struct CommonFlags {
+    skin: Option<String>,
+    variant: Option<String>,
+    instance: Option<String>,
+    rest: Vec<String>,
+}
+
+fn parse_common(args: &[String]) -> CommonFlags {
+    let mut flags = CommonFlags {
+        skin: None,
+        variant: None,
+        instance: None,
+        rest: Vec::new(),
+    };
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--skin" if i + 1 < args.len() => {
+                flags.skin = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--variant" if i + 1 < args.len() => {
+                flags.variant = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--instance" | "-i" if i + 1 < args.len() => {
+                flags.instance = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--" => {
+                flags.rest.extend_from_slice(&args[i + 1..]);
+                break;
+            }
+            other => {
+                flags.rest.push(other.to_owned());
+                i += 1;
+            }
+        }
+    }
+    flags
+}
+
+fn run_shell_entry(
+    root: &Path,
+    entry: PathBuf,
+    flags: CommonFlags,
+    started: Instant,
+) -> Result<(), String> {
+    let mut shell = Shell::new()
+        .namespace("eva")
+        .lua_dir(root)
+        .ui_file(entry)
+        .args(flags.rest)
+        .module("eva.native", |m| {
+            native::register(root.to_path_buf(), started, m)
+        });
+    if let Some(inst) = flags.instance {
+        shell = shell.instance(inst);
+    }
+    if let Some(skin) = flags.skin {
+        shell = shell.skin(skin);
+    }
+    if let Some(variant) = flags.variant {
+        shell = shell.variant(variant);
+    }
+    shell.run()
+}
+
+fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Result<(), String> {
+    seed_eva_env();
+    let entry = root.join("apps").join(name).join("app.lua");
+    if !entry.is_file() {
+        let available = native::discover_apps(root).join(", ");
+        return Err(format!("unknown eva app `{name}` (available: {available})"));
+    }
+    if name == "screenshot" {
+        let display = env::var("WAYLAND_DISPLAY").unwrap_or_else(|_| "wayland-0".to_owned());
+        let default_inst = format!("{display}-screenshot");
+        let mut shell_flags = flags;
+        if shell_flags.instance.is_none() {
+            shell_flags.instance = Some(default_inst);
+        }
+        if shell_flags.rest.is_empty() {
+            shell_flags.rest = vec!["capture".to_owned(), "open".to_owned()];
+        }
+        return run_shell_entry(root, entry, shell_flags, started);
+    }
+    let mut app = App::new()
+        .namespace("eva")
+        .lua_dir(root)
+        .lua_dir(root.join("shell"))
+        .ui_file(entry)
+        .args(flags.rest)
+        .module("eva.native", |m| {
+            native::register(root.to_path_buf(), started, m)
+        });
+    if let Some(skin) = flags.skin {
+        app = app.skin(skin);
+    }
+    if let Some(variant) = flags.variant {
+        app = app.variant(variant);
+    }
+    app.run()
+}
+
+fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), String> {
+    let target = args.first().map(String::as_str).unwrap_or("shell");
+    let path = resolve_target(root, target)?;
+    let flags = parse_common(args.get(1..).unwrap_or(&[]));
+    let root_owned = root.to_path_buf();
+    let mut opts = TestOptions::default()
+        .lua_dir(root)
+        .lua_dir(root.join("shell"))
+        .module("eva.native", move |m| {
+            native::register(root_owned, started, m)
+        });
+    opts.app_mode = target.starts_with("app:")
+        || (target != "shell"
+            && target != "lock"
+            && target != "greet"
+            && path.ends_with("app.lua"));
+    opts.skin = flags.skin;
+    opts.variant = flags.variant;
+    opts.args = flags.rest;
+
+    let report = morf::testing::check_file(&path, opts);
+    if report.is_ok() {
+        println!(
+            "ok: {} ({} surface(s): {})",
+            path.display(),
+            report.surfaces.len(),
+            report.surfaces.join(", ")
+        );
+        Ok(())
+    } else {
+        for err in &report.errors {
+            eprintln!("error: {err}");
+        }
+        Err(format!(
+            "check failed with {} error(s)",
+            report.errors.len()
+        ))
+    }
+}
+
+fn run_render(root: &Path, args: &[String], started: Instant) -> Result<(), String> {
+    let target = args
+        .first()
+        .ok_or_else(|| "usage: eva render <target> -o <file.png> [options]".to_owned())?;
+    let path = resolve_target(root, target)?;
+    let mut output = PathBuf::from("eva-render.png");
+    let mut surface: Option<String> = None;
+    let root_owned = root.to_path_buf();
+    let mut opts = TestOptions::default()
+        .lua_dir(root)
+        .lua_dir(root.join("shell"))
+        .module("eva.native", move |m| {
+            native::register(root_owned, started, m)
+        });
+    opts.app_mode = target.starts_with("app:")
+        || (target != "shell"
+            && target != "lock"
+            && target != "greet"
+            && path.ends_with("app.lua"));
+
+    let mut i = 1;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-o" | "--output" if i + 1 < args.len() => {
+                output = PathBuf::from(&args[i + 1]);
+                i += 2;
+            }
+            "--surface" if i + 1 < args.len() => {
+                surface = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--width" if i + 1 < args.len() => {
+                opts.size.0 = args[i + 1].parse().map_err(|_| "invalid --width")?;
+                i += 2;
+            }
+            "--height" if i + 1 < args.len() => {
+                opts.size.1 = args[i + 1].parse().map_err(|_| "invalid --height")?;
+                i += 2;
+            }
+            "--settle" if i + 1 < args.len() => {
+                opts.settle_ms = args[i + 1].parse().map_err(|_| "invalid --settle")?;
+                i += 2;
+            }
+            "--skin" if i + 1 < args.len() => {
+                opts.skin = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--variant" if i + 1 < args.len() => {
+                opts.variant = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--" => {
+                opts.args.extend_from_slice(&args[i + 1..]);
+                break;
+            }
+            other => {
+                opts.args.push(other.to_owned());
+                i += 1;
+            }
+        }
+    }
+
+    let report = morf::testing::render_file_png(&path, surface.as_deref(), &output, opts)?;
+    println!(
+        "rendered {} -> {} ({} surface(s))",
+        path.display(),
+        output.display(),
+        report.surfaces.len()
+    );
+    Ok(())
+}
+
+fn ipc_client(args: &[String]) -> (IpcClient, Vec<String>) {
+    let mut client = IpcClient::for_namespace("eva");
+    let mut rest = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "-i" | "--instance" if i + 1 < args.len() => {
+                client = client.instance(&args[i + 1]);
+                i += 2;
+            }
+            "--lock" => {
+                client = client.lock();
+                i += 1;
+            }
+            other => {
+                rest.push(other.to_owned());
+                i += 1;
+            }
+        }
+    }
+    (client, rest)
+}
+
+fn print_usage() {
+    println!(
+        "eva {} (morf-powered Rust desktop shell)\n\n\
+         USAGE:\n  \
+           eva shell  [--skin ID] [--variant V] [--instance NAME]\n  \
+           eva lock   [--window] [--preview]\n  \
+           eva greet  [--preview]\n  \
+           eva app    <name> [--skin ID] [--variant V] [-- ARGS...]\n  \
+           eva apps\n  \
+           eva skins\n  \
+           eva ipc    [-i NAME] [--lock] <verb> [args...]\n  \
+           eva verbs  [-i NAME] [--lock]\n  \
+           eva info   [-i NAME] [--lock]\n  \
+           eva list   [--all]\n  \
+           eva logs   [-i NAME] [--level error|warn|info|debug] [--tail N]\n  \
+           eva kill   [-i NAME] [--lock]\n  \
+           eva check  <shell|lock|greet|app:NAME|PATH>\n  \
+           eva render <shell|lock|greet|app:NAME|PATH> -o <out.png> [--surface screen]",
+        env!("CARGO_PKG_VERSION")
+    );
+}
+
+fn run() -> Result<(), String> {
+    let started = Instant::now();
+    let root = resolve_root();
+    let args: Vec<String> = env::args().skip(1).collect();
+    let Some(cmd) = args.first().map(String::as_str) else {
+        print_usage();
+        return Ok(());
+    };
+    let tail = &args[1..];
+
+    match cmd {
+        "-h" | "--help" | "help" => {
+            print_usage();
+            Ok(())
+        }
+        "-V" | "--version" | "version" => {
+            println!("eva {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        "shell" => run_shell_entry(
+            &root,
+            root.join("shell/init.lua"),
+            parse_common(tail),
+            started,
+        ),
+        "lock" => {
+            let mut flags = parse_common(tail);
+            let mut operands = Vec::new();
+            for item in flags.rest.drain(..) {
+                match item.as_str() {
+                    "--window" => operands.push("window".to_owned()),
+                    "--preview" => operands.push("preview".to_owned()),
+                    _ => operands.push(item),
+                }
+            }
+            flags.rest = operands;
+            run_shell_entry(&root, root.join("lock/init.lua"), flags, started)
+        }
+        "greet" => {
+            let mut flags = parse_common(tail);
+            let mut operands = Vec::new();
+            for item in flags.rest.drain(..) {
+                match item.as_str() {
+                    "--preview" => operands.push("preview".to_owned()),
+                    _ => operands.push(item),
+                }
+            }
+            flags.rest = operands;
+            run_shell_entry(&root, root.join("greet/init.lua"), flags, started)
+        }
+        "app" => {
+            let name = tail
+                .first()
+                .ok_or_else(|| "usage: eva app <name> [-- ARGS...]".to_owned())?;
+            run_app(&root, name, parse_common(&tail[1..]), started)
+        }
+        "apps" => {
+            for app in native::discover_apps(&root) {
+                println!("{app}");
+            }
+            Ok(())
+        }
+        "skins" => {
+            for skin in native::discover_skins(&root) {
+                println!("{skin}");
+            }
+            Ok(())
+        }
+        "ipc" => {
+            let (client, rest) = ipc_client(tail);
+            let verb = rest
+                .first()
+                .ok_or_else(|| "usage: eva ipc <verb> [args...]".to_owned())?;
+            let call_args: Vec<Value> = rest[1..].iter().cloned().map(Value::from).collect();
+            let results = client.call(verb, call_args)?;
+            let json: Vec<serde_json::Value> = results
+                .iter()
+                .map(|v| {
+                    Json::<serde_json::Value>::from_value(v)
+                        .map(|j| j.0)
+                        .unwrap_or(serde_json::Value::Null)
+                })
+                .collect();
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&json).unwrap_or_else(|_| "[]".to_owned())
+            );
+            Ok(())
+        }
+        "verbs" => {
+            use std::io::Write;
+            let (client, _) = ipc_client(tail);
+            let mut out = std::io::stdout().lock();
+            for verb in client.verbs()? {
+                if let Err(err) = writeln!(out, "{verb}") {
+                    if err.kind() == std::io::ErrorKind::BrokenPipe {
+                        return Ok(());
+                    }
+                    return Err(err.to_string());
+                }
+            }
+            Ok(())
+        }
+        "info" => {
+            let (client, _) = ipc_client(tail);
+            let info = client.info()?;
+            println!("pid:    {}", info.pid);
+            println!("config: {}", info.config);
+            println!("uptime: {}s", info.uptime_seconds);
+            Ok(())
+        }
+        "list" => {
+            let include_dead = tail.iter().any(|a| a == "--all");
+            let items = IpcClient::for_namespace("eva").list(include_dead)?;
+            for item in items {
+                let state = if item.info.is_some() {
+                    "alive"
+                } else {
+                    "stale"
+                };
+                let pid = item
+                    .info
+                    .as_ref()
+                    .map_or("-".to_owned(), |i| i.pid.to_string());
+                let cfg = item.info.as_ref().map_or("-", |i| i.config.as_str());
+                println!("{}\t{}\tpid={}\t{}", item.name, state, pid, cfg);
+            }
+            Ok(())
+        }
+        "logs" => {
+            let (client, rest) = ipc_client(tail);
+            let mut min = LogLevel::Info;
+            let mut limit: Option<usize> = None;
+            let mut i = 0;
+            while i < rest.len() {
+                match rest[i].as_str() {
+                    "--level" if i + 1 < rest.len() => {
+                        min = match rest[i + 1].as_str() {
+                            "error" => LogLevel::Error,
+                            "warn" => LogLevel::Warn,
+                            "info" => LogLevel::Info,
+                            "debug" => LogLevel::Debug,
+                            other => return Err(format!("unknown log level `{other}`")),
+                        };
+                        i += 2;
+                    }
+                    "--tail" if i + 1 < rest.len() => {
+                        limit = Some(rest[i + 1].parse().map_err(|_| "invalid --tail")?);
+                        i += 2;
+                    }
+                    _ => i += 1,
+                }
+            }
+            let entries = client.logs(min)?;
+            let start = limit.map_or(0, |n| entries.len().saturating_sub(n));
+            for entry in &entries[start..] {
+                println!("[{:?}] {}", entry.level, entry.message);
+            }
+            Ok(())
+        }
+        "kill" => {
+            let (client, _) = ipc_client(tail);
+            client.kill()
+        }
+        "check" => run_check(&root, tail, started),
+        "render" => run_render(&root, tail, started),
+        other => Err(format!("unknown subcommand `{other}` (run `eva --help`)")),
+    }
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("eva: {err}");
+            ExitCode::FAILURE
+        }
+    }
+}
