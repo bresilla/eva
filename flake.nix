@@ -53,6 +53,8 @@
           default = evaa;
           inherit evaa;
           eva = evaa;
+        };
+        vmTests = {
           login-test = pkgs.testers.runNixOSTest (
             import ./nix/tests/login.nix {
               module = self.nixosModules.default;
