@@ -337,6 +337,8 @@ fn print_usage() {
            eva app    <name> [--skin ID] [--variant V] [-- ARGS...]\n  \
            eva apps\n  \
            eva skins\n  \
+           eva status [-i NAME]\n  \
+           eva doctor\n  \
            eva ipc    [-i NAME] [--lock] <verb> [args...]\n  \
            eva verbs  [-i NAME] [--lock]\n  \
            eva info   [-i NAME] [--lock]\n  \
@@ -417,6 +419,8 @@ fn run() -> Result<(), String> {
             }
             Ok(())
         }
+        "status" => run_status(&root, tail),
+        "doctor" => run_doctor(&root),
         "ipc" => {
             let (client, rest) = ipc_client(tail);
             let verb = rest
@@ -517,6 +521,128 @@ fn run() -> Result<(), String> {
         "render" => run_render(&root, tail, started),
         other => Err(format!("unknown subcommand `{other}` (run `eva --help`)")),
     }
+}
+
+fn run_status(root: &Path, args: &[String]) -> Result<(), String> {
+    let (client, _) = ipc_client(args);
+    let skins = native::discover_skins(root);
+    let apps = native::discover_apps(root);
+    println!("root:    {}", root.display());
+    println!("skins:   {} ({})", skins.len(), skins.join(", "));
+    println!("apps:    {}", apps.len());
+    match client.info() {
+        Ok(info) => {
+            let verbs = client.verbs().map(|v| v.len()).unwrap_or(0);
+            println!(
+                "shell:   running (pid={}, uptime={}s)",
+                info.pid, info.uptime_seconds
+            );
+            println!("config:  {}", info.config);
+            println!("verbs:   {verbs}");
+            Ok(())
+        }
+        Err(err) => {
+            println!("shell:   not running ({err})");
+            Ok(())
+        }
+    }
+}
+
+fn run_doctor(root: &Path) -> Result<(), String> {
+    let mut issues = 0usize;
+    let check = |label: &str, ok: bool, detail: String, issues: &mut usize| {
+        let mark = if ok { "ok" } else { "WARN" };
+        if !ok {
+            *issues += 1;
+        }
+        println!("[{mark:4}] {label:16} {detail}");
+    };
+
+    for (name, rel) in [
+        ("shell entry", "shell/init.lua"),
+        ("lock entry", "lock/init.lua"),
+        ("greet entry", "greet/init.lua"),
+    ] {
+        let p = root.join(rel);
+        check(name, p.is_file(), p.display().to_string(), &mut issues);
+    }
+
+    let skins = native::discover_skins(root);
+    check(
+        "skin extensions",
+        !skins.is_empty(),
+        format!("{} ({})", skins.len(), skins.join(", ")),
+        &mut issues,
+    );
+    let apps = native::discover_apps(root);
+    check(
+        "mini-apps",
+        !apps.is_empty(),
+        format!("{} discovered", apps.len()),
+        &mut issues,
+    );
+
+    let fonts_dir = root.join("shell/fonts");
+    check(
+        "fonts dir",
+        fonts_dir.is_dir(),
+        fonts_dir.display().to_string(),
+        &mut issues,
+    );
+
+    let runtime_dir = env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from);
+    let wl = env::var("WAYLAND_DISPLAY").ok();
+    let wl_ok = matches!((&runtime_dir, &wl), (Some(dir), Some(disp)) if dir.join(disp).exists());
+    check(
+        "wayland socket",
+        wl_ok,
+        wl.unwrap_or_else(|| "WAYLAND_DISPLAY unset".to_owned()),
+        &mut issues,
+    );
+
+    let cache_dir = env::var_os("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
+        .map(|c| c.join("morf/pipeline_cache"));
+    let cache_count = cache_dir
+        .as_deref()
+        .and_then(|d| std::fs::read_dir(d).ok())
+        .map(|it| it.filter_map(Result::ok).count())
+        .unwrap_or(0);
+    check(
+        "gpu cache",
+        cache_count > 0,
+        format!(
+            "{} file(s) in {}",
+            cache_count,
+            cache_dir
+                .as_deref()
+                .map_or("-".to_owned(), |p| p.display().to_string())
+        ),
+        &mut issues,
+    );
+
+    let live = IpcClient::for_namespace("eva")
+        .list(false)
+        .unwrap_or_default();
+    let live_names: Vec<String> = live
+        .iter()
+        .filter(|i| i.info.is_some())
+        .map(|i| i.name.clone())
+        .collect();
+    check(
+        "live eva shells",
+        !live_names.is_empty(),
+        if live_names.is_empty() {
+            "none".to_owned()
+        } else {
+            live_names.join(", ")
+        },
+        &mut issues,
+    );
+
+    println!("\n{issues} warning(s)");
+    Ok(())
 }
 
 fn main() -> ExitCode {
