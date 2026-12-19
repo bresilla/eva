@@ -61,7 +61,7 @@ let
     ${lib.optionalString (config.programs.eva.hyprland.binds != "never") ''
       -- The keys of the window features, unless this person has their own.
       if ${if config.programs.eva.hyprland.binds == "always" then "true" else "not own_config"} then
-        dofile("${config.programs.eva.shellPackage}/share/eva/shell/keybinds.lua").apply(hl, "${config.system.build.evaLauncher}/bin/morf")
+        dofile("${config.programs.eva.shellPackage}/share/eva/shell/keybinds.lua").apply(hl, "${config.system.build.evaLauncher}/bin/evaa")
       end
     ''}
     ${config.programs.eva.hyprland.extraConfig}
@@ -115,7 +115,7 @@ let
   '';
   session = pkgs.writeShellScript "eva-greeter-session" ''
     ${cfg.sessionSetup}
-    EVA_GREETER_EXIT=${greeterExit} ${config.system.build.evaLauncher}/bin/morf greet
+    EVA_GREETER_EXIT=${greeterExit} ${config.system.build.evaLauncher}/bin/evaa greet
     status=$?
     ${greeterExit}
     exit "$status"

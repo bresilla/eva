@@ -154,6 +154,15 @@ fn parse_common(args: &[String]) -> CommonFlags {
     flags
 }
 
+fn extra_root_for(entry: &Path, root: &Path) -> Option<PathBuf> {
+    let parent = entry.parent()?.parent()?;
+    if parent != root && (parent.join("lib").is_dir() || parent.join("models").is_dir()) {
+        Some(parent.to_path_buf())
+    } else {
+        None
+    }
+}
+
 fn run_shell_entry(
     root: &Path,
     entry: PathBuf,
@@ -162,8 +171,11 @@ fn run_shell_entry(
 ) -> Result<(), String> {
     seed_evaa_env();
     let ns = socket_namespace();
-    let mut shell = Shell::new()
-        .namespace(ns)
+    let mut shell = Shell::new().namespace(ns);
+    if let Some(custom) = extra_root_for(&entry, root) {
+        shell = shell.lua_dir(custom);
+    }
+    shell = shell
         .lua_dir(root)
         .ui_file(entry)
         .args(flags.rest)
@@ -184,7 +196,12 @@ fn run_shell_entry(
 
 fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Result<(), String> {
     seed_evaa_env();
-    let entry = root.join("apps").join(name).join("app.lua");
+    let direct = PathBuf::from(name);
+    let entry = if direct.is_file() {
+        direct
+    } else {
+        root.join("apps").join(name).join("app.lua")
+    };
     if !entry.is_file() {
         if root.join("apps").join(name).join("page.lua").is_file() {
             let client = IpcClient::for_namespace(socket_namespace());
@@ -213,8 +230,11 @@ fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Res
         }
         return run_shell_entry(root, entry, shell_flags, started);
     }
-    let mut app = App::new()
-        .namespace(socket_namespace())
+    let mut app = App::new().namespace(socket_namespace());
+    if let Some(custom) = extra_root_for(&entry, root) {
+        app = app.lua_dir(custom);
+    }
+    app = app
         .lua_dir(root)
         .lua_dir(root.join("shell"))
         .ui_file(entry)
@@ -234,9 +254,12 @@ fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Res
 fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), String> {
     let target = args.first().map(String::as_str).unwrap_or("shell");
     let path = resolve_target(root, target)?;
-    let flags = parse_common(args.get(1..).unwrap_or(&[]));
     let root_owned = root.to_path_buf();
-    let mut opts = TestOptions::default()
+    let mut opts = TestOptions::default();
+    if let Some(custom) = extra_root_for(&path, root) {
+        opts = opts.lua_dir(custom);
+    }
+    opts = opts
         .lua_dir(root)
         .lua_dir(root.join("shell"))
         .module("eva.native", move |m| {
@@ -247,9 +270,47 @@ fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), Strin
             && target != "lock"
             && target != "greet"
             && path.ends_with("app.lua"));
-    opts.skin = flags.skin;
-    opts.variant = flags.variant;
-    opts.args = flags.rest;
+
+    let tail = args.get(1..).unwrap_or(&[]);
+    let mut i = 0;
+    while i < tail.len() {
+        match tail[i].as_str() {
+            "--skin" if i + 1 < tail.len() => {
+                opts.skin = Some(tail[i + 1].clone());
+                i += 2;
+            }
+            "--variant" if i + 1 < tail.len() => {
+                opts.variant = Some(tail[i + 1].clone());
+                i += 2;
+            }
+            "--no-dbus" => {
+                opts.no_dbus = true;
+                i += 1;
+            }
+            "--isolate" => {
+                i += 1;
+            }
+            "--after" | "--settle" if i + 1 < tail.len() => {
+                opts.settle_ms = tail[i + 1]
+                    .parse()
+                    .map_err(|_| "invalid settle duration")?;
+                i += 2;
+            }
+            "--wait" if i + 1 < tail.len() => {
+                let wait_ms: u64 = tail[i + 1].parse().map_err(|_| "invalid --wait")?;
+                opts.settle_ms = opts.settle_ms.max(wait_ms);
+                i += 2;
+            }
+            "--" => {
+                opts.args.extend_from_slice(&tail[i + 1..]);
+                break;
+            }
+            other => {
+                opts.args.push(other.to_owned());
+                i += 1;
+            }
+        }
+    }
 
     let report = morf::testing::check_file(&path, opts);
     if report.is_ok() {
@@ -431,12 +492,38 @@ fn print_usage() {
 fn run() -> Result<(), String> {
     let started = Instant::now();
     let root = resolve_root();
-    let args: Vec<String> = env::args().skip(1).collect();
-    let Some(cmd) = args.first().map(String::as_str) else {
+    let raw_args: Vec<String> = env::args().skip(1).collect();
+    let mut leading_instance: Option<String> = None;
+    let mut leading_lock = false;
+    let mut idx = 0;
+    while idx < raw_args.len() {
+        match raw_args[idx].as_str() {
+            "-i" | "--instance" if idx + 1 < raw_args.len() => {
+                leading_instance = Some(raw_args[idx + 1].clone());
+                idx += 2;
+            }
+            "--lock" => {
+                leading_lock = true;
+                idx += 1;
+            }
+            _ => break,
+        }
+    }
+    let Some(cmd) = raw_args.get(idx).map(String::as_str) else {
         print_usage();
         return Ok(());
     };
-    let tail = &args[1..];
+    let mut tail_vec: Vec<String> = Vec::new();
+    if let Some(ref inst) = leading_instance {
+        tail_vec.push("-i".to_owned());
+        tail_vec.push(inst.clone());
+    }
+    if leading_lock {
+        tail_vec.push("--lock".to_owned());
+    }
+    tail_vec.extend_from_slice(&raw_args[idx + 1..]);
+    let tail: &[String] = &tail_vec;
+    let raw_tail: &[String] = &raw_args[idx + 1..];
 
     match cmd {
         "-h" | "--help" | "help" => {
@@ -479,10 +566,14 @@ fn run() -> Result<(), String> {
             run_shell_entry(&root, root.join("greet/init.lua"), flags, started)
         }
         "app" => {
-            let name = tail
+            let name = raw_tail
                 .first()
                 .ok_or_else(|| "usage: evaa app <name> [-- ARGS...]".to_owned())?;
-            run_app(&root, name, parse_common(&tail[1..]), started)
+            let mut app_flags = parse_common(&raw_tail[1..]);
+            if app_flags.instance.is_none() {
+                app_flags.instance = leading_instance;
+            }
+            run_app(&root, name, app_flags, started)
         }
         "apps" => {
             let mut all = native::discover_apps(&root);
@@ -495,10 +586,19 @@ fn run() -> Result<(), String> {
         "doctor" => run_doctor(&root),
         "ipc" => {
             let (client, rest) = ipc_client(tail);
-            let verb = rest
+            let head = rest
                 .first()
                 .ok_or_else(|| "usage: evaa ipc <verb> [args...]".to_owned())?;
-            call_and_print(&client, verb, &rest[1..])
+            match head.as_str() {
+                "verbs" => write_lines(&client.verbs()?),
+                "call" => {
+                    let verb = rest
+                        .get(1)
+                        .ok_or_else(|| "usage: evaa ipc call <verb> [args...]".to_owned())?;
+                    call_and_print(&client, verb, &rest[2..])
+                }
+                verb => call_and_print(&client, verb, &rest[1..]),
+            }
         }
         "verbs" => {
             let (client, _) = ipc_client(tail);
@@ -525,7 +625,7 @@ fn run() -> Result<(), String> {
             Ok(())
         }
         "list" => {
-            let include_dead = tail.iter().any(|a| a == "--all");
+            let include_dead = raw_tail.iter().any(|a| a == "--all");
             let items = IpcClient::for_namespace(socket_namespace()).list(include_dead)?;
             for item in items {
                 let state = if item.info.is_some() {
@@ -577,8 +677,11 @@ fn run() -> Result<(), String> {
             let (client, _) = ipc_client(tail);
             client.kill()
         }
-        "check" => run_check(&root, tail, started),
-        "render" => run_render(&root, tail, started),
+        "check" => run_check(&root, raw_tail, started),
+        "render" => run_render(&root, raw_tail, started),
+        other if other.ends_with(".lua") && Path::new(other).is_file() => {
+            run_shell_entry(&root, PathBuf::from(other), parse_common(tail), started)
+        }
         verb => {
             let (client, rest) = ipc_client(tail);
             call_and_print(&client, verb, &rest)

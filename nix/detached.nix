@@ -16,8 +16,8 @@ let
     modules = [
       (import "${cached eva}/nixos" {
         packages = _: {
+          evaa = cached eva;
           eva = cached eva;
-          morf = flake.inputs.morf.packages.${system}.morf;
         };
       })
       ./machine.nix

@@ -70,7 +70,7 @@ let
     name = "phone-gesture";
     runtimeInputs = [
       config.programs.hyprland.package
-      config.programs.eva.package
+      config.system.build.evaLauncher
       pkgs.jq
       pkgs.coreutils
     ];
@@ -79,18 +79,18 @@ let
         workspace-next|workspace-previous|dashboard|top|keyboard) ;;
         *) exit 2 ;;
       esac
-      # Let Wayland deliver the final contacts before querying Morf's context.
+      # Let Wayland deliver the final contacts before querying the shell's context.
       sleep 0.05
       # Global input must never act on the desktop behind a session lock.
       hyprctl -j locked | jq -e '.locked == false' >/dev/null || exit 0
-      timeout 3 morf -i "$WAYLAND_DISPLAY" ipc call phone-gesture "$1" >/dev/null
+      timeout 3 evaa -i "$WAYLAND_DISPLAY" ipc call phone-gesture "$1" >/dev/null
     '';
   };
   phoneKey = pkgs.writeShellApplication {
     name = "phone-key";
-    runtimeInputs = [ config.programs.eva.package pkgs.coreutils ];
+    runtimeInputs = [ config.system.build.evaLauncher pkgs.coreutils ];
     text = ''
-      exec timeout 3 morf -i "$WAYLAND_DISPLAY" ipc call phone key "$1" >/dev/null
+      exec timeout 3 evaa -i "$WAYLAND_DISPLAY" ipc call phone key "$1" >/dev/null
     '';
   };
   keyConfig = lib.concatMapStrings (entry: ''

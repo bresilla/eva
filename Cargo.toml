@@ -1,15 +1,23 @@
 [package]
 name = "evaa"
-version = "0.4.0"
+version = "0.4.3"
 edition = "2024"
 description = "Evaa desktop shell, lock screen, greeter, and apps built on Morf"
 license = "MIT"
 publish = false
+autobins = false
+autoexamples = false
+autobenches = false
+autotests = false
 include = ["Cargo.toml", "build.rs", "src/**", "tests/**"]
 
 [[bin]]
 name = "evaa"
 path = "src/main.rs"
+
+[[test]]
+name = "eva_smoke"
+path = "tests/eva_smoke.rs"
 
 [dependencies]
 morf = { path = "/home/bresilla/data/code/paneworks/morf/crates/frontend/morf" }

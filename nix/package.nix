@@ -1,10 +1,20 @@
 {
   lib,
-  runCommandCC,
+  rustPlatform,
   pkg-config,
+  makeWrapper,
+  wayland,
+  libxkbcommon,
+  vulkan-loader,
+  libglvnd,
+  pipewire,
+  pam,
+  udev,
   gcr_4,
   glib,
   json-glib,
+  adwaita-fonts,
+  victor-mono,
   roboto,
   material-symbols,
   ibm-plex,
@@ -16,11 +26,9 @@
   runtimeShell,
   src,
   version,
-  morf,
+  morfSrc,
 }:
 let
-  # Found by name: where a font package puts its files moves between
-  # nixpkgs releases.
   fonts = [
     { package = roboto; name = "Roboto-Regular.ttf"; }
     { package = material-symbols; name = "MaterialSymbolsRounded*.ttf"; }
@@ -29,41 +37,80 @@ let
     { package = nerd-fonts.caskaydia-cove; name = "CaskaydiaCoveNerdFont-Regular.ttf"; }
     { package = noto-fonts-color-emoji; name = "NotoColorEmoji.ttf"; }
   ];
+
+  skinFonts = lib.makeSearchPath "share/fonts" (
+    (map (font: font.package) fonts)
+    ++ [
+      adwaita-fonts
+      (ibm-plex.override { families = [ "mono" "sans" "sans-jp" ]; })
+      victor-mono
+    ]
+  );
+
+  runtimeLibs = [
+    vulkan-loader
+    libglvnd
+    pipewire
+    pam
+    udev
+    wayland
+    libxkbcommon
+  ];
 in
-# Everything eva installs, in one output:
-#   share/eva     the shell, lock screen, greeter and tools, with the Lua
-#                 library of the morf it is built against and the faces it
-#                 draws with
-#   share/fonts   the whole families of those faces, for the system's fonts
-#   share/applications  Settings and Tools, and the hidden entries a link, a
-#                 portal or a session needs
-#   bin           eva-keyring, the bridge for GNOME Keyring prompts; eva, the
-#                 command line; eva-<tool>, each tool of apps/ and apps/bin
-#   nixos         the NixOS module, importable without eva's flake
-runCommandCC "eva-${version}"
-  {
-    inherit version;
-    nativeBuildInputs = [ pkg-config ];
-    buildInputs = [ gcr_4 glib json-glib ];
-    strictDeps = true;
-    passthru.fontPackages = map (font: font.package) fonts;
-    meta = {
-      description = "A desktop shell, lock screen and greeter for morf";
-      homepage = "https://github.com/bresilla/eva";
-      license = lib.licenses.mit;
-      platforms = lib.platforms.linux;
-    };
-  }
-  ''
+rustPlatform.buildRustPackage {
+  pname = "evaa";
+  inherit version;
+
+  src = lib.cleanSourceWith {
+    inherit src;
+    filter = path: _type:
+      let name = baseNameOf path; in
+      name != "target" && name != "result";
+  };
+
+  cargoLock = {
+    lockFile = ../Cargo.lock;
+    outputHashes."luna-0.5.1" = "sha256-EhvZkQ5QKMh8o/tR6y46LARN2SOsv2FF3hU49oX7Mbg=";
+  };
+
+  postPatch = ''
+    substituteInPlace Cargo.toml \
+      --replace-fail '/home/bresilla/data/code/paneworks/morf/crates/frontend/morf' '${morfSrc}/crates/frontend/morf'
+  '';
+
+  nativeBuildInputs = [
+    pkg-config
+    makeWrapper
+  ];
+
+  buildInputs = [
+    wayland
+    libxkbcommon
+    gcr_4
+    glib
+    json-glib
+  ];
+
+  preCheck = ''
+    export EVA_FAKE_AUDIO=1
+    export HOME=$(mktemp -d)
+    export XDG_RUNTIME_DIR="$HOME/run"
+    mkdir -p "$XDG_RUNTIME_DIR"
+  '';
+
+  postInstall = ''
     tree="$out/share/eva"
     mkdir -p "$tree"
-    for part in shell lock greet themes models lib apps; do
+    for part in shell lock greet themes skins models lib apps; do
       cp -R ${src}/$part "$tree/"
     done
     cp ${src}/morf.lua "$tree/morf.lua"
-    chmod -R u+w "$out"
+    chmod -R u+w "$tree"
+
     mkdir -p "$tree/library"
-    cp -R ${morf}/share/morf/library/lib "$tree/library/"
+    cp -R ${morfSrc}/library/lib "$tree/library/"
+    chmod -R u+w "$tree/library"
+
     mkdir -p "$tree/fonts" "$out/share/fonts"
     for part in shell lock greet; do
       if [ -d "$tree/$part/fonts" ] && [ ! -L "$tree/$part/fonts" ]; then
@@ -85,20 +132,27 @@ runCommandCC "eva-${version}"
       mkdir -p "$out/share/fonts/${font.package.pname or font.package.name}"
       cp -rs ${font.package}/share/fonts/. "$out/share/fonts/${font.package.pname or font.package.name}/"
     '') fonts}
-    mkdir -p "$out/bin"
+
     $CC -std=gnu11 -O2 -Wall -Wextra -Werror ${src}/helpers/keyring/eva-keyring.c \
       $(pkg-config --cflags --libs gcr-4 gio-unix-2.0 json-glib-1.0) \
       -o "$out/bin/eva-keyring"
     $CC -std=gnu11 -O2 -Wall -Wextra -Werror ${src}/helpers/pointer/eva-virtual-pointer.c \
       -o "$out/bin/eva-virtual-pointer"
-    # What a tool's script runs on, wherever it is started from: a user unit's
-    # PATH holds none of it.
+
+    wrapProgram "$out/bin/evaa" \
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibs} \
+      --set-default EVAA_ROOT "$out/share/eva" \
+      --set-default EVA_KEYRING_HELPER "$out/bin/eva-keyring" \
+      --set-default EVA_SCREENSHOT_TOOL "$out/bin/eva-screenshot" \
+      --suffix MORF_FONT_PATH : ${skinFonts}
+
     launcher() {
-      printf '#!%s\nexport MORF="''${MORF:-%s}"\nexport PATH="$PATH:%s"\nexec %s %s "$@"\n' \
-        ${runtimeShell} ${morf}/bin/morf ${lib.makeBinPath [ coreutils gnugrep gnused ]} \
+      printf '#!%s\nexport EVAA="''${EVAA:-%s}"\nexport MORF="''${MORF:-%s}"\nexport PATH="$PATH:%s"\nexec %s %s "$@"\n' \
+        ${runtimeShell} "$out/bin/evaa" "$out/bin/evaa" ${lib.makeBinPath [ coreutils gnugrep gnused ]} \
         ${runtimeShell} "$2" > "$out/bin/$1"
       chmod +x "$out/bin/$1"
     }
+
     mkdir -p "$out/share/applications"
     for folder in "$tree"/apps/*/; do
       tool=$(basename "$folder")
@@ -116,5 +170,33 @@ runCommandCC "eva-${version}"
     for command in "$tree"/apps/bin/*; do
       launcher "$(basename "$command")" "$command"
     done
+
     cp -RL ${src}/nix/nixos "$out/nixos"
-  ''
+  '';
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    export HOME=$(mktemp -d)
+    export XDG_RUNTIME_DIR="$HOME/run"
+    export EVA_FAKE_AUDIO=1
+    mkdir -p "$XDG_RUNTIME_DIR"
+    "$out/bin/evaa" --version | grep -q "evaa ${version}"
+    "$out/bin/evaa" skins | grep -q "eva_tsugumori"
+    "$out/bin/evaa" apps | grep -q "clipboard"
+    "$out/bin/evaa" check shell
+    "$out/bin/evaa" check lock -- window preview
+    "$out/bin/evaa" check greet -- preview
+    runHook postInstallCheck
+  '';
+
+  passthru.fontPackages = map (font: font.package) fonts;
+
+  meta = {
+    description = "Evaa desktop shell, lock screen, greeter and apps built on Morf";
+    homepage = "https://github.com/bresilla/eva";
+    license = lib.licenses.mit;
+    mainProgram = "evaa";
+    platforms = lib.platforms.linux;
+  };
+}

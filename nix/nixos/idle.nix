@@ -44,7 +44,7 @@ let
   # With no lock timeout fixed here the shell's runner locks. A dead shell cannot,
   # so this asks it, and locks only when nothing answers.
   backstop = pkgs.writeShellScript "eva-idle-backstop" ''
-    if ${pkgs.coreutils}/bin/timeout 3 /run/current-system/sw/bin/morf ipc verbs > /dev/null 2>&1; then
+    if ${pkgs.coreutils}/bin/timeout 3 ${config.system.build.evaLauncher}/bin/evaa verbs > /dev/null 2>&1; then
       exit 0
     fi
     exec ${idleLock}
@@ -153,7 +153,7 @@ in
       path = [ "/run/current-system/sw" ];
       serviceConfig = {
         Type = "exec";
-        ExecStart = "/run/current-system/sw/bin/morf lock";
+        ExecStart = "${config.system.build.evaLauncher}/bin/evaa lock";
       };
     };
   };

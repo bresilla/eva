@@ -1,5 +1,4 @@
-# `packages` gives, for a system, the eva output and the morf it runs on:
-# built from eva's flake, or store paths taken from a binary cache.
+# `packages` gives, for a system, the compiled evaa package (embedding morf).
 { packages }:
 {
   config,
@@ -11,26 +10,27 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
   given = packages system;
-  morf = config.programs.eva.package;
+  defaultPkg = given.evaa or given.eva;
+  evaa = config.programs.eva.package;
   shell = config.programs.eva.shellPackage;
   user = config.programs.eva.user;
   userHome = config.users.users.${user}.home;
-  # Keep advanced CLI invocations unchanged; protect the default entry points.
-  morfDefault = pkgs.writeShellScriptBin "morf" ''
+  extraRuntimePath = lib.concatMapStringsSep ":" toString config.programs.eva.runtimePaths;
+  evaaLauncherScript = pkgs.writeShellScript "evaa-launcher" ''
     set -u
-    export MORF_RUNTIME_PATH="${
-      lib.concatMapStringsSep ":" toString config.programs.eva.runtimePaths
-    }''${MORF_RUNTIME_PATH:+:$MORF_RUNTIME_PATH}"
+    export EVAA_ROOT="''${EVAA_ROOT:-${shell}/share/eva}"
+    ${lib.optionalString (extraRuntimePath != "") ''
+      export MORF_RUNTIME_PATH="${extraRuntimePath}''${MORF_RUNTIME_PATH:+:$MORF_RUNTIME_PATH}"
+    ''}
     export EVA_KEYRING_HELPER="''${EVA_KEYRING_HELPER:-${shell}/bin/eva-keyring}"
     export EVA_SCREENSHOT_TOOL="''${EVA_SCREENSHOT_TOOL:-${shell}/bin/eva-screenshot}"
-    # morf as a client, outside any tool.
     unset MORF_APP
     export EVA_SCALE_MODE=compositor
     export EVA_SCALE_FILE="''${EVA_SCALE_FILE:-${config.programs.eva.uiScaleFile}}"
     export EVA_SCALE_DEFAULT="''${EVA_SCALE_DEFAULT:-${toString config.programs.eva.uiScale}}"
-    if [ "$#" -gt 1 ]; then exec ${morf}/bin/morf "$@"; fi
+    if [ "$#" -gt 1 ]; then exec ${evaa}/bin/evaa "$@"; fi
     role="''${1:-shell}"
-    case "$role" in shell|lock|greet) ;; *) exec ${morf}/bin/morf "$@" ;; esac
+    case "$role" in shell|lock|greet) ;; *) exec ${evaa}/bin/evaa "$@" ;; esac
     if [ "$role" = shell ] && [ -z "''${XDG_SESSION_ID:-}" ]; then
       # User services do not inherit UWSM's login session. Polkit needs the
       # graphical session, rather than the systemd user manager's session.
@@ -39,7 +39,7 @@ let
       if [ -n "$session" ]; then export XDG_SESSION_ID="$session"; fi
     fi
     if [ "$role" = shell ] && [ -n "''${MORF_CONFIG:-}" ]; then
-      exec ${morf}/bin/morf "$@"
+      exec ${evaa}/bin/evaa "$MORF_CONFIG"
     fi
     root="''${XDG_CONFIG_HOME:-$HOME/.config}"
     if [ "$role" = greet ] && [ -n "''${EVA_GREETER_CONFIG_HOME:-}" ]; then
@@ -67,14 +67,12 @@ let
       fi
     fi
     ${lib.optionalString config.programs.eva.usePackagedShell ''
-      # Keep the shipped UI and engine together while preserving the user's
-      # appearance preferences. Custom CLI paths remain explicit overrides.
       if [ -z "''${EVA_APPEARANCE:-}" ] && [ -r "$candidate" ]; then
         theme=$(${pkgs.coreutils}/bin/dirname "$(${pkgs.coreutils}/bin/dirname "$(${pkgs.coreutils}/bin/readlink -f "$candidate")")")
         if [ -r "$theme/appearance.json" ]; then export EVA_APPEARANCE="$theme/appearance.json"; fi
       fi
       export XDG_CONFIG_DIRS=/etc/xdg
-      exec ${morf}/bin/morf "$fallback"
+      exec ${evaa}/bin/evaa "$fallback"
     ''}
     if [ -r "$candidate" ]; then
       if [ "$role" = greet ] && [ -n "''${EVA_GREETER_CONFIG_HOME:-}" ]; then
@@ -84,26 +82,31 @@ let
       check_args=()
       if [ "$role" = lock ]; then check_args=(-- window preview); fi
       if EVA_DRY_RUN=1 ${pkgs.coreutils}/bin/timeout 10 \
-        ${morf}/bin/morf check "$candidate" --no-dbus --isolate --after 0 "''${check_args[@]}" >/dev/null; then
-        ${morf}/bin/morf "$candidate"
+        ${evaa}/bin/evaa check "$candidate" --no-dbus --isolate --after 0 "''${check_args[@]}" >/dev/null; then
+        ${evaa}/bin/evaa "$candidate"
         status=$?
         if [ "$status" -eq 0 ]; then exit 0; fi
-        echo "eva $role exited with $status; using $fallback" >&2
+        echo "evaa $role exited with $status; using $fallback" >&2
       else
-        echo "eva $role configuration failed validation; using $fallback" >&2
+        echo "evaa $role configuration failed validation; using $fallback" >&2
       fi
     fi
     export XDG_CONFIG_DIRS=/etc/xdg
-    exec ${morf}/bin/morf "$fallback"
+    exec ${evaa}/bin/evaa "$fallback"
   '';
-  # The tools and the command line, reaching morf through the launcher above.
-  tools =pkgs.runCommand "eva-tools" { } ''
+  evaaLauncher = pkgs.runCommand "evaa-launcher" { } ''
+    mkdir -p "$out/bin"
+    ln -s ${evaaLauncherScript} "$out/bin/evaa"
+    ln -s evaa "$out/bin/morf"
+  '';
+  # The tools and the command line, reaching evaa through the launcher above.
+  tools = pkgs.runCommand "eva-tools" { } ''
     mkdir -p "$out/bin" "$out/share"
     for tool in ${shell}/bin/eva ${shell}/bin/eva-*; do
       name=$(basename "$tool")
       [ "$name" = eva-keyring ] && continue
-      printf '#!%s\nexport MORF="''${MORF:-%s}"\nexec %s "$@"\n' \
-        ${pkgs.runtimeShell} ${morfDefault}/bin/morf "$tool" > "$out/bin/$name"
+      printf '#!%s\nexport EVAA="''${EVAA:-%s}"\nexport MORF="''${MORF:-%s}"\nexec %s "$@"\n' \
+        ${pkgs.runtimeShell} ${evaaLauncher}/bin/evaa ${evaaLauncher}/bin/evaa "$tool" > "$out/bin/$name"
       chmod +x "$out/bin/$name"
     done
     ln -s ${shell}/share/applications "$out/share/applications"
@@ -196,18 +199,13 @@ in
     };
     package = lib.mkOption {
       type = lib.types.package;
-      default = given.morf;
-      description = "The morf engine; a cached package can be supplied independently of the shell.";
+      default = defaultPkg;
+      description = "The compiled evaa package (binary, embedded morf runtime, shell and tools).";
     };
     shellPackage = lib.mkOption {
       type = lib.types.package;
-      # A cached output is used as it is; one from the flake follows `package`.
-      default =
-        if given.eva ? override then
-          given.eva.override { morf = config.programs.eva.package; }
-        else
-          given.eva;
-      description = "The eva output; its share/eva is installed as /etc/xdg/morf/eva.";
+      default = config.programs.eva.package;
+      description = "The evaa package supplying share/eva, helpers, fonts and apps.";
     };
     usePackagedShell = lib.mkOption {
       type = lib.types.bool;
@@ -243,7 +241,7 @@ in
   };
   options.programs.eva.runtimePaths = lib.mkOption {
     type = lib.types.listOf lib.types.path;
-    default = [ "${config.programs.eva.package}/share/morf/library" ];
+    default = [ ];
     description = "Additional Morf desktop modules and startup plugins.";
   };
 
@@ -264,7 +262,7 @@ in
       };
 
       environment.systemPackages = [
-        (lib.hiPrio morfDefault)
+        (lib.hiPrio evaaLauncher)
         bridge
         pkgs.hyprsunset
         # Sticky keys and mouse keys.
@@ -286,7 +284,7 @@ in
       services.power-profiles-daemon.enable = lib.mkIf (
         !config.services.tlp.enable && !config.services.auto-cpufreq.enable
       ) (lib.mkDefault true);
-      system.build.evaLauncher = morfDefault;
+      system.build.evaLauncher = evaaLauncher;
       system.build.evaGreeter = greeter;
       system.build.evaGreeterAccess = greeterAccess;
       # Account activation reapplies the private home mode, which clears the ACL
@@ -340,18 +338,21 @@ in
       programs.hyprland.withUWSM = lib.mkIf config.programs.hyprland.enable (lib.mkDefault true);
 
       systemd.user.services.eva = {
-        description = "eva desktop shell on morf";
+        description = "evaa desktop shell";
         wantedBy = [ "graphical-session.target" ];
         after = [ "graphical-session.target" ];
         partOf = [ "graphical-session.target" ];
         # unsquashfs reads the icons AppImages carry, for the launcher.
         path = [ "/run/current-system/sw" pkgs.squashfsTools ];
-        environment.MORF_RUNTIME_PATH =
-          lib.concatMapStringsSep ":" toString
-            config.programs.eva.runtimePaths;
+        environment = lib.optionalAttrs (extraRuntimePath != "") {
+          MORF_RUNTIME_PATH = extraRuntimePath;
+        };
         serviceConfig = {
+          Type = "notify";
+          NotifyAccess = "all";
+          WatchdogSec = 15;
           ExecStartPre = "-${bridge}/bin/eva-wallpaper adopt";
-          ExecStart = "${morfDefault}/bin/morf shell";
+          ExecStart = "${evaaLauncher}/bin/evaa shell";
           ExecStopPost = "-${bridge}/bin/eva-wallpaper publish";
           Restart = "on-failure";
           RestartSec = 2;
