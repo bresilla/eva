@@ -11,8 +11,46 @@ require("haptics").attach(require("lib.kit.control"))
 -- The theme's skins draw the kit's archetypes (lib.kit.skin).
 if kit.skins then
   local skin = require("lib.kit.skin")
-  skin.define(theme.appearance.id, { skins = kit.skins, defaults = kit.skin_defaults })
-  skin.use(theme.appearance.id)
+  local morf_skin = theme.appearance.morf_skin
+  if morf_skin then
+    local pkg = require("lib.kit.skin_package").load(morf_skin)
+    if pkg then
+      local ok, mkit = pcall(require("skins.base.kit").make, {
+        P = kit.theme and kit.theme.P,
+        tokens = pkg.tokens,
+        blend = pkg.blend,
+        names = pkg.names,
+        motion = next(pkg.motion or {}) and pkg.motion or nil,
+        extend = pkg.draw,
+        reduced_motion = require("themes.motion_style").reduced(),
+        font = theme.font,
+        name = "morf_" .. morf_skin,
+        use = false,
+      })
+      if ok and mkit and mkit.skins then
+        local merged = {}
+        for k, v in pairs(kit.skins) do merged[k] = v end
+        for _, entry in ipairs(require("lib.kit.contract").display) do
+          if mkit.skins[entry.name] ~= nil then merged[entry.name] = mkit.skins[entry.name] end
+        end
+        skin.define(theme.appearance.id, {
+          skins = merged,
+          defaults = mkit.defaults or kit.skin_defaults,
+          motion = mkit.motion,
+        }, { extends = mkit.name })
+        skin.use(theme.appearance.id)
+      else
+        skin.define(theme.appearance.id, { skins = kit.skins, defaults = kit.skin_defaults })
+        skin.use(theme.appearance.id)
+      end
+    else
+      skin.define(theme.appearance.id, { skins = kit.skins, defaults = kit.skin_defaults })
+      skin.use(theme.appearance.id)
+    end
+  else
+    skin.define(theme.appearance.id, { skins = kit.skins, defaults = kit.skin_defaults })
+    skin.use(theme.appearance.id)
+  end
 end
 
 local function copy(spec)

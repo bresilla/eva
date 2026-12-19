@@ -1,0 +1,116 @@
+-- Subtle, critically damped drawer and dialog choreography for bridged Morf skins.
+local morf = require("morf")
+local ui = require("morf.ui")
+
+return function(theme)
+  local M = {}
+
+  local function lit(gone)
+    return function() return math.max(0, math.min(1, (1 - gone:get()) * 2)) end
+  end
+
+  local function slide(ctx)
+    local panel, content, d = ctx.panel, ctx.spec.content, ctx.drawer
+    local axis = require("themes.drawer_axis").new {
+      node = panel, property = ctx.axis, name = "eva.drawer." .. d.name,
+      spring = theme.spring.drawer, away = ctx.tucked,
+      out = function() return d.open:get() end,
+      landed = function() panel.visible = d.open:get() end,
+    }
+    local shown = lit(axis.away)
+    content.opacity, d.shape.opacity = shown, shown
+    d.shape.blend = 0
+    return {
+      move = function(opening)
+        if opening then panel.visible = true end
+        ctx.reveal(opening)
+      end,
+      stop = axis.stop,
+      grab = function(from)
+        panel.visible = true
+        ctx.reveal(true)
+        return axis.grab(from)
+      end,
+      drag = axis.drag,
+      release = axis.release,
+    }
+  end
+
+  local function pop(ctx)
+    local panel, d = ctx.panel, ctx.drawer
+    local function open() return d.open:get() end
+    local claims = ui.claims(panel, {
+      grown = { when = open, motion = theme.spring.fast, set = { scale = 1 } },
+      small = { motion = theme.spring.fast, set = { scale = 0.98 } },
+      shown = { when = open, motion = theme.spring.effects, set = { opacity = 1 } },
+      gone = { motion = theme.spring.effects, set = { opacity = 0 } },
+    })
+    d.shape.opacity = lit(claims.gone.presence)
+    morf.effect("eva.drawer." .. d.name .. ".landed", function()
+      if claims.gone.presence:get() >= 1 and not open() then panel.visible = false end
+    end, { owner = panel })
+    local function idle() end
+    return {
+      move = function(opening)
+        if opening then panel.visible = true end
+        ctx.reveal(opening)
+      end,
+      stop = idle, grab = idle, drag = idle, release = idle,
+    }
+  end
+
+  function M.drawer(ctx)
+    return (ctx.floating and pop or slide)(ctx)
+  end
+
+  function M.seam_group(_, own) return own end
+  function M.lock_on() return function() end end
+
+  function M.appear(node, shown)
+    local claims = ui.claims(node, {
+      grown = { when = shown, motion = theme.spring.fast, set = { scale = 1 } },
+      small = { motion = theme.spring.fast, set = { scale = 0.98 } },
+      lit = { when = shown, motion = theme.spring.effects, set = { opacity = 1 } },
+      gone = { motion = theme.spring.effects, set = { opacity = 0 } },
+    })
+    local function drawn() return shown() or claims.gone.presence:get() < 1 end
+    node.visible = drawn
+    return drawn
+  end
+
+  function M.rows(nodes, opts)
+    if require("themes.session").restoring then return {} end
+    return require("themes.kit_common").replay(nodes, require("kit").enter, (opts or {}).delay)
+  end
+
+  function M.entries(entries, coming, opts)
+    if require("themes.session").restoring then
+      for _, entry in ipairs(entries) do
+        entry.node.opacity = coming and 1 or 0
+        entry.node.scale, entry.node.translate_x, entry.node.translate_y = 1, 0, 0
+        if entry.shape then entry.shape.opacity = coming and 1 or 0 end
+      end
+      return {}, 0
+    end
+    opts = opts or {}
+    local handles = {}
+    local dur = coming and theme.duration.small or math.floor(theme.duration.small * 0.7)
+    local ease = theme.ease.standard
+    for _, entry in ipairs(entries) do
+      local n = entry.node
+      local fresh = not (n.opacity > 0 and n.opacity < 1)
+      local steps = {
+        { node = n, property = "opacity", from = coming and fresh and 0 or nil,
+          to = coming and 1 or 0, duration = dur, easing = ease },
+      }
+      if entry.shape then
+        steps[#steps + 1] = { node = entry.shape, property = "opacity",
+          from = coming and fresh and 0 or nil, to = coming and 1 or 0, duration = dur, easing = ease }
+      end
+      handles[#handles + 1] = morf.animation.play { { parallel = steps } }
+    end
+    return handles, dur
+  end
+
+  return M
+end

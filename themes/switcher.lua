@@ -17,7 +17,9 @@ local mode = session.transition and session.transition.mode or "wipe"
 local FEATHER, COVER, REVEAL = 80, 220, 380
 local requested = false
 local function resolve(target)
-  if target == "material" or target == "tsugumori" then return target, themes.font or "" end
+  if type(target) == "string" and target:match("^[a-z][a-z0-9_]*$") and themes.has(target) then
+    return target, themes.font or ""
+  end
   if type(target) == "string" and target:sub(1,5) == "font:" then
     local family = target:sub(6)
     if fonts.fit(family) then return themes.current.id, family end
@@ -169,7 +171,7 @@ function M.receive(phase,id,value)
       if why then send("reject",id,why) return end
       local tokens=themes.current.tokens or {}
       session.capture(style,font,{mode=mode,rounding=tokens.ROUNDING,seam=tokens.SEAM,
-        frame_rounding=themes.current.id~="material" and 0 or tokens.ROUNDING})
+        frame_rounding=tokens.ROUNDING or 0})
       send("ready",id,own)
     end,false)
   elseif phase=="ready" then

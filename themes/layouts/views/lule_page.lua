@@ -303,11 +303,22 @@ function M.build(state, width)
       group = "lule-method", on_clicked = function() state.set_method(method) end,
       selected = function() return state.method:get() == method end }
   end
-  for _, style in ipairs { { "material", "Material" }, { "tsugumori", "Tsugumori" } } do
-    styles[#styles + 1] = { id = "lule-theme-" .. style[1], label = style[2], group = "lule-theme",
-      on_clicked = function() appearance.request(style[1]) end,
-      selected = function() return require("themes").current.id == style[1] end }
+  for _, style in ipairs(require("themes").list()) do
+    styles[#styles + 1] = { id = "lule-theme-" .. style.id, label = style.name, group = "lule-theme",
+      on_clicked = function() appearance.request(style.id) end,
+      selected = function() return require("themes").current.id == style.id end }
   end
+  local style_rows = {}
+  local PER_ROW = 4
+  for start = 1, #styles, PER_ROW do
+    local chunk = {}
+    for idx = start, math.min(#styles, start + PER_ROW - 1) do chunk[#chunk + 1] = styles[idx] end
+    style_rows[#style_rows + 1] = bar(ci, chunk)
+  end
+  local style_rows_h = #style_rows * BH + math.max(0, #style_rows - 1) * ROW
+  local theme_group = ui.Item { width = ci, height = 20 + style_rows_h,
+    small("Shell theme", { id = "lule-theme-title", width = ci }),
+    ui.Column { y = 20, width = ci, gap = ROW, table.unpack(style_rows) } }
   local font = button { id = "lule-font", icon = "expand_more", width = ci,
     label = function() local name = require("themes").font return name and name ~= "" and name or "Theme default" end,
     on_clicked = function() require("themes.fonts").open() end }
@@ -320,10 +331,10 @@ function M.build(state, width)
   local controls = P.section { id = "lule-controls", width = w, title = "Style",
     group("lule-appearance-title", "Mode", bar(ci, modes)),
     group("lule-method-title", "Palette method", bar(ci, methods)),
-    group("lule-theme-title", "Shell theme", bar(ci, styles)),
+    theme_group,
     group("lule-font-title", "Font", font),
     apply, status }
-  local CONTROLS_H = section_h(4 * GROUP_H + BH + 32 + 5 * ROW)
+  local CONTROLS_H = section_h(3 * GROUP_H + (20 + style_rows_h) + BH + 32 + 5 * ROW)
 
   -- -------------------------------------------------------------- page --
   local top = COMPACT and ui.Column { width = w, gap = GAP, wallpaper, colors }
@@ -331,7 +342,7 @@ function M.build(state, width)
   local TOP_H = COMPACT and WALL_H + GAP + COLORS_H or math.max(WALL_H, COLORS_H)
   local HEIGHT = TOP_H + GAP + CONTROLS_H + GAP
   -- The Font button's y on the page: the font picker opens over it.
-  local font_y = TOP_H + GAP + 16 + GAP / 2 + PAD + 3 * (GROUP_H + ROW) + 20
+  local font_y = TOP_H + GAP + 16 + GAP / 2 + PAD + 2 * (GROUP_H + ROW) + (20 + style_rows_h + ROW) + 20
   -- The picker sits over the page; on a page between 600 and 1000 wide it
   -- is laid out for a narrow one, centred.
   local picker_w = (NARROW or not COMPACT) and w or 599

@@ -46,7 +46,7 @@ nightlight|on, off, toggle, status, temperature or follow|The night light
 awake|on [MINUTES], off, toggle or state|Keep the session awake
 workspace|N|Go to workspace N
 window_menu|toggle, open or close|The window menu
-appearance|material, tsugumori, font:NAME or state|Change or read the theme
+appearance|THEME, font:NAME or state|Change or read the theme
 scale|VALUE|The interface scale, from -1 to 1
 screen|-|The screen the shell runs on
 tablet|on, off, pin on or off, auto or state|A convertible's hinge

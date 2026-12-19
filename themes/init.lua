@@ -40,9 +40,25 @@ local function needs(package)
   if type(package.morf) ~= "string" or not morf.satisfies or morf.satisfies(package.morf) then return nil end
   return ("%s needs morf %s; this is morf %s"):format(package.name or package.id, package.morf, tostring(morf.version))
 end
+local bridge = require("themes.skin_bridge")
+
+local function native_manifest(name)
+  local ok, pkg = pcall(require, "themes." .. name .. ".manifest")
+  if ok and type(pkg) == "table" then return pkg end
+  return nil, pkg
+end
+
 function M.load(name)
   assert(type(name) == "string" and name:match("^[a-z][a-z0-9_]*$"), "Invalid visual theme name")
-  local package = require("themes." .. name .. ".manifest")
+  local package, err = native_manifest(name)
+  if not package then
+    local bridged, berr = bridge.manifest(name)
+    if bridged then
+      package = bridged
+    else
+      error(tostring(err or berr), 0)
+    end
+  end
   assert(package.api == 1 and package.id == name, "Incompatible visual theme: " .. name)
   assert(type(package.tokens) == "table" and type(package.components) == "string", "Incomplete visual theme: " .. name)
   local refused = needs(package)
@@ -53,6 +69,36 @@ end
 function M.problem(name)
   local ok, problem = pcall(M.load, name)
   return not ok and tostring(problem) or nil
+end
+--- Whether theme `name` can be loaded (Evaa native theme or Morf skin).
+function M.has(name)
+  return M.problem(name) == nil
+end
+local cached_list
+--- Every available theme: Morf's discovered skins plus Evaa's native themes.
+function M.list()
+  if cached_list then return cached_list end
+  local by_id, out = {}, {}
+  local function add(id, name, source)
+    if not id or by_id[id] then return end
+    by_id[id] = true
+    out[#out + 1] = { id = id, name = name or id, source = source }
+  end
+  for _, root in ipairs(morf.module_roots()) do
+    local paths = morf.fs.glob(root .. "/themes/*/manifest.lua") or {}
+    table.sort(paths)
+    for _, path in ipairs(paths) do
+      local id = path:match("/themes/([^/]+)/manifest%.lua$")
+      local pkg = id and native_manifest(id) or nil
+      if pkg and not needs(pkg) then add(id, pkg.name or id, "evaa") end
+    end
+  end
+  for _, entry in ipairs(bridge.discover()) do
+    add(entry.id, entry.name, "morf")
+  end
+  table.sort(out, function(a, b) return a.id < b.id end)
+  cached_list = out
+  return out
 end
 local session = require("themes.session")
 M.font = session.font

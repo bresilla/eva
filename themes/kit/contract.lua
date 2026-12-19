@@ -52,13 +52,57 @@ local function palette(theme)
     local c = theme.color.surface
     return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.5
   end
+  local function faint(c, share) return c:alpha((c.a or 1) * share) end
+  local EXTRA = {
+    surface = function() return theme.color.surface end,
+    surface_content = function() return theme.color.surfaceContainerLow end,
+    surface_side = function() return theme.color.surfaceContainerLow end,
+    surface_raised = function() return theme.color.surfaceContainerHigh end,
+    surface_float = function() return theme.color.surfaceContainer end,
+    surface_top = function() return theme.color.surfaceContainerHigh end,
+    surface_inverse = function() return theme.color.inverseSurface end,
+    ink = function() return theme.color.onSurface end,
+    ink_dim = function() return theme.color.onSurfaceVariant end,
+    ink_faint = function() return faint(theme.color.onSurface, 0.5) end,
+    ink_inverse = function() return theme.color.inverseOnSurface end,
+    line = function() return theme.color.outlineVariant end,
+    line_strong = function() return faint(theme.color.onSurface, 0.5) end,
+    accent_fill = function() return theme.color.primary end,
+    accent_ink = function() return theme.color.onPrimary end,
+    accent_text = function() return theme.color.primary end,
+    accent_soft = function() return theme.color.primary:alpha(0.25) end,
+    accent_soft_ink = function() return theme.color.primary end,
+    good = function(st) return st.success_bg end,
+    good_ink = function(st) return st.success_fg end,
+    good_text = function(st) return st.success end,
+    warn = function(st) return st.warning_bg end,
+    warn_ink = function(st) return st.warning_fg end,
+    warn_text = function(st) return st.warning end,
+    bad = function() return theme.color.error end,
+    bad_ink = function() return theme.color.onError end,
+    bad_text = function() return theme.color.error end,
+    info_ink = function() return theme.color.onTertiary end,
+    info_text = function() return theme.color.tertiary end,
+    scrim = function() return morf.color("#00000052") end,
+    toast_bg = function() return theme.color.inverseSurface end,
+    toast_fg = function() return theme.color.inverseOnSurface end,
+    tooltip_bg = function() return theme.color.inverseSurface end,
+    tooltip_border = function() return theme.color.outlineVariant end,
+    active_toggle_bg = function() return theme.color.surfaceContainerHighest end,
+    active_toggle_fg = function() return theme.color.onSurface end,
+    overview_bg = function() return theme.color.surfaceContainerLow end,
+    overview_fg = function() return theme.color.onSurface end,
+  }
   local P = setmetatable({}, { __index = function(_, name)
     if ROLE[name] then return theme.color[ROLE[name]] end
     if SHADE[name] then return theme.color[dark() and "surfaceContainerLowest" or "surfaceDim"] end
     if name == "dark" then return dark() end
     if name == "strong" then return config.get("appearance.high_contrast") == true end
     if name == "wash" then return WASH end
-    return status[dark() and "dark" or "light"][name]
+    local st = status[dark() and "dark" or "light"]
+    if st[name] ~= nil then return st[name] end
+    if EXTRA[name] then return EXTRA[name](st) end
+    return nil
   end })
   return function() return P end
 end
