@@ -86,7 +86,6 @@
         };
         release = {
           inherit evaa;
-          eva = evaa;
         };
         checks = {
           inherit evaa;
