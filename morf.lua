@@ -1,7 +1,7 @@
--- What eva needs of the engine, read by morf before any of eva runs.
+-- What evaa needs of the engine, read by morf before any of evaa runs.
 return {
-  name = "eva",
+  name = "evaa",
   version = "0.4.4",
-  morf = ">=0.6.0",
+  morf = ">=0.6.6",
   tested = "0.6",
 }

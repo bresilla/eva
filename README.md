@@ -1,10 +1,16 @@
-# eva
+# evaa
 
-A desktop shell, lock screen and greeter for
+A compiled Rust desktop shell, lock screen, greeter, and tool suite built on
 [morf](https://github.com/paneworks/morf). It is a clean-room
 reimplementation of [caelestia-dots/shell](https://github.com/caelestia-dots/shell)'s
 look and behaviour, written from watching the original run rather than from
 its source, with two visual themes: Material and Tsugumori.
+
+> **Name:** `evaa` takes its name from *Neon Genesis Evangelion* (EVA), with a
+> second `a` to fit the four-letter naming convention shared across the rest of
+> the stack (`morf`, `hexe`, `oslo`, `luna`, `lule`). Existing `~/.config/eva`,
+> `~/.local/state/eva`, and `EVA_*` environment variables continue to work as
+> fallbacks alongside `EVAA_*`.
 
 ## Install on NixOS
 
