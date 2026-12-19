@@ -6,6 +6,7 @@ cast.cache = {
     default = "bresilla",
     pin = true,
     pin_name = "{name}-{system}",
+    no_pin = { "default", "eva" },
 }
 
-cast.recipe { name = "release", attribute = "release" }
+cast.recipe { name = "release", attribute = "packages" }
