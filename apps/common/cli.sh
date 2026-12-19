@@ -1,18 +1,36 @@
 # Sourced by the command-line tools of apps/. POSIX sh; nothing here needs a
 # running shell. `apps` is the folder of the tree, set by whoever sources this.
 
-# morf as a client, outside any tool.
+# Prefer the compiled `evaa` binary when available, falling back to `morf`.
 eva_morf() {
-  env -u MORF_APP "${MORF:-morf}" "$@"
+  if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
+    env -u MORF_APP "${EVAA}" "$@"
+  elif command -v evaa > /dev/null 2>&1; then
+    env -u MORF_APP evaa "$@"
+  else
+    env -u MORF_APP "${MORF:-morf}" "$@"
+  fi
 }
 
 # Whether the shell answers on this display.
 eva_shell_up() {
-  eva_morf ipc verbs > /dev/null 2>&1
+  if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
+    "${EVAA}" verbs > /dev/null 2>&1
+  elif command -v evaa > /dev/null 2>&1; then
+    evaa verbs > /dev/null 2>&1
+  else
+    eva_morf ipc verbs > /dev/null 2>&1
+  fi
 }
 
 eva_ipc() {
-  eva_morf ipc call "$@"
+  if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
+    "${EVAA}" ipc "$@"
+  elif command -v evaa > /dev/null 2>&1; then
+    evaa ipc "$@"
+  else
+    eva_morf ipc call "$@"
+  fi
 }
 
 # The Settings window of the running shell, on page $1.

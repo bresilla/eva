@@ -54,11 +54,10 @@ function M.overlay(spec)
   }
 end
 
---- Ends an overlay from anywhere, its own event handlers among them: the
---- surface goes at once and is taken apart on the next turn.
+--- Ends an overlay from anywhere, its own event handlers among them.
 function M.dismiss(layer)
   layer:close()
-  morf.time.timer(1, function() layer:destroy() end, false)
+  layer:destroy()
 end
 
 --- The configuration's own surface out of the way, for a tool that draws

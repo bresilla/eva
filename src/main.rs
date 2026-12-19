@@ -1,8 +1,9 @@
-//! Eva desktop shell binary linking the `morf` Rust library.
+//! Evaa desktop shell binary linking the `morf` Rust library.
 
 mod native;
 
 use std::env;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
@@ -10,11 +11,24 @@ use std::time::Instant;
 use morf::testing::TestOptions;
 use morf::{App, FromValue, IpcClient, Json, LogLevel, Shell, Value};
 
+fn socket_namespace() -> String {
+    for var in ["EVAA_NAMESPACE", "EVA_NAMESPACE"] {
+        if let Ok(val) = env::var(var)
+            && !val.is_empty()
+        {
+            return val;
+        }
+    }
+    "evaa".to_owned()
+}
+
 fn resolve_root() -> PathBuf {
-    if let Ok(explicit) = env::var("EVA_ROOT") {
-        let p = PathBuf::from(explicit);
-        if p.join("shell/init.lua").is_file() {
-            return p;
+    for var in ["EVAA_ROOT", "EVA_ROOT"] {
+        if let Ok(explicit) = env::var(var) {
+            let p = PathBuf::from(explicit);
+            if p.join("shell/init.lua").is_file() {
+                return p;
+            }
         }
     }
     if let Ok(cwd) = env::current_dir()
@@ -25,9 +39,11 @@ fn resolve_root() -> PathBuf {
     if let Ok(exe) = env::current_exe()
         && let Some(dir) = exe.parent()
     {
-        let share = dir.join("../share/eva");
-        if share.join("shell/init.lua").is_file() {
-            return share;
+        for rel in ["../share/evaa", "../share/eva"] {
+            let share = dir.join(rel);
+            if share.join("shell/init.lua").is_file() {
+                return share;
+            }
         }
     }
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -63,25 +79,34 @@ fn resolve_target(root: &Path, target: &str) -> Result<PathBuf, String> {
     }
 }
 
-fn seed_eva_env() {
+fn seed_evaa_env() {
     let state_home = env::var("XDG_STATE_HOME").unwrap_or_else(|_| {
         let home = env::var("HOME").unwrap_or_else(|_| "/tmp".to_owned());
         format!("{home}/.local/state")
     });
     if env::var_os("EVA_APPEARANCE").is_none() {
-        let appearance = PathBuf::from(&state_home).join("eva/appearance/appearance.json");
-        if appearance.is_file() {
-            // SAFETY: invoked at process startup before host threads spawn.
-            unsafe { env::set_var("EVA_APPEARANCE", appearance) };
+        for sub in [
+            "evaa/appearance/appearance.json",
+            "eva/appearance/appearance.json",
+        ] {
+            let appearance = PathBuf::from(&state_home).join(sub);
+            if appearance.is_file() {
+                // SAFETY: invoked at process startup before host threads spawn.
+                unsafe { env::set_var("EVA_APPEARANCE", appearance) };
+                break;
+            }
         }
     }
     if env::var_os("EVA_SETTINGS").is_none() {
-        let path_file = PathBuf::from(&state_home).join("eva/settings-path");
-        if let Ok(content) = std::fs::read_to_string(path_file) {
-            let trimmed = content.trim();
-            if !trimmed.is_empty() {
-                // SAFETY: invoked at process startup before host threads spawn.
-                unsafe { env::set_var("EVA_SETTINGS", trimmed) };
+        for sub in ["evaa/settings-path", "eva/settings-path"] {
+            let path_file = PathBuf::from(&state_home).join(sub);
+            if let Ok(content) = std::fs::read_to_string(path_file) {
+                let trimmed = content.trim();
+                if !trimmed.is_empty() {
+                    // SAFETY: invoked at process startup before host threads spawn.
+                    unsafe { env::set_var("EVA_SETTINGS", trimmed) };
+                    break;
+                }
             }
         }
     }
@@ -135,8 +160,10 @@ fn run_shell_entry(
     flags: CommonFlags,
     started: Instant,
 ) -> Result<(), String> {
+    seed_evaa_env();
+    let ns = socket_namespace();
     let mut shell = Shell::new()
-        .namespace("eva")
+        .namespace(ns)
         .lua_dir(root)
         .ui_file(entry)
         .args(flags.rest)
@@ -156,11 +183,23 @@ fn run_shell_entry(
 }
 
 fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Result<(), String> {
-    seed_eva_env();
+    seed_evaa_env();
     let entry = root.join("apps").join(name).join("app.lua");
     if !entry.is_file() {
-        let available = native::discover_apps(root).join(", ");
-        return Err(format!("unknown eva app `{name}` (available: {available})"));
+        if root.join("apps").join(name).join("page.lua").is_file() {
+            let client = IpcClient::for_namespace(socket_namespace());
+            let mut call_args = vec![Value::from(name.to_owned())];
+            call_args.extend(flags.rest.into_iter().map(Value::from));
+            let _ = client.call("tools", call_args)?;
+            return Ok(());
+        }
+        let mut available = native::discover_apps(root);
+        available.extend(native::discover_tool_pages(root));
+        available.sort();
+        return Err(format!(
+            "unknown evaa app `{name}` (available: {})",
+            available.join(", ")
+        ));
     }
     if name == "screenshot" {
         let display = env::var("WAYLAND_DISPLAY").unwrap_or_else(|_| "wayland-0".to_owned());
@@ -175,7 +214,7 @@ fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Res
         return run_shell_entry(root, entry, shell_flags, started);
     }
     let mut app = App::new()
-        .namespace("eva")
+        .namespace(socket_namespace())
         .lua_dir(root)
         .lua_dir(root.join("shell"))
         .ui_file(entry)
@@ -235,9 +274,9 @@ fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), Strin
 fn run_render(root: &Path, args: &[String], started: Instant) -> Result<(), String> {
     let target = args
         .first()
-        .ok_or_else(|| "usage: eva render <target> -o <file.png> [options]".to_owned())?;
+        .ok_or_else(|| "usage: evaa render <target> -o <file.png> [options]".to_owned())?;
     let path = resolve_target(root, target)?;
-    let mut output = PathBuf::from("eva-render.png");
+    let mut output = PathBuf::from("evaa-render.png");
     let mut surface: Option<String> = None;
     let root_owned = root.to_path_buf();
     let mut opts = TestOptions::default()
@@ -305,7 +344,7 @@ fn run_render(root: &Path, args: &[String], started: Instant) -> Result<(), Stri
 }
 
 fn ipc_client(args: &[String]) -> (IpcClient, Vec<String>) {
-    let mut client = IpcClient::for_namespace("eva");
+    let mut client = IpcClient::for_namespace(socket_namespace());
     let mut rest = Vec::new();
     let mut i = 0;
     while i < args.len() {
@@ -327,26 +366,64 @@ fn ipc_client(args: &[String]) -> (IpcClient, Vec<String>) {
     (client, rest)
 }
 
+fn write_lines(lines: &[String]) -> Result<(), String> {
+    let mut out = std::io::stdout().lock();
+    for line in lines {
+        if let Err(err) = writeln!(out, "{line}") {
+            if err.kind() == std::io::ErrorKind::BrokenPipe {
+                return Ok(());
+            }
+            return Err(err.to_string());
+        }
+    }
+    Ok(())
+}
+
+fn call_and_print(client: &IpcClient, verb: &str, args: &[String]) -> Result<(), String> {
+    let call_args: Vec<Value> = args.iter().cloned().map(Value::from).collect();
+    let results = client.call(verb, call_args)?;
+    let json: Vec<serde_json::Value> = results
+        .iter()
+        .map(|v| {
+            Json::<serde_json::Value>::from_value(v)
+                .map(|j| j.0)
+                .unwrap_or(serde_json::Value::Null)
+        })
+        .collect();
+    let text = serde_json::to_string_pretty(&json).unwrap_or_else(|_| "[]".to_owned());
+    let mut out = std::io::stdout().lock();
+    if let Err(err) = writeln!(out, "{text}")
+        && err.kind() != std::io::ErrorKind::BrokenPipe
+    {
+        return Err(err.to_string());
+    }
+    Ok(())
+}
+
 fn print_usage() {
     println!(
-        "eva {} (morf-powered Rust desktop shell)\n\n\
+        "evaa {} (Evangelion-inspired desktop shell powered by Morf)\n\n\
          USAGE:\n  \
-           eva shell  [--skin ID] [--variant V] [--instance NAME]\n  \
-           eva lock   [--window] [--preview]\n  \
-           eva greet  [--preview]\n  \
-           eva app    <name> [--skin ID] [--variant V] [-- ARGS...]\n  \
-           eva apps\n  \
-           eva skins\n  \
-           eva status [-i NAME]\n  \
-           eva doctor\n  \
-           eva ipc    [-i NAME] [--lock] <verb> [args...]\n  \
-           eva verbs  [-i NAME] [--lock]\n  \
-           eva info   [-i NAME] [--lock]\n  \
-           eva list   [--all]\n  \
-           eva logs   [-i NAME] [--level error|warn|info|debug] [--tail N]\n  \
-           eva kill   [-i NAME] [--lock]\n  \
-           eva check  <shell|lock|greet|app:NAME|PATH>\n  \
-           eva render <shell|lock|greet|app:NAME|PATH> -o <out.png> [--surface screen]",
+           evaa shell        [--skin ID] [--variant V] [--instance NAME]\n  \
+           evaa lock         [--window] [--preview]\n  \
+           evaa greet        [--preview]\n  \
+           evaa app          <name> [--skin ID] [--variant V] [-- ARGS...]\n  \
+           evaa apps\n  \
+           evaa skins\n  \
+           evaa status       [-i NAME]\n  \
+           evaa doctor\n  \
+           evaa ipc          [-i NAME] [--lock] <verb> [args...]\n  \
+           evaa <verb>       [args...]   (shorthand for `evaa ipc <verb>`)\n  \
+           evaa verbs        [-i NAME] [--lock]\n  \
+           evaa info         [-i NAME] [--lock]\n  \
+           evaa capabilities [-i NAME] [--lock]\n  \
+           evaa bindings     [-i NAME] [--lock]\n  \
+           evaa reload       [-i NAME]\n  \
+           evaa list         [--all]\n  \
+           evaa logs         [-i NAME] [--level error|warn|info|debug] [--tail N]\n  \
+           evaa kill         [-i NAME] [--lock]\n  \
+           evaa check        <shell|lock|greet|app:NAME|PATH>\n  \
+           evaa render       <shell|lock|greet|app:NAME|PATH> -o <out.png> [--surface screen]",
         env!("CARGO_PKG_VERSION")
     );
 }
@@ -367,7 +444,7 @@ fn run() -> Result<(), String> {
             Ok(())
         }
         "-V" | "--version" | "version" => {
-            println!("eva {}", env!("CARGO_PKG_VERSION"));
+            println!("evaa {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         "shell" => run_shell_entry(
@@ -404,57 +481,40 @@ fn run() -> Result<(), String> {
         "app" => {
             let name = tail
                 .first()
-                .ok_or_else(|| "usage: eva app <name> [-- ARGS...]".to_owned())?;
+                .ok_or_else(|| "usage: evaa app <name> [-- ARGS...]".to_owned())?;
             run_app(&root, name, parse_common(&tail[1..]), started)
         }
         "apps" => {
-            for app in native::discover_apps(&root) {
-                println!("{app}");
-            }
-            Ok(())
+            let mut all = native::discover_apps(&root);
+            all.extend(native::discover_tool_pages(&root));
+            all.sort();
+            write_lines(&all)
         }
-        "skins" => {
-            for skin in native::discover_skins(&root) {
-                println!("{skin}");
-            }
-            Ok(())
-        }
+        "skins" => write_lines(&native::discover_skins(&root)),
         "status" => run_status(&root, tail),
         "doctor" => run_doctor(&root),
         "ipc" => {
             let (client, rest) = ipc_client(tail);
             let verb = rest
                 .first()
-                .ok_or_else(|| "usage: eva ipc <verb> [args...]".to_owned())?;
-            let call_args: Vec<Value> = rest[1..].iter().cloned().map(Value::from).collect();
-            let results = client.call(verb, call_args)?;
-            let json: Vec<serde_json::Value> = results
-                .iter()
-                .map(|v| {
-                    Json::<serde_json::Value>::from_value(v)
-                        .map(|j| j.0)
-                        .unwrap_or(serde_json::Value::Null)
-                })
-                .collect();
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&json).unwrap_or_else(|_| "[]".to_owned())
-            );
-            Ok(())
+                .ok_or_else(|| "usage: evaa ipc <verb> [args...]".to_owned())?;
+            call_and_print(&client, verb, &rest[1..])
         }
         "verbs" => {
-            use std::io::Write;
             let (client, _) = ipc_client(tail);
-            let mut out = std::io::stdout().lock();
-            for verb in client.verbs()? {
-                if let Err(err) = writeln!(out, "{verb}") {
-                    if err.kind() == std::io::ErrorKind::BrokenPipe {
-                        return Ok(());
-                    }
-                    return Err(err.to_string());
-                }
-            }
-            Ok(())
+            write_lines(&client.verbs()?)
+        }
+        "capabilities" => {
+            let (client, _) = ipc_client(tail);
+            write_lines(&client.capabilities()?)
+        }
+        "bindings" => {
+            let (client, _) = ipc_client(tail);
+            write_lines(&client.bindings()?)
+        }
+        "reload" => {
+            let (client, _) = ipc_client(tail);
+            client.reload()
         }
         "info" => {
             let (client, _) = ipc_client(tail);
@@ -466,7 +526,7 @@ fn run() -> Result<(), String> {
         }
         "list" => {
             let include_dead = tail.iter().any(|a| a == "--all");
-            let items = IpcClient::for_namespace("eva").list(include_dead)?;
+            let items = IpcClient::for_namespace(socket_namespace()).list(include_dead)?;
             for item in items {
                 let state = if item.info.is_some() {
                     "alive"
@@ -519,7 +579,10 @@ fn run() -> Result<(), String> {
         }
         "check" => run_check(&root, tail, started),
         "render" => run_render(&root, tail, started),
-        other => Err(format!("unknown subcommand `{other}` (run `eva --help`)")),
+        verb => {
+            let (client, rest) = ipc_client(tail);
+            call_and_print(&client, verb, &rest)
+        }
     }
 }
 
@@ -527,22 +590,28 @@ fn run_status(root: &Path, args: &[String]) -> Result<(), String> {
     let (client, _) = ipc_client(args);
     let skins = native::discover_skins(root);
     let apps = native::discover_apps(root);
-    println!("root:    {}", root.display());
-    println!("skins:   {} ({})", skins.len(), skins.join(", "));
-    println!("apps:    {}", apps.len());
+    let pages = native::discover_tool_pages(root);
+    println!("root:      {}", root.display());
+    println!("namespace: {}", socket_namespace());
+    println!("skins:     {} ({})", skins.len(), skins.join(", "));
+    println!(
+        "apps:      {} standalone, {} tool pages",
+        apps.len(),
+        pages.len()
+    );
     match client.info() {
         Ok(info) => {
             let verbs = client.verbs().map(|v| v.len()).unwrap_or(0);
             println!(
-                "shell:   running (pid={}, uptime={}s)",
+                "shell:     running (pid={}, uptime={}s)",
                 info.pid, info.uptime_seconds
             );
-            println!("config:  {}", info.config);
-            println!("verbs:   {verbs}");
+            println!("config:    {}", info.config);
+            println!("verbs:     {verbs}");
             Ok(())
         }
         Err(err) => {
-            println!("shell:   not running ({err})");
+            println!("shell:     not running ({err})");
             Ok(())
         }
     }
@@ -575,10 +644,11 @@ fn run_doctor(root: &Path) -> Result<(), String> {
         &mut issues,
     );
     let apps = native::discover_apps(root);
+    let pages = native::discover_tool_pages(root);
     check(
-        "mini-apps",
+        "apps & tools",
         !apps.is_empty(),
-        format!("{} discovered", apps.len()),
+        format!("{} apps, {} tool pages", apps.len(), pages.len()),
         &mut issues,
     );
 
@@ -622,7 +692,8 @@ fn run_doctor(root: &Path) -> Result<(), String> {
         &mut issues,
     );
 
-    let live = IpcClient::for_namespace("eva")
+    let ns = socket_namespace();
+    let live = IpcClient::for_namespace(&ns)
         .list(false)
         .unwrap_or_default();
     let live_names: Vec<String> = live
@@ -631,12 +702,12 @@ fn run_doctor(root: &Path) -> Result<(), String> {
         .map(|i| i.name.clone())
         .collect();
     check(
-        "live eva shells",
+        "live evaa shells",
         !live_names.is_empty(),
         if live_names.is_empty() {
-            "none".to_owned()
+            format!("none (namespace `{ns}`)")
         } else {
-            live_names.join(", ")
+            format!("{} (namespace `{ns}`)", live_names.join(", "))
         },
         &mut issues,
     );
@@ -649,7 +720,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            eprintln!("eva: {err}");
+            eprintln!("evaa: {err}");
             ExitCode::FAILURE
         }
     }

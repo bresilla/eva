@@ -224,9 +224,76 @@ local count = 0
 --- Starts a reply; see the head of the file. Returns `{ stop() }`, or nil
 --- after `on_done` was told why it could not start.
 function M.stream(spec)
+  local request = M.request(spec)
+  if morf.http and morf.http.request then
+    local headers = {}
+    for _, line in ipairs(request.headers) do
+      local k, v = line:match("^([^:]+):%s*(.*)$")
+      if k then headers[k] = v end
+    end
+    if request.key_header and spec.key then
+      local k, v = request.key_header(spec.key):match("^([^:]+):%s*(.*)$")
+      if k then headers[k] = v end
+    end
+    local stopped, finished, reason, failed = false, false, nil, nil
+    local unread, buf = {}, ""
+    local kind = spec.provider.kind
+    local function feed_line(line)
+      local said = M.read_line(kind, line)
+      if said then
+        if said.text and said.text ~= "" then spec.on_delta(said.text) end
+        if said.error then failed = said.error end
+        if said.reason then reason = said.reason end
+        if said.finished then finished = true end
+      elseif line ~= "" and not line:find("^event:") and not line:find("^:") and #unread < 40 then
+        unread[#unread + 1] = line
+      end
+    end
+    local handle = morf.http.request {
+      url = request.url,
+      method = "POST",
+      headers = headers,
+      body = morf.json.encode(request.body),
+      timeout_ms = M.TIMEOUT_MS,
+      on_chunk = function(chunk)
+        if stopped then return end
+        buf = buf .. chunk
+        while true do
+          local nl = buf:find("\n", 1, true)
+          if not nl then break end
+          local line = buf:sub(1, nl - 1):gsub("\r$", "")
+          buf = buf:sub(nl + 1)
+          feed_line(line)
+        end
+      end,
+      on_done = function(res)
+        if buf ~= "" then
+          feed_line(buf:gsub("\r$", ""))
+          buf = ""
+        end
+        if stopped then spec.on_done { stopped = true } return end
+        if res.status and res.status ~= 0 and (res.status < 200 or res.status >= 300) then
+          spec.on_done { error = error_body(res.status, table.concat(unread, "\n")) }
+        elseif failed then
+          spec.on_done { error = failed }
+        elseif not res.ok then
+          spec.on_done { error = res.error or ("The request failed (" .. tostring(res.status) .. ").") }
+        else
+          spec.on_done { reason = reason, ended = finished }
+        end
+      end,
+    }
+    return {
+      stop = function()
+        stopped = true
+        handle:cancel()
+        spec.on_done { stopped = true }
+      end,
+    }
+  end
+
   local curl = poll.which("curl")
   if not curl then spec.on_done { error = "curl is not installed." } return nil end
-  local request = M.request(spec)
   count = count + 1
   local body_path = ("%s/request-%d-%d.json"):format(spool(), morf.process_id or 0, count)
   local wrote, failure = morf.fs.write(body_path, morf.json.encode(request.body), { mode = 384 })

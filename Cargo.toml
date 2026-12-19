@@ -1,13 +1,14 @@
 [package]
-name = "eva"
+name = "evaa"
 version = "0.4.0"
 edition = "2024"
-description = "Eva desktop shell, lock screen, greeter, and apps built on Morf"
+description = "Evaa desktop shell, lock screen, greeter, and apps built on Morf"
 license = "MIT"
 publish = false
+include = ["Cargo.toml", "build.rs", "src/**", "tests/**"]
 
 [[bin]]
-name = "eva"
+name = "evaa"
 path = "src/main.rs"
 
 [dependencies]
