@@ -1,14 +1,8 @@
--- Eva's Material skin extension built on top of Morf's shipped `material` kit skin.
+-- Eva's Material skin extension inheriting Morf's shipped `material` skin.
 return {
+  api = 1,
   id = "eva_material",
-  label = "Eva Material",
+  name = "Eva Material",
   extends = "material",
-  variants = {
-    dark = {
-      accent = "#8ab4f8",
-    },
-    light = {
-      accent = "#1a73e8",
-    },
-  },
+  about = "Eva desktop shell extension over Material",
 }
