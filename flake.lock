@@ -44,11 +44,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797734509,
-        "narHash": "sha256-ok4T1POWkOjmx9z9NvBHqoTVR4MLeepwFZoSOfEHQz0=",
+        "lastModified": 1797794630,
+        "narHash": "sha256-LcP63AcIcd7NenRYtz4JZpIwVJbT1oKXtpSRznOVUgE=",
         "owner": "paneworks",
         "repo": "morf",
-        "rev": "a602e4d7e5eb3be01ea526bb1c6abe42ece07505",
+        "rev": "af0297483f2092ababf7a88a46a8e6f6f6850cda",
         "type": "github"
       },
       "original": {
