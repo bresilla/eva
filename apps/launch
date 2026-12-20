@@ -4,7 +4,7 @@
 # first, which shuts, and ends. With ARGS it is a job or a daemon, which runs
 # beside it.
 #
-# EVAA is the binary (default: evaa on PATH, falling back to MORF/morf).
+# EVAA is the binary (default: evaa on PATH).
 # EVA_APPEARANCE and EVA_SETTINGS name the shell's files; unset, they are found here.
 set -eu
 here=$(dirname -- "$(readlink -f -- "$0")")
@@ -14,10 +14,8 @@ shift
 
 if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
   runner=$EVAA
-elif command -v evaa > /dev/null 2>&1; then
-  runner=evaa
 else
-  runner=${MORF:-morf}
+  runner=evaa
 fi
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}
@@ -27,10 +25,9 @@ if [ -z "${EVA_APPEARANCE:-}" ] && [ -r "$state/eva/appearance/appearance.json" 
   export EVA_APPEARANCE="$state/eva/appearance/appearance.json"
 fi
 
-# The settings file the shell last named, else the newest one it left.
+# The settings file the shell last named.
 if [ -z "${EVA_SETTINGS:-}" ]; then
   named=$(cat "$state/eva/settings-path" 2>/dev/null || true)
-  [ -n "$named" ] || named=$(ls -t "$state"/morf/*/eva.json 2>/dev/null | head -n 1 || true)
   if [ -n "$named" ]; then export EVA_SETTINGS="$named"; fi
 fi
 
@@ -60,8 +57,8 @@ open_window() {
 
 if ! (set -C; printf '%s' "$$" > "$guard") 2>/dev/null; then
   if open_window; then
-    env -u MORF_APP "$runner" -i "$(basename -- "${WAYLAND_DISPLAY:-wayland-0}")-app-$pid" \
-      ipc call eva-raise > /dev/null 2>&1 || true
+    env -u MORF_APP "$runner" ipc -i "$(basename -- "${WAYLAND_DISPLAY:-wayland-0}")-app-$pid" \
+      eva-raise > /dev/null 2>&1 || true
     exit 0
   fi
   printf '%s' "$$" > "$guard"

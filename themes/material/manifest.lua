@@ -3,7 +3,7 @@ return {
   tokens = require("themes.material.tokens"),
   motion = "themes.material.motion",
   components = "themes.material.components",
-  lock = "themes.material.lock", greet = "themes.material.greet",
+  lock = "themes.layouts.lock", greet = "themes.layouts.greet",
   views = {
     keyboard = "themes.layouts.views.keyboard",
     call = "themes.layouts.views.call",

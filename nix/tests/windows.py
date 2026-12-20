@@ -19,7 +19,7 @@ def hyprctl(*words):
 def ipc(*words, tries=1):
     quoted = " ".join(shlex.quote(word) for word in words)
     for _ in range(tries):
-        out = machine.execute(session(f"morf ipc call {quoted}"))[1].strip()
+        out = machine.execute(session(f"evaa ipc {quoted}"))[1].strip()
         if "timed out" not in out:
             break
         machine.sleep(2)
@@ -90,7 +90,7 @@ def eventually(read, seconds=40):
 def login(password):
     machine.start()
     machine.wait_for_unit("greetd.service")
-    machine.wait_until_succeeds("pgrep -u greeter -f 'morf.*greet'", timeout=180)
+    machine.wait_until_succeeds("pgrep -u greeter -f 'evaa.*greet'", timeout=180)
     machine.sleep(20)
     for _ in range(4):
         machine.send_key("ret")
@@ -559,7 +559,7 @@ def run(password, only=""):
     machine.succeed("ydotoold --socket-path=/tmp/ydotool --socket-perm=0666 >/tmp/ydotoold.log 2>&1 &")
     machine.sleep(1)
     print("EVA", machine.execute("systemctl --user --machine=alice@.host is-active eva.service")[1].strip())
-    machine.wait_until_succeeds(session("morf ipc call windows | grep -q '\"ok\":true'"), timeout=240)
+    machine.wait_until_succeeds(session("evaa ipc windows"), timeout=240)
     print("BINDS", hyprctl("binds")[:300])
     binds = json.loads(hyprctl("-j", "binds"))
     keys = {(bind.get("modmask"), bind.get("key")) for bind in binds}

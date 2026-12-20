@@ -30,7 +30,7 @@ def job(*words, given=None):
         machine.succeed(f"install -o alice -m 600 /tmp/job.in {JOB_IN}")
         flags += f" --setenv=EVA_JOB_IN={JOB_IN}"
     quoted = " ".join(shlex.quote(word) for word in words)
-    manager(flags, f"morf app /etc/eva-test-job/app.lua -- {quoted}")
+    manager(flags, f"evaa app /etc/eva-test-job/app.lua -- {quoted}")
     status, text = machine.execute(f"cat {JOB_OUT}")
     lines = text.split("\n", 1)
     print(f"JOB {quoted} => {text[:400]}")
@@ -102,7 +102,7 @@ def is_locked():
 
 def start_shell():
     machine.succeed(session("systemctl --user start eva.service"))
-    machine.wait_until_succeeds(session("morf ipc call windows | grep -q '\"ok\":true'"), timeout=180)
+    machine.wait_until_succeeds(session("evaa ipc windows"), timeout=180)
     machine.sleep(5)
 
 
@@ -429,11 +429,11 @@ def idle(password):
     check("and goes on", ask("screen") is not None)
 
     sh("systemctl --user stop eva.service")
-    machine.wait_until_fails(session("morf ipc verbs"), timeout=30)
+    machine.wait_until_fails(session("evaa verbs"), timeout=30)
     short_idle()
     check("with the shell dead it fires again", eventually(fired(2), 60), sh("journalctl --user -u shortidle --no-pager -n 12"))
     machine.wait_until_succeeds(is_locked(), timeout=90)
-    machine.wait_until_succeeds("pgrep -u alice -f 'morf.*lock'", timeout=60)
+    machine.wait_until_succeeds("pgrep -u alice -f 'evaa.*lock'", timeout=60)
     machine.wait_until_succeeds(session("journalctl --user -u shortidle --no-pager | grep -q 'session got locked'"), timeout=60)
     machine.sleep(6)
     machine.screenshot("idle-backstop-locked")
@@ -441,7 +441,7 @@ def idle(password):
     machine.sleep(2)
     machine.send_chars(f"{password}\n")
     machine.wait_until_fails(is_locked(), timeout=60)
-    machine.wait_until_fails("pgrep -u alice -f 'morf.*lock'", timeout=60)
+    machine.wait_until_fails("pgrep -u alice -f 'evaa.*lock'", timeout=60)
     sh("systemctl --user stop shortidle; systemctl --user start hypridle")
     start_shell()
 
@@ -580,7 +580,7 @@ def hotspot():
 
 def system(password):
     login(password)
-    machine.wait_until_succeeds(session("morf ipc call windows | grep -q '\"ok\":true'"), timeout=240)
+    machine.wait_until_succeeds(session("evaa ipc windows"), timeout=240)
     print("HYPRLAND", hyprctl("version")[:60])
     settings({})
     machine.sleep(5)

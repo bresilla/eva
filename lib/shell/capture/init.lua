@@ -144,7 +144,7 @@ function M.binding_plan(binding,previous,flavour)
   end
   local keys,old=parts(binding),parts(previous or "Print")
   if not keys or not old then return nil,"Invalid key binding" end
-  local command="morf ipc call capture open"
+  local command="evaa ipc capture open"
   if flavour=="lua" then
     local next=table.concat(keys," + ") local prev=table.concat(old," + ")
     local bind=('hl.bind("%s", hl.dsp.exec_cmd("%s"), { description = "Open the capture panel" })'):format(next,command)

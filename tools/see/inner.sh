@@ -99,7 +99,7 @@ start() {
       done
       ;;
   esac
-  morf "$file/init.lua" "${args[@]}" > "$SEE_OUT/$1.log" 2>&1 &
+  evaa "$file/init.lua" "${args[@]}" > "$SEE_OUT/$1.log" 2>&1 &
   ROLE=$!
   sleep "${BOOT:-3}"
 }
@@ -115,7 +115,7 @@ unheld() {
 }
 shot() { grim "$SEE_OUT/$1.png"; }
 appearance() { printf '{ "theme": "%s", "font": "" }\n' "$1" > "$EVA_APPEARANCE"; }
-ipc() { timeout 10 morf ipc call "$@"; }
+ipc() { timeout 10 evaa ipc "$@"; }
 key() { unheld; wtype -s 200 -k "$1"; }
 text() { unheld; wtype -s 200 "$1"; }
 pause() { sleep "$1"; }
@@ -145,19 +145,19 @@ page() {
 # A verb of the tool on show: its page's, else its own program's.
 appipc() {
   if [ -n "${PAGE:-}" ]; then ipc tool "$PAGE" "$@"; return; fi
-  timeout 10 morf -i "$(basename "$WAYLAND_DISPLAY")-app-$ROLE" ipc call "$@"
+  timeout 10 evaa ipc -i "$(basename "$WAYLAND_DISPLAY")-app-$ROLE" "$@"
 }
-toolipc() { timeout 10 morf -i "$(basename "$WAYLAND_DISPLAY")-screenshot" ipc call "$@"; }
+toolipc() { timeout 10 evaa ipc -i "$(basename "$WAYLAND_DISPLAY")-screenshot" "$@"; }
 drawn() {
-  for _ in $(seq 300); do morf ipc verbs > /dev/null 2>&1 && break; sleep 0.1; done
+  for _ in $(seq 300); do evaa verbs > /dev/null 2>&1 && break; sleep 0.1; done
   sleep "${ARRIVAL:-6}"
 }
 toolup() {
-  for _ in $(seq 300); do toolipc state 2> /dev/null | grep -q '"ok":true' && break; sleep 0.1; done
+  for _ in $(seq 300); do toolipc state > /dev/null 2>&1 && break; sleep 0.1; done
   sleep "${SETTLE:-1}"
 }
 note() { "$@" >> "$SEE_OUT/notes.txt" 2>&1; }
-window() { morf app "$SEE_EVA/tools/see/window_app.lua" -- "$@" > "$SEE_OUT/window-$1.log" 2>&1 & }
+window() { evaa app "$SEE_EVA/tools/see/window_app.lua" -- "$@" > "$SEE_OUT/window-$1.log" 2>&1 & }
 
 . "$SEE_STEPS"
 stop

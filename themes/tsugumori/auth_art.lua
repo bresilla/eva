@@ -119,7 +119,7 @@ return function(ctx)
         font_family=JAPANESE,font_size=s(28),
         color=function() return C.primary:alpha(.22) end},node)
       ui.reparent(label {anchors={right=true,right_margin=s(42)},y=math.floor(H*.47),
-        text=lock and "MORF\n\nLOCK" or "MORF\n\nGREET",font_size=s(10),letter_spacing=s(2),
+        text=lock and "EVAA\n\nLOCK" or "EVAA\n\nGREET",font_size=s(10),letter_spacing=s(2),
         horizontal_alignment="right",color=function() return C.primary:alpha(.32) end},node)
       for _,right in ipairs {false,true} do
         ui.reparent(ui.Path {x=right and W-s(112) or s(96),y=math.floor(H*.5),width=s(16),height=s(16),

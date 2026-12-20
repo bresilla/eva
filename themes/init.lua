@@ -104,9 +104,6 @@ local session = require("themes.session")
 M.font = session.font
 if M.font == nil then M.font = preferences.get("font") end
 local requested = session.target or morf.env("EVA_STYLE") or preferences.get("theme")
--- Futuristic was folded into Tsugumori: a saved choice of it lands there.
-if requested == "futuristic" then requested = "tsugumori" end
--- A theme that cannot be shown gives way to Material; the shell says why.
 M.refused = M.problem(requested)
 if M.refused then
   morf.log("warn", "eva: " .. M.refused .. "; using Material")

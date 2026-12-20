@@ -20,7 +20,8 @@ fn eva_shell_lock_and_greet_pass_headless_check() {
 
     let mut shell_opts = TestOptions::default()
         .lua_dir(&root)
-        .lua_dir(root.join("shell"));
+        .lua_dir(root.join("shell"))
+        .lua_dir(root.join("apps"));
     shell_opts.size = (1280, 720);
     let shell_report = morf::testing::check_file(root.join("shell/init.lua"), shell_opts);
     assert!(
@@ -29,13 +30,19 @@ fn eva_shell_lock_and_greet_pass_headless_check() {
         shell_report.errors
     );
 
-    let mut lock_opts = TestOptions::default().lua_dir(&root);
+    let mut lock_opts = TestOptions::default()
+        .lua_dir(&root)
+        .lua_dir(root.join("shell"))
+        .lua_dir(root.join("apps"));
     lock_opts.size = (1280, 720);
     lock_opts.args = vec!["window".to_owned(), "preview".to_owned()];
     let lock_report = morf::testing::check_file(root.join("lock/init.lua"), lock_opts);
     assert!(lock_report.is_ok(), "lock errors: {:?}", lock_report.errors);
 
-    let mut greet_opts = TestOptions::default().lua_dir(&root);
+    let mut greet_opts = TestOptions::default()
+        .lua_dir(&root)
+        .lua_dir(root.join("shell"))
+        .lua_dir(root.join("apps"));
     greet_opts.size = (1280, 720);
     greet_opts.args = vec!["preview".to_owned()];
     let greet_report = morf::testing::check_file(root.join("greet/init.lua"), greet_opts);
@@ -144,7 +151,10 @@ fn eva_auto_discovers_and_loads_all_four_morf_themes() {
             shell_report.errors
         );
 
-        let mut lock_opts = TestOptions::default().lua_dir(&root);
+        let mut lock_opts = TestOptions::default()
+            .lua_dir(&root)
+            .lua_dir(root.join("shell"))
+            .lua_dir(root.join("apps"));
         lock_opts.size = (1280, 720);
         lock_opts.args = vec!["window".to_owned(), "preview".to_owned()];
         let lock_report = morf::testing::check_file(root.join("lock/init.lua"), lock_opts);
@@ -154,7 +164,10 @@ fn eva_auto_discovers_and_loads_all_four_morf_themes() {
             lock_report.errors
         );
 
-        let mut greet_opts = TestOptions::default().lua_dir(&root);
+        let mut greet_opts = TestOptions::default()
+            .lua_dir(&root)
+            .lua_dir(root.join("shell"))
+            .lua_dir(root.join("apps"));
         greet_opts.size = (1280, 720);
         greet_opts.args = vec!["preview".to_owned()];
         let greet_report = morf::testing::check_file(root.join("greet/init.lua"), greet_opts);

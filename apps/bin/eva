@@ -10,7 +10,7 @@
 #   eva commands [--json]   the verbs, with what each one takes
 #   eva tools               the tools of this install
 #
-# MORF is the binary (default: morf on PATH).
+# EVAA is the binary (default: evaa on PATH).
 set -eu
 apps=$(dirname -- "$(dirname -- "$(readlink -f -- "$0")")")
 . "$apps/common/cli.sh"
@@ -62,9 +62,9 @@ quoted() {
   printf '"%s"' "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
 }
 
-# The verbs the shell answers, one to a line, from its JSON reply.
+# The verbs the shell answers, one per line.
 live_verbs() {
-  eva_morf ipc verbs 2>/dev/null | sed -e 's/.*"result":\[//' -e 's/\].*//' | tr ',' '\n' | tr -d '"' || true
+  eva_bin verbs 2>/dev/null || true
 }
 
 commands_text() {

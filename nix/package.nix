@@ -107,10 +107,6 @@ rustPlatform.buildRustPackage {
     cp ${src}/morf.lua "$tree/morf.lua"
     chmod -R u+w "$tree"
 
-    mkdir -p "$tree/library"
-    cp -R ${morfSrc}/library/lib "$tree/library/"
-    chmod -R u+w "$tree/library"
-
     mkdir -p "$tree/fonts" "$out/share/fonts"
     for part in shell lock greet; do
       if [ -d "$tree/$part/fonts" ] && [ ! -L "$tree/$part/fonts" ]; then
@@ -147,8 +143,8 @@ rustPlatform.buildRustPackage {
       --suffix MORF_FONT_PATH : ${skinFonts}
 
     launcher() {
-      printf '#!%s\nexport EVAA="''${EVAA:-%s}"\nexport MORF="''${MORF:-%s}"\nexport PATH="$PATH:%s"\nexec %s %s "$@"\n' \
-        ${runtimeShell} "$out/bin/evaa" "$out/bin/evaa" ${lib.makeBinPath [ coreutils gnugrep gnused ]} \
+      printf '#!%s\nexport EVAA="''${EVAA:-%s}"\nexport PATH="$PATH:%s"\nexec %s %s "$@"\n' \
+        ${runtimeShell} "$out/bin/evaa" ${lib.makeBinPath [ coreutils gnugrep gnused ]} \
         ${runtimeShell} "$2" > "$out/bin/$1"
       chmod +x "$out/bin/$1"
     }

@@ -19,7 +19,7 @@
 local morf = require("morf")
 
 local M = { SNOOZE = 9, UNIT = "eva-alarm-", MISSED = 3600,
-  CARRIED = { "PATH", "WAYLAND_DISPLAY", "XDG_DATA_DIRS", "EVA_ALARM_SOUND", "MORF" } }
+  CARRIED = { "PATH", "WAYLAND_DISPLAY", "XDG_DATA_DIRS", "EVA_ALARM_SOUND", "EVAA" } }
 
 local UNITS = {
   s = 1, sec = 1, secs = 1, second = 1, seconds = 1,

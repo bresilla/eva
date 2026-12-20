@@ -1,15 +1,15 @@
 #!/bin/sh
-# Every spec under tests/ through `morf test`, in parallel shards, with HOME,
+# Every spec under tests/ through `evaa test`, in parallel shards, with HOME,
 # the XDG folders, the buses and the shared scale file kept away from the
 # person's own.
 #
 #   tools/test.sh [SPEC ...]
 #
-# MORF is the binary (default: morf on PATH), JOBS the shard count (default:
+# EVAA is the binary (default: evaa on PATH), JOBS the shard count (default:
 # the CPUs, at most 8).
 set -eu
 cd "$(dirname "$0")/.."
-morf=${MORF:-morf}
+evaa=${EVAA:-evaa}
 jobs=${JOBS:-$(nproc 2>/dev/null || echo 4)}
 [ "$jobs" -gt 8 ] && jobs=8
 
@@ -36,7 +36,7 @@ for shard in "$scratch"/shard.*; do
     EVA_PATTY_DIR="$own/patty" \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
     DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent \
-      "$morf" test --no-dbus $(cat "$shard") > "$shard.tap" 2>&1 || true
+      "$evaa" test --no-dbus $(cat "$shard") > "$shard.tap" 2>&1 || true
   ) &
 done
 wait

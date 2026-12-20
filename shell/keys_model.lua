@@ -17,7 +17,7 @@ local M = {}
 M.SUBMAP = "eva-keys-record"
 -- How long a recording may hold the compositor's keys back.
 M.RECORD_MS = 15000
-local MORF = "morf"
+local EVAA = "evaa"
 
 --- The chords kept, id -> chord; tracked inside a binding.
 function M.overrides()
@@ -150,7 +150,7 @@ function M.plan(want, applied, binds, how)
       lets[#lets + 1] = unbind_lua(from)
       if chord ~= "" then
         if eva then
-          local call = ("%s ipc call %s"):format(MORF, verb)
+          local call = ("%s ipc %s"):format(EVAA, verb)
           chunks[#chunks + 1] = ("hl.bind(%q, hl.dsp.exec_cmd(%q), %s)"):format(chord, call, opts_lua({}, eva.label))
         else
           for _, bind in ipairs(at(binds, from)) do
@@ -165,7 +165,7 @@ function M.plan(want, applied, binds, how)
       steps[#steps + 1] = { keyword = "unbind", value = conf_chord(from) }
       if chord ~= "" then
         if eva then
-          steps[#steps + 1] = { keyword = "bind", value = conf_chord(chord) .. ",exec," .. MORF .. " ipc call " .. verb }
+          steps[#steps + 1] = { keyword = "bind", value = conf_chord(chord) .. ",exec," .. EVAA .. " ipc " .. verb }
         else
           for _, bind in ipairs(at(binds, from)) do
             steps[#steps + 1] = { keyword = "bind", value = ("%s,%s,%s"):format(conf_chord(chord), bind.dispatcher, bind.arg or "") }

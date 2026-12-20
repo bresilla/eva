@@ -36,7 +36,7 @@ def ipc(*words, tries=6):
     quoted = " ".join(shlex.quote(word) for word in words)
     out = ""
     for _ in range(tries):
-        out = machine.execute(session(f"morf ipc call {quoted}"))[1].strip()
+        out = machine.execute(session(f"evaa ipc {quoted}"))[1].strip()
         if "timed out" not in out:
             break
         machine.sleep(2)
@@ -198,7 +198,7 @@ def settled_touches(event):
 def login(password):
     machine.start()
     machine.wait_for_unit("greetd.service")
-    machine.wait_until_succeeds("pgrep -u greeter -f 'morf.*greet'", timeout=180)
+    machine.wait_until_succeeds("pgrep -u greeter -f 'evaa.*greet'", timeout=180)
     machine.sleep(20)
     for _ in range(4):
         machine.send_key("ret")
@@ -216,7 +216,7 @@ def login(password):
 def run(password):
     login(password)
     print("EVA", machine.execute("systemctl --user --machine=alice@.host is-active eva.service")[1].strip())
-    machine.wait_until_succeeds(session("morf ipc call touch | grep -q '\"ok\":true'"), timeout=240)
+    machine.wait_until_succeeds(session("evaa ipc touch"), timeout=240)
 
     with subtest("the reader reads and nothing else does"):
         print("DEVICES", machine.succeed("grep -A7 MultiTouch /proc/bus/input/devices"))
@@ -398,7 +398,7 @@ def run(password):
         check("an app hears the same with the reader on and off", reading == alone, f"{reading} and {alone}")
 
     with subtest("windows that scroll"):
-        run_app("scroller", "exec morf app /etc/eva-test/scroller.lua")
+        run_app("scroller", "exec evaa app /etc/eva-test/scroller.lua")
         machine.wait_until_succeeds(session("hyprctl --instance 0 clients | grep -q 'title: scroller'"), timeout=30)
         machine.sleep(3)
         row = client("scroller")
