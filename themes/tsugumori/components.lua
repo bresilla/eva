@@ -464,10 +464,17 @@ return function(theme)
     props[#props + 1] = sized({ fill_color = "transparent", stroke_width = 1,
       stroke_color = function() return C.primary:alpha(.3) end }, function(w, h) return ticks_on(w, h, serial) end)
   end
-  --- The chrome onto a card's children after what it holds: the outline,
-  --- the ticks and the four brackets. Returns the registry entry.
+  --- The chrome onto a card's children after what it holds: dual-line frame,
+  --- outline, ticks, and four corner brackets. Returns the registry entry.
   local function card_chrome(props)
     local entry = {}
+    props[#props + 1] = ui.Rect { anchors = { fill = true }, color = "transparent", border_width = 1,
+      border_color = morf.color("#000000"):alpha(0.42) }
+    props[#props + 1] = ui.Rect { anchors = { fill = true, margins = 1 }, color = "transparent", border_width = 1,
+      border_color = function() return stroke(C, "idle") end }
+    props[#props + 1] = ui.Rect {
+      anchors = { left = true, right = true, top = true, left_margin = LEG + 2, right_margin = LEG + 2, top_margin = 1 },
+      height = 1, color = morf.color("#ffffff"):alpha(0.07) }
     entry.outline = sized({ fill_color = "transparent", stroke_width = 1, stroke_join = "miter",
       stroke_color = function() return C.primary end, opacity = registry.OUTLINE }, loop_d)
     props[#props + 1] = entry.outline
@@ -966,19 +973,33 @@ return function(theme)
     return ui.Item { id = spec.id, z = spec.z or -1, anchors = spec.anchors or { fill = true },
       ui.Rect { anchors = { fill = true }, color = function() return C.surfaceContainerHigh end,
         border_width = 1,
+        border_color = function() return morf.color("#000000"):alpha(on() and 0.35 or 0.38) end,
+        translate_x = function() return down() and 2 or 0 end,
+        translate_y = function() return down() and 2 or 0 end,
+        behavior = { border_color = theme.spring.effects, translate_x = theme.spring.press,
+          translate_y = theme.spring.press } },
+      ui.Rect { id = spec.id and spec.id .. "-wash",
+        anchors = { left = true, top = true, bottom = true, left_margin = 1, top_margin = 1, bottom_margin = 1 },
+        width = function() return on() and math.max(0, reach() - 2) or 0 end,
+        color = function() return tone():alpha(.16) end, behavior = { width = theme.spring.fast } },
+      ui.Rect { anchors = { fill = true, margins = 3 }, color = function() return tone():alpha(.14) end,
+        opacity = function() return down() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
+      ui.Rect { anchors = { fill = true, margins = 1 }, color = "transparent", border_width = 1,
         border_color = function()
-          if on() then return tone():alpha(.6) end
+          if on() then return tone():alpha(0.68) end
           return over() and stroke(C, "hover") or stroke(C, "idle")
         end,
         translate_x = function() return down() and 2 or 0 end,
         translate_y = function() return down() and 2 or 0 end,
         behavior = { border_color = theme.spring.effects, translate_x = theme.spring.press,
           translate_y = theme.spring.press } },
-      ui.Rect { id = spec.id and spec.id .. "-wash", anchors = { left = true, top = true, bottom = true },
-        width = function() return on() and reach() or 0 end,
-        color = function() return tone():alpha(.16) end, behavior = { width = theme.spring.fast } },
-      ui.Rect { anchors = { fill = true, margins = 3 }, color = function() return tone():alpha(.14) end,
-        opacity = function() return down() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
+      ui.Rect { anchors = { left = true, right = true, top = true, left_margin = 3, right_margin = 2, top_margin = 1 },
+        height = 1,
+        color = function() return morf.color("#ffffff"):alpha(on() and 0.09 or 0.045) end,
+        translate_x = function() return down() and 2 or 0 end,
+        translate_y = function() return down() and 2 or 0 end,
+        behavior = { color = theme.spring.effects, translate_x = theme.spring.press,
+          translate_y = theme.spring.press } },
       ui.Rect { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone,
         opacity = function() return on() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
       anchored_marks(8, tone, 0, function() return on() and 1 or 0 end),

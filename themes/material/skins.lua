@@ -7,6 +7,10 @@ local ui = require("morf.ui")
 return function(theme, M)
   local S = {}
   local function C() return theme.color end
+  local function is_dark()
+    local c = theme.color.surface
+    return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.5
+  end
   local function get(v) if type(v) == "function" then return v() end return v end
   local function clamp01(v) return math.max(0, math.min(1, v)) end
   -- The keyboard's ring: a 2 px secondary outline inside the edge, made the
@@ -28,6 +32,14 @@ return function(theme, M)
     local color = spec.color or function() return C().primaryContainer end
     local ink = spec.ink or function() return C().onPrimaryContainer end
     local h = function() return t.height > 0 and t.height or 32 end
+    local function is_primary_fill(c)
+      if spec.tone == "primary" or spec.suggested == true then return true end
+      local p = C().primary
+      return p ~= nil
+        and math.abs(c.r - p.r) < 0.06
+        and math.abs(c.g - p.g) < 0.06
+        and math.abs(c.b - p.b) < 0.06
+    end
     return {
       background = ui.Rect { id = spec.id and spec.id .. "-plate", anchors = { fill = true },
         radius = function() return h() / 2 * (t.down and theme.give.corner or 1) end,
@@ -37,8 +49,26 @@ return function(theme, M)
           if t.down then return c:mix(ink(), 0.12) end
           return t.hovered and c:mix(ink(), 0.08) or c
         end,
+        border_width = 1,
+        border_color = function()
+          local c = color()
+          if (c.a or 1) < 0.05 then return morf.color("#00000000") end
+          return morf.color("#000000"):alpha(is_dark() and 0.20 or 0.08)
+        end,
         behavior = { radius = theme.spring.press, scale = theme.spring.press,
-          color = { duration = theme.duration.small } } },
+          color = { duration = theme.duration.small } },
+        ui.Rect {
+          anchors = { fill = true, margins = 1 }, z = 2,
+          radius = function() return math.max(0, h() / 2 * (t.down and theme.give.corner or 1) - 1) end,
+          color = "transparent", border_width = 1,
+          border_color = function()
+            local c = color()
+            if (c.a or 1) < 0.05 then return morf.color("#00000000") end
+            if is_primary_fill(c) then return morf.color("#ffffff"):alpha(is_dark() and 0.12 or 0.24) end
+            return morf.color("#ffffff"):alpha(is_dark() and 0.06 or 0.45)
+          end,
+          behavior = { radius = theme.spring.press, border_color = { duration = theme.duration.small } },
+        } },
       content=require("lib.kit.archetypes.press").caption {width=spec.width,height=h,gap=8,
         left=not spec.label and 0 or nil,right=not spec.label and 0 or nil,
         before=spec.icon and {M.icon(spec.icon,18,ink)} or {},
@@ -67,19 +97,48 @@ return function(theme, M)
     return {
       background = ui.Rect { anchors = { fill = true }, radius = 16,
         color = function() return t.checked and C().primary or C().surfaceContainerHighest end,
-        border_width = function() return t.checked and 0 or 2 end,
-        border_color = function() return C().outline end,
-        behavior = { color = motion, border_width = motion } },
+        border_width = function() return t.checked and 1 or 2 end,
+        border_color = function()
+          if t.checked then return morf.color("#000000"):alpha(is_dark() and 0.20 or 0.10) end
+          return C().outline
+        end,
+        behavior = { color = motion, border_width = motion, border_color = motion },
+        ui.Rect {
+          anchors = { fill = true, margins = 2 }, radius = 14,
+          color = "transparent", clip = true,
+          ui.Rect {
+            anchors = { left = true, right = true, top = true }, height = 1,
+            color = function() return morf.color("#000000"):alpha(is_dark() and 0.22 or 0.12) end,
+          },
+          ui.Rect {
+            anchors = { left = true, right = true, bottom = true }, height = 1,
+            color = function() return morf.color("#ffffff"):alpha(is_dark() and 0.07 or 0.40) end,
+          },
+        } },
       indicator = ui.Item { id = spec and spec.id and spec.id .. "-thumb",
         x = function() return ((t.checked ~= (t.mirrored == true)) and 36 or 16) - thumb() / 2 end,
         y = function() return 16 - thumb() / 2 end,
         width = thumb, height = thumb,
         behavior = { x = jump, y = jump, width = jump, height = jump },
         stretch = theme.stretch.thumb,
-        M.shape { anchors = { fill = true },
-          shape = "circle",
+        ui.Rect { anchors = { fill = true },
+          radius = function() return thumb() / 2 end,
           color = function() return t.checked and C().onPrimary or C().outline end,
-          behavior = { fill_color = motion } },
+          border_width = 1,
+          border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.18 or 0.10) end,
+          shadow_color = function() return morf.color("#000000"):alpha(is_dark() and 0.34 or 0.18) end,
+          shadow_blur = 3, shadow_offset_y = 1,
+          behavior = { radius = jump, color = motion },
+          ui.Rect {
+            anchors = { fill = true, margins = 1 },
+            radius = function() return math.max(0, thumb() / 2 - 1) end,
+            color = "transparent", border_width = 1,
+            border_color = function()
+              if t.checked then return morf.color("#ffffff"):alpha(is_dark() and 0.16 or 0.52) end
+              return morf.color("#ffffff"):alpha(is_dark() and 0.22 or 0.45)
+            end,
+            behavior = { radius = jump, border_color = motion },
+          } },
         glyph("check", true), glyph("close", false),
       },
       badge = ring(t, 16),
@@ -301,16 +360,48 @@ return function(theme, M)
       background = ui.Rect { y = rest_y(), height = rest_height(),
         x = rest_x(), width = rest_width(),
         radius = H / 2, visible=function() return rest_width()>.5 end,
-        color = function() return C().surfaceContainerHighest end },
+        color = function() return C().surfaceContainerHighest end,
+        border_width = 1,
+        border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.22 or 0.08) end,
+        ui.Rect {
+          anchors = { fill = true, margins = 1 }, radius = math.max(0, H / 2 - 1),
+          color = "transparent", clip = true,
+          visible = function() return rest_width() > 4 end,
+          ui.Rect {
+            anchors = { left = true, right = true, top = true }, height = 1,
+            color = function() return morf.color("#000000"):alpha(is_dark() and 0.24 or 0.12) end,
+          },
+          ui.Rect {
+            anchors = { left = true, right = true, bottom = true }, height = 1,
+            color = function() return morf.color("#ffffff"):alpha(is_dark() and 0.06 or 0.42) end,
+          },
+        } },
       fill = ui.Rect { id = spec.id and spec.id .. "-level", x = 0, y = filled_y(), height = filled_height(),
         width = filled_width(),
         radius = H / 2, visible=function() return filled_width()>.5 end,
-        color = function() return C().primary end },
+        color = function() return C().primary end,
+        border_width = 1,
+        border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.18 or 0.08) end,
+        ui.Rect {
+          anchors = { fill = true, margins = 1 }, radius = math.max(0, H / 2 - 1),
+          color = "transparent", clip = true,
+          border_width = 1,
+          border_color = function() return morf.color("#ffffff"):alpha(is_dark() and 0.08 or 0.20) end,
+          visible = function() return filled_width() > 4 end,
+          ui.Rect {
+            anchors = { left = true, right = true, top = true }, height = 1,
+            color = function() return morf.color("#ffffff"):alpha(is_dark() and 0.14 or 0.30) end,
+          },
+        } },
       handle = ui.Rect { id = spec.id and spec.id .. "-handle", y = TOP - 4, height = H + 8, radius = 2,
         x = handle_x(), width = grip,
         scale_x = function() return (t.down or t.dragging) and theme.give.handle or 1 end,
         behavior = { scale_x = theme.spring.press },
-        color = function() return C().primary end },
+        color = function() return C().primary end,
+        border_width = 1,
+        border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.28 or 0.16) end,
+        shadow_color = function() return morf.color("#000000"):alpha(is_dark() and 0.28 or 0.12) end,
+        shadow_blur = 3, shadow_offset_y = 1 },
       second_handle = ring(t, H / 2),
     }
     local targets={
@@ -514,7 +605,12 @@ return function(theme, M)
       return x, x + w
     end
     local indicator = ui.Item { id = id and id .. "-tab-indicator", y = H - 4, height = 3,
-      stretch = theme.stretch.tab }
+      stretch = theme.stretch.tab,
+      ui.Rect {
+        anchors = { left = true, right = true, top = true, left_margin = 2, right_margin = 2 },
+        height = 1,
+        color = function() return morf.color("#ffffff"):alpha(is_dark() and 0.24 or 0.45) end,
+      } }
     local moving = morf.signal("eva." .. tostring(id) .. ".indicator.moving", false)
     local name = "eva." .. tostring(id) .. ".indicator"
     -- Where it belongs: placed at once until it first travels, then on a
@@ -544,17 +640,21 @@ return function(theme, M)
         aim_width:set(r1 - l1)
       end, { owner = indicator })
     end
-    local line = { shape = "box", operation = "union", y = 7, height = 1,
-      fill_color = function() return C().outlineVariant end }
+    local line = { shape = "box", operation = "union", y = 6, height = 1,
+      fill_color = function() return morf.color("#000000"):alpha(is_dark() and 0.19 or 0.10) end }
+    local light_rule = { y = H - 1, height = 1,
+      color = function() return morf.color("#ffffff"):alpha(is_dark() and 0.043 or 0.55) end }
     local field = { id = id and id .. "-tab-field", y = H - 8, height = 8,
       blend = function() return theme.motion.liquid_cards ~= false and moving:get() and 4 or 0 end,
       behavior = { blend = { duration = 200 } } }
     if growing then
       field.anchors = { left = true, right = true }
       line.anchors = { left = true, right = true }
+      light_rule.anchors = { left = true, right = true }
     else
       field.x, field.width = 0, width
       line.x, line.width = PAD, function() return width() - 2 * PAD end
+      light_rule.x, light_rule.width = PAD, function() return width() - 2 * PAD end
     end
     field[1] = ui.SdfShape(line)
     field[2] = ui.SdfShape { id = id and id .. "-tab-indicator-shape", shape = "box",
@@ -562,7 +662,7 @@ return function(theme, M)
       fill_color = function() return C().primary end }
     return {
       indicator = indicator,
-      background = ui.Sdf(field),
+      background = ui.Item { anchors = { fill = true }, ui.Sdf(field), ui.Rect(light_rule) },
       container = function()
         if growing then
           return ui.Flex { anchors = { fill = true, bottom_margin = 4 }, direction = "row", padding = 0 }

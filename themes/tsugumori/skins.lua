@@ -107,11 +107,33 @@ return function(theme, M, hud)
       if now then running = morf.animation.play { { node = strip, property = "y", from = 0, to = -36, duration = 340, easing = "out_cubic" } }
       else strip.y = -36 end
     end, { owner = strip })
+    local function is_primary()
+      if get(spec.enabled) == false then return false end
+      if spec.suggested == true or get(spec.tone) == "primary" or t.checked == true then return true end
+      local f, p = fill(), C.primary
+      return f ~= nil and p ~= nil and f:hex() == p:hex()
+    end
     return {
       background = ui.Rect { anchors = { fill = true }, radius = 0, border_width = 1,
         color = function() return t.hovered and fill():mix(ink(), 0.12) or fill() end,
-        border_color = function() return t.hovered and stroke(C, "focus") or stroke(C, "idle") end,
-        behavior = { color = quick, border_color = quick } },
+        border_color = function()
+          if t.hovered then return stroke(C, "focus") end
+          return is_primary() and fill() or morf.color("#000000"):alpha(0.38)
+        end,
+        behavior = { color = quick, border_color = quick },
+        ui.Rect { anchors = { fill = true, margins = 1 }, color = "transparent", border_width = 1,
+          border_color = function()
+            if is_primary() then return morf.color("#00000000") end
+            return t.hovered and stroke(C, "focus") or stroke(C, "idle")
+          end,
+          behavior = { border_color = quick } },
+        ui.Rect { anchors = { left = true, right = true, top = true }, height = 1,
+          color = morf.color("#ffffff"):alpha(0.24), visible = is_primary },
+        ui.Rect { anchors = { left = true, right = true, bottom = true }, height = 1,
+          color = morf.color("#000000"):alpha(0.24), visible = is_primary },
+        ui.Rect { anchors = { left = true, right = true, top = true, left_margin = 2, right_margin = 2, top_margin = 1 },
+          height = 1, color = morf.color("#ffffff"):alpha(0.06),
+          visible = function() return not is_primary() end } },
       content = ui.Item { anchors = { center_in = true },width=width,height=spec.height or 32,
         ui.Item {width=1,height=1,clip=true,measure}, content },
       badge = feedback(t, spec.id),
@@ -124,11 +146,21 @@ return function(theme, M, hud)
       background = ui.Rect { anchors = { fill = true }, radius = 0, border_width = 1,
         color = function() return C.surfaceContainerHighest end,
         border_color = function() return t.checked and stroke(C, "focus") or stroke(C, "idle") end,
-        behavior = { border_color = quick } },
+        behavior = { border_color = quick },
+        ui.Rect { anchors = { left = true, right = true, top = true, left_margin = 1, right_margin = 1, top_margin = 1 },
+          height = 1, color = morf.color("#000000"):alpha(0.36) },
+        ui.Rect { anchors = { left = true, right = true, bottom = true, left_margin = 1, right_margin = 1, bottom_margin = 1 },
+          height = 1, color = morf.color("#ffffff"):alpha(0.06) } },
       indicator = ui.Rect { id = spec.id and spec.id .. "-thumb", y = 5,
         x = function() return (t.checked ~= (t.mirrored == true)) and 28 or 5 end, width = 19, height = 22,
         color = function() return t.checked and C.primary or C.outline end,
-        behavior = { x = theme.spring.press, color = quick } },
+        behavior = { x = theme.spring.press, color = quick },
+        ui.Rect { anchors = { left = true, right = true, top = true }, height = 1,
+          color = function() return morf.color("#ffffff"):alpha(t.checked and 0.22 or 0.10) end },
+        ui.Rect { anchors = { left = true, right = true, bottom = true }, height = 1,
+          color = morf.color("#000000"):alpha(0.28) },
+        ui.Rect { anchors = { center_in = true }, width = 1, height = 6,
+          color = function() return t.checked and C.onPrimary:alpha(0.45) or morf.color("#000000"):alpha(0.38) end } },
       badge = feedback(t, spec.id),
     }
   end
@@ -315,19 +347,37 @@ return function(theme, M, hud)
     local tick = compact and 4 or 6
     local ty = by + band + 3
     local id = spec.id or "slider"
+    local inner_h = math.max(2, band - 2)
     local slots={
       track = ui.Rect { id = id .. "-track", x = left, y = by, width = span, height = band,
         color = function() return C.primary:alpha(engaged() and .1 or .06) end,
-        border_width = 1, border_color = function() return C.primary:alpha(.18) end, behavior = { color = quick } },
-      fill = ui.Item { id = id .. "-level", x = left, y = by, height = band, clip = true,
+        border_width = 1, border_color = function() return C.primary:alpha(.18) end, behavior = { color = quick },
+        ui.Rect { anchors = { left = true, right = true, top = true, left_margin = 1, right_margin = 1, top_margin = 1 },
+          height = 1, color = morf.color("#000000"):alpha(0.36) },
+        ui.Rect { anchors = { left = true, right = true, bottom = true, left_margin = 1, right_margin = 1, bottom_margin = 1 },
+          height = 1, color = morf.color("#ffffff"):alpha(0.06) } },
+      fill = ui.Item { id = id .. "-level", x = left, y = by + 1, height = inner_h, clip = true,
         width = span()*value(),
         visible = function() return value() > .002 end,
-        ui.Rect { width = span, height = band, color = function() return C.primary:alpha(.2) end },
-        stripes.box { width = span, height = band, gap = 6, weight = 2, color = function() return C.primary end } },
+        ui.Rect { width = span, height = inner_h, color = function() return C.primary:alpha(.2) end },
+        stripes.box { width = span, height = inner_h, gap = 6, weight = 2, color = function() return C.primary end },
+        ui.Rect { anchors = { left = true, right = true, top = true }, height = 1,
+          color = morf.color("#000000"):alpha(0.24) } },
       ticks = ty + tick <= H + 8 and ruler(left, ty, span, tick, function() return C.primary:alpha(.32) end) or nil,
-      handle = ui.Rect { id = id .. "-handle", y = by - 4, width = 6, height = band + 8,
+      handle = ui.Item { id = id .. "-handle", y = by - 4, width = 6, height = band + 8,
         x = left+span()*value()-3,
-        color = function() return C.primary end },
+        ui.Rect { x = 0, anchors = { top = true, bottom = true }, width = 1,
+          color = morf.color("#000000"):alpha(0.38) },
+        ui.Rect { x = 5, anchors = { top = true, bottom = true }, width = 1,
+          color = morf.color("#000000"):alpha(0.38) },
+        ui.Rect { x = 1, anchors = { top = true, bottom = true }, width = 4,
+          color = function() return C.primary end },
+        ui.Rect { x = 2, anchors = { top = true, bottom = true, top_margin = 1, bottom_margin = 1 }, width = 2,
+          color = morf.color("#ffffff"):alpha(0.38) },
+        ui.Rect { x = 1, anchors = { top = true }, width = 4, height = 1,
+          color = morf.color("#ffffff"):alpha(0.28) },
+        ui.Rect { x = 1, anchors = { bottom = true }, width = 4, height = 1,
+          color = morf.color("#000000"):alpha(0.28) } },
       decrease = spec.icon and M.icon(spec.icon, isz, function() return engaged() and C.primary or C.onSurfaceVariant end,
         { x = 2, y = by + math.floor((band - isz) / 2) }) or nil,
       value_label = spec.label ~= false and M.text { id = id .. "-value", x = function() return W() - 46 end, y = by + math.floor((band - 18) / 2),
@@ -527,14 +577,28 @@ return function(theme, M, hud)
           measure,
           ui.Rect { anchors = { fill = true }, color = function() return C.surfaceContainer end, border_width = 1,
             border_color = function()
-              return selected() and stroke(C, "focus") or s.hovered() and stroke(C, "hover") or stroke(C, "quiet")
+              return selected() and stroke(C, "focus") or s.hovered() and stroke(C, "hover")
+                or morf.color("#000000"):alpha(0.38)
             end,
             behavior = { border_color = { duration = 180 } } },
+          ui.Rect { anchors = { fill = true, margins = 1 }, color = "transparent", border_width = 1,
+            border_color = function()
+              if selected() then return morf.color("#00000000") end
+              return s.hovered() and stroke(C, "hover") or stroke(C, "idle")
+            end,
+            behavior = { border_color = { duration = 180 } } },
+          ui.Rect { anchors = { left = true, right = true, top = true, left_margin = 2, right_margin = 2, top_margin = 1 },
+            height = 1, color = morf.color("#ffffff"):alpha(0.055),
+            opacity = function() return selected() and 0 or 1 end },
           ui.Item { anchors = { fill = true, margins = 1 }, clip = true,
             ui.Rect { x = 0, y = 0, height = 38,
               width = function() return selected() and math.max(0, width() - 2) or 0 end,
               color = function() return C.primary end,
-              behavior = { width = { duration = 220, easing = { x1 = 0.76, y1 = 0, x2 = 0.24, y2 = 1 } } } } },
+              behavior = { width = { duration = 220, easing = { x1 = 0.76, y1 = 0, x2 = 0.24, y2 = 1 } } },
+              ui.Rect { anchors = { left = true, right = true, top = true }, height = 1,
+                color = morf.color("#ffffff"):alpha(0.24) },
+              ui.Rect { anchors = { left = true, right = true, bottom = true }, height = 1,
+                color = morf.color("#000000"):alpha(0.24) } } },
           -- `icons_only` (a phone's row): the icon alone, centred.
           M.section_label { text = ("%02d"):format(i), x = 9, y = 14, color = ink, visible = not spec.icons_only },
           ui.Rect { x = 27, y = 10, width = 1, height = 20, color = function() return ink():alpha(0.35) end,

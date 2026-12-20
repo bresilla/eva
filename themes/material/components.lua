@@ -13,6 +13,10 @@ function M.shape_path(...) return require("lib.theme.shapes").path(...) end
 M.surface = ui.Rect
 
 local function C() return theme.color end
+local function is_dark()
+  local c = theme.color.surface
+  return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.5
+end
 
 -- The ring of each focusable area, so a hover that rounds the area's
 -- background can round the ring to match.
@@ -145,10 +149,32 @@ local collector
 function M.collect(list) collector = list end
 
 function M.card(props)
-  props.radius = props.radius or theme.ROUNDING
   if props.color == nil then props.color = function() return theme.color.surfaceContainer end end
-  if not collector then return ui.Rect(props) end
-  local radius, color = props.radius, props.color
+  if not collector then
+    local rad = props.radius or 20
+    props.radius = rad
+    if props.border_width == nil then props.border_width = 1 end
+    if props.border_color == nil then
+      props.border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.24 or 0.08) end
+    end
+    if props.shadow_color == nil then
+      props.shadow_color = function() return morf.color("#000000"):alpha(is_dark() and 0.22 or 0.08) end
+    end
+    if props.shadow_blur == nil then props.shadow_blur = 10 end
+    if props.shadow_offset_y == nil then props.shadow_offset_y = 2 end
+    local node = ui.Rect(props)
+    local inner_r = type(rad) == "function"
+      and function() return math.max(0, (rad() or 0) - 1) end
+      or math.max(0, (rad or 0) - 1)
+    ui.reparent(ui.Rect {
+      anchors = { fill = true, margins = 1 }, z = 2,
+      radius = inner_r, color = "transparent",
+      border_width = 1,
+      border_color = function() return morf.color("#ffffff"):alpha(is_dark() and 0.065 or 0.48) end,
+    }, node)
+    return node
+  end
+  local radius, color = props.radius or theme.ROUNDING, props.color
   props.radius, props.color = nil, nil
   -- Cards grow in place, evenly about their centres (the default
   -- origin): no squash and stretch, which skewed them as they grew.
@@ -1372,14 +1398,32 @@ function M.tile_surface(spec)
       if a and a.hovered then return base:mix(ink, 0.08) end
       return base
     end,
+    border_width = 1,
+    border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.22 or 0.08) end,
     behavior = { color = theme.spring.effects },
   }
+  local rim = ui.Rect {
+    anchors = { fill = true, margins = 1 }, z = 2,
+    color = "transparent", border_width = 1,
+    border_color = function()
+      if on() then return morf.color("#ffffff"):alpha(is_dark() and 0.14 or 0.28) end
+      return morf.color("#ffffff"):alpha(is_dark() and 0.06 or 0.46)
+    end,
+    behavior = { border_color = theme.spring.effects },
+  }
+  ui.reparent(rim, node)
   ui.claims(node, {
     -- (Claims of one class go in byte order: the press first.)
     a_pressed = { when = pressed, motion = theme.spring.fast,
       set = { radius = function() return on() and math.floor(LIT * 0.6) or math.floor(OFF * 0.6) end } },
     b_lit = { when = on, motion = theme.spring.spatial, set = { radius = LIT } },
     rest = { motion = theme.spring.spatial, set = { radius = OFF } },
+  })
+  ui.claims(rim, {
+    a_pressed = { when = pressed, motion = theme.spring.fast,
+      set = { radius = function() return math.max(0, (on() and math.floor(LIT * 0.6) or math.floor(OFF * 0.6)) - 1) end } },
+    b_lit = { when = on, motion = theme.spring.spatial, set = { radius = math.max(0, LIT - 1) } },
+    rest = { motion = theme.spring.spatial, set = { radius = math.max(0, OFF - 1) } },
   })
   return node
 end
