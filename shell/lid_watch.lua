@@ -46,10 +46,10 @@ local function bind_key(on)
   if not require("input_model").available() then return end
   hyprconf.apply(function(how)
     if how == "lua" then
-      if on then return { { eval = 'hl.bind("XF86PowerOff", hl.dsp.exec_cmd("morf ipc call power-key"), { locked = true })' } } end
+      if on then return { { eval = 'hl.bind("XF86PowerOff", hl.dsp.exec_cmd("evaa ipc power-key"), { locked = true })' } } end
       return { { eval = 'hl.unbind("XF86PowerOff")' } }
     end
-    if on then return { { keyword = "bindl", value = ",XF86PowerOff,exec,morf ipc call power-key" } } end
+    if on then return { { keyword = "bindl", value = ",XF86PowerOff,exec,evaa ipc power-key" } } end
     return { { keyword = "unbind", value = ",XF86PowerOff" } }
   end)
 end

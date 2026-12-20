@@ -1,36 +1,22 @@
 # Sourced by the command-line tools of apps/. POSIX sh; nothing here needs a
 # running shell. `apps` is the folder of the tree, set by whoever sources this.
 
-# Prefer the compiled `evaa` binary when available, falling back to `morf`.
-eva_morf() {
+# Runs the compiled `evaa` binary.
+eva_bin() {
   if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
     env -u MORF_APP "${EVAA}" "$@"
-  elif command -v evaa > /dev/null 2>&1; then
-    env -u MORF_APP evaa "$@"
   else
-    env -u MORF_APP "${MORF:-morf}" "$@"
+    env -u MORF_APP evaa "$@"
   fi
 }
 
 # Whether the shell answers on this display.
 eva_shell_up() {
-  if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
-    "${EVAA}" verbs > /dev/null 2>&1
-  elif command -v evaa > /dev/null 2>&1; then
-    evaa verbs > /dev/null 2>&1
-  else
-    eva_morf ipc verbs > /dev/null 2>&1
-  fi
+  eva_bin verbs > /dev/null 2>&1
 }
 
 eva_ipc() {
-  if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
-    "${EVAA}" ipc "$@"
-  elif command -v evaa > /dev/null 2>&1; then
-    evaa ipc "$@"
-  else
-    eva_morf ipc call "$@"
-  fi
+  eva_bin ipc "$@"
 }
 
 # The Settings window of the running shell, on page $1.
@@ -78,13 +64,7 @@ eva_relay() {
 
 # A command of the shell's own code with no shell running (apps/common/job).
 eva_job() {
-  if [ -n "${EVAA:-}" ] && [ -x "${EVAA}" ]; then
-    eva_relay "${EVAA}" app "$apps/common/job/app.lua" -- "$@"
-  elif command -v evaa > /dev/null 2>&1; then
-    eva_relay evaa app "$apps/common/job/app.lua" -- "$@"
-  else
-    eva_relay "${MORF:-morf}" app "$apps/common/job/app.lua" -- "$@"
-  fi
+  eva_relay eva_bin app "$apps/common/job/app.lua" -- "$@"
 }
 
 # A tool's own job with no window, `eva_tool_job TOOL ARGS`.
@@ -124,11 +104,11 @@ eva_capture_socket() {
 }
 
 eva_capture_up() {
-  eva_morf -i "$(eva_capture_socket)" ipc verbs > /dev/null 2>&1
+  eva_bin verbs -i "$(eva_capture_socket)" > /dev/null 2>&1
 }
 
 eva_capture_call() {
-  eva_morf -i "$(eva_capture_socket)" ipc call "$@"
+  eva_bin ipc -i "$(eva_capture_socket)" "$@"
 }
 
 # The first frame of recording $1 in a private file, when ffmpeg can take one.

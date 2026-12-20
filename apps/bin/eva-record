@@ -19,9 +19,9 @@ set -eu
 apps=$(dirname -- "$(dirname -- "$(readlink -f -- "$0")")")
 . "$apps/common/cli.sh"
 
-# What the tool's answer to a verb says, its JSON taken off.
+# Unwraps the verb's plain value from evaa's JSON array reply.
 said() {
-  sed -n 's/.*"result":\["\([^"]*\)".*/\1/p'
+  eva_answer
 }
 
 running() {

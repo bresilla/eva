@@ -239,10 +239,6 @@ in
           environment.EVA_SETTINGS = "%h/.local/state/eva/phone.json";
           preStart = ''
             ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$EVA_SETTINGS")"
-            legacy="$HOME/.local/state/caelestia/phone.json"
-            if [ ! -e "$EVA_SETTINGS" ] && [ -e "$legacy" ]; then
-              ${pkgs.coreutils}/bin/install -m 600 "$legacy" "$EVA_SETTINGS"
-            fi
             if [ ! -e "$EVA_SETTINGS" ]; then
               ${pkgs.coreutils}/bin/install -m 600 ${
                 pkgs.writeText "eva-phone.json" (

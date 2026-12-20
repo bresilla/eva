@@ -109,7 +109,7 @@ in
         machine.wait_until_succeeds("pgrep -u greeter Hyprland", timeout=120)
         machine.sleep(5)
         machine.screenshot("01-greeter-starting")
-        machine.wait_until_succeeds("pgrep -u greeter -f 'morf.*greet'", timeout=120)
+        machine.wait_until_succeeds("pgrep -u greeter -f 'evaa.*greet'", timeout=120)
         dominant = tuple(bytes.fromhex(machine.succeed("cut -c2- /var/lib/eva/wallpaper/alice/dominant").strip()))
 
         # The frame is drawn over the compositor's bare background.
@@ -208,7 +208,7 @@ in
 
     def locked_up(before):
         machine.wait_until_succeeds(is_locked(), timeout=90)
-        machine.wait_until_succeeds("pgrep -u alice -f 'morf.*lock'", timeout=60)
+        machine.wait_until_succeeds("pgrep -u alice -f 'evaa.*lock'", timeout=60)
         # The compositor's confirmation, and a moment for the first frame on it.
         machine.wait_until_succeeds(
             f"test $(journalctl -b | grep -c 'Wayland session got locked') -gt {before}", timeout=90
@@ -218,7 +218,7 @@ in
     def unlock():
         machine.send_chars("${password}\n")
         machine.wait_until_fails(is_locked(), timeout=60)
-        machine.wait_until_fails("pgrep -u alice -f 'morf.*lock'", timeout=60)
+        machine.wait_until_fails("pgrep -u alice -f 'evaa.*lock'", timeout=60)
         machine.sleep(3)
 
     with subtest("the system's files are there for the shell and the lock"):
@@ -248,7 +248,7 @@ in
         machine.succeed(is_locked())
         machine.send_key("shift")
         machine.wait_until_fails(is_locked(), timeout=30)
-        machine.wait_until_fails("pgrep -u alice -f 'morf.*lock'", timeout=60)
+        machine.wait_until_fails("pgrep -u alice -f 'evaa.*lock'", timeout=60)
         machine.sleep(3)
 
     with subtest("a lock nobody marked wants the password, the window set or not"):
@@ -292,7 +292,7 @@ in
     with subtest("real logind: who blocks sleep is named, and a fixed stage stays off"):
         machine.succeed("systemd-run --unit=hold systemd-inhibit --what=sleep --who=vmtest --why=holding /run/current-system/sw/bin/sleep 300")
         machine.wait_until_succeeds("systemd-inhibit --list --no-legend | grep -q vmtest", timeout=30)
-        status = machine.succeed(f"{alice} WAYLAND_DISPLAY=wayland-1 morf ipc call idle status")
+        status = machine.succeed(f"{alice} WAYLAND_DISPLAY=wayland-1 evaa ipc idle status")
         print(status)
         assert "vmtest" in status, f"the inhibitor is missing from {status}"
         assert "lock:" not in status, f"lockTimeout = 0 still has a stage in {status}"
@@ -304,12 +304,12 @@ in
         machine.sleep(3)
         machine.fail(is_locked())
         machine.succeed(f"{alice} systemctl --user stop eva.service")
-        machine.wait_until_fails(f"{alice} WAYLAND_DISPLAY=wayland-1 morf ipc verbs", timeout=30)
+        machine.wait_until_fails(f"{alice} WAYLAND_DISPLAY=wayland-1 evaa verbs", timeout=30)
         machine.succeed(backstop)
         locked_up(before)
         unlock()
         machine.succeed(f"{alice} systemctl --user start eva.service")
-        machine.wait_until_succeeds(f"{alice} WAYLAND_DISPLAY=wayland-1 morf ipc verbs", timeout=120)
+        machine.wait_until_succeeds(f"{alice} WAYLAND_DISPLAY=wayland-1 evaa verbs", timeout=120)
 
     with subtest("the greeter keeps who came last, and nothing else"):
         machine.succeed("jq -e '.user == \"alice\" and (.sessions.alice | type) == \"string\"' /var/lib/greetd/.local/state/eva/greeter.json")
@@ -320,7 +320,7 @@ in
         recorded = machine.succeed("cut -f2 /var/lib/eva/ui-scale/alice/outputs").strip()
         machine.succeed("loginctl terminate-user alice")
         machine.wait_until_fails("pgrep -u alice Hyprland", timeout=60)
-        machine.wait_until_succeeds("pgrep -u greeter -f 'morf.*greet'", timeout=120)
+        machine.wait_until_succeeds("pgrep -u greeter -f 'evaa.*greet'", timeout=120)
         machine.sleep(10)
         machine.screenshot("08-greeter-again")
         assert tty1_text() == "0", "text on tty1 back at the greeter"

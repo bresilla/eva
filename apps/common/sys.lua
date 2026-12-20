@@ -86,13 +86,12 @@ function M.compositor()
   return "other"
 end
 
--- What a verb returned, out of `morf ipc call`'s reply: a list of one value, a
--- table in it as a JSON string.
+-- Decodes the first return value from `evaa ipc` JSON output.
 local function answer_of(stdout)
   local ok, reply = pcall(morf.json.decode, stdout or "")
   if not ok or type(reply) ~= "table" then return nil, "The shell gave no answer" end
   if reply.ok == false then return nil, tostring(reply.error or "The shell refused") end
-  local value = reply.result
+  local value = reply.result ~= nil and reply.result or reply
   if type(value) == "table" then value = value[1] end
   if type(value) == "string" then
     local parsed, decoded = pcall(morf.json.decode, value)
@@ -105,7 +104,8 @@ end
 --- value, with `why` where no shell answered. `options.read` marks a verb that
 --- changes nothing.
 function M.shell(words, options, done)
-  local argv = { "env", "-u", "MORF_APP", morf.env("MORF") or "morf", "ipc", "call" }
+  local bin = morf.env("EVAA") or "evaa"
+  local argv = { "env", "-u", "MORF_APP", bin, "ipc" }
   for _, word in ipairs(words) do argv[#argv + 1] = tostring(word) end
   M.run(argv, { read = options and options.read, timeout_ms = 3000 }, function(result)
     if not done then return end

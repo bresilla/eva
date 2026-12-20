@@ -115,16 +115,14 @@ function M.merge(binds, overrides, capture)
         custom = overrides[id] ~= nil or (id == "capture" and keys ~= "Print"), editable = movable(bind) }
     end
   end
-  -- eva's window keys the compositor does not have bound: a session with its
-  -- own configuration binds them to `morf ipc call VERB` itself, or gives them
-  -- a new chord here.
+  -- Unbound shell actions display their `evaa ipc` invocation.
   local bound = next(live) ~= nil
   for _, bind in ipairs(keybinds.BINDS) do
     local id = "verb:" .. bind.verb
     local keys = overrides[id] or bind.keys
     if not bind.quiet and not live[keys] and not live[M.normal(keys)] then
       rows[#rows + 1] = { group = bound and "Not bound" or "Windows", keys = keys,
-        what = bound and (bind.label .. ": morf ipc call " .. bind.verb) or bind.label,
+        what = bound and (bind.label .. ": evaa ipc " .. bind.verb) or bind.label,
         id = id, default = bind.keys, custom = overrides[id] ~= nil, editable = true }
     end
   end

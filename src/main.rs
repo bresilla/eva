@@ -177,6 +177,8 @@ fn run_shell_entry(
     }
     shell = shell
         .lua_dir(root)
+        .lua_dir(root.join("shell"))
+        .lua_dir(root.join("apps"))
         .ui_file(entry)
         .args(flags.rest)
         .module("eva.native", |m| {
@@ -237,6 +239,7 @@ fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Res
     app = app
         .lua_dir(root)
         .lua_dir(root.join("shell"))
+        .lua_dir(root.join("apps"))
         .ui_file(entry)
         .args(flags.rest)
         .module("eva.native", |m| {
@@ -262,6 +265,7 @@ fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), Strin
     opts = opts
         .lua_dir(root)
         .lua_dir(root.join("shell"))
+        .lua_dir(root.join("apps"))
         .module("eva.native", move |m| {
             native::register(root_owned, started, m)
         });
@@ -291,9 +295,7 @@ fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), Strin
                 i += 1;
             }
             "--after" | "--settle" if i + 1 < tail.len() => {
-                opts.settle_ms = tail[i + 1]
-                    .parse()
-                    .map_err(|_| "invalid settle duration")?;
+                opts.settle_ms = tail[i + 1].parse().map_err(|_| "invalid settle duration")?;
                 i += 2;
             }
             "--wait" if i + 1 < tail.len() => {
@@ -343,6 +345,7 @@ fn run_render(root: &Path, args: &[String], started: Instant) -> Result<(), Stri
     let mut opts = TestOptions::default()
         .lua_dir(root)
         .lua_dir(root.join("shell"))
+        .lua_dir(root.join("apps"))
         .module("eva.native", move |m| {
             native::register(root_owned, started, m)
         });
@@ -402,6 +405,57 @@ fn run_render(root: &Path, args: &[String], started: Instant) -> Result<(), Stri
         report.surfaces.len()
     );
     Ok(())
+}
+
+fn run_test(root: &Path, args: &[String]) -> Result<(), String> {
+    let mut opts = morf::testing::SpecOptions {
+        no_dbus: true,
+        lua_dirs: vec![root.to_path_buf(), root.join("shell"), root.join("apps")],
+        ..morf::testing::SpecOptions::default()
+    };
+    let mut files = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--no-dbus" | "--isolate" => i += 1,
+            "--filter" if i + 1 < args.len() => {
+                opts.filter = Some(args[i + 1].clone());
+                i += 2;
+            }
+            arg if arg.starts_with('-') => {
+                return Err(format!("unknown option `{arg}` for `evaa test`"));
+            }
+            path => {
+                files.push(PathBuf::from(path));
+                i += 1;
+            }
+        }
+    }
+    if files.is_empty() {
+        return Err("usage: evaa test [--no-dbus] [--filter TEXT] <spec.lua...>".to_owned());
+    }
+    let mut passed = 0usize;
+    let mut failed = 0usize;
+    let mut skipped = 0usize;
+    println!("TAP version 13");
+    let mut number = 0usize;
+    for file in files {
+        let report = morf::testing::run_lua_spec(&file, &opts)?;
+        passed += report.passed;
+        failed += report.failed;
+        skipped += report.skipped;
+        number += report.passed + report.failed + report.skipped;
+        for failure in &report.failures {
+            println!("not ok - {failure}");
+        }
+    }
+    println!("1..{number}");
+    println!("# {passed} passed, {failed} failed, {skipped} skipped");
+    if failed == 0 {
+        Ok(())
+    } else {
+        Err(format!("{failed} test(s) failed"))
+    }
 }
 
 fn ipc_client(args: &[String]) -> (IpcClient, Vec<String>) {
@@ -484,7 +538,8 @@ fn print_usage() {
            evaa logs         [-i NAME] [--level error|warn|info|debug] [--tail N]\n  \
            evaa kill         [-i NAME] [--lock]\n  \
            evaa check        <shell|lock|greet|app:NAME|PATH>\n  \
-           evaa render       <shell|lock|greet|app:NAME|PATH> -o <out.png> [--surface screen]",
+           evaa render       <shell|lock|greet|app:NAME|PATH> -o <out.png> [--surface screen]\n  \
+           evaa test         [--no-dbus] [--filter TEXT] <spec.lua...>",
         env!("CARGO_PKG_VERSION")
     );
 }
@@ -679,6 +734,7 @@ fn run() -> Result<(), String> {
         }
         "check" => run_check(&root, raw_tail, started),
         "render" => run_render(&root, raw_tail, started),
+        "test" => run_test(&root, raw_tail),
         other if other.ends_with(".lua") && Path::new(other).is_file() => {
             run_shell_entry(&root, PathBuf::from(other), parse_common(tail), started)
         }

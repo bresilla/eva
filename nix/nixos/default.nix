@@ -41,18 +41,12 @@ let
         --property=Display --value 2>/dev/null || true)
       if [ -n "$session" ]; then export XDG_SESSION_ID="$session"; fi
     fi
-    if [ "$role" = shell ] && [ -n "''${MORF_CONFIG:-}" ]; then
-      exec ${evaa}/bin/evaa "$MORF_CONFIG"
-    fi
     root="''${XDG_CONFIG_HOME:-$HOME/.config}"
     if [ "$role" = greet ] && [ -n "''${EVA_GREETER_CONFIG_HOME:-}" ]; then
       root="$EVA_GREETER_CONFIG_HOME"
     fi
     candidate="$root/eva/$role/init.lua"
-    fallback="/etc/xdg/morf/default/$role/init.lua"
-    # The chosen appearance lives in state, so read-only configs keep it and the
-    # greeter can follow it. An older file, under morf's state or beside the
-    # theme, moves there once.
+    fallback="/etc/xdg/eva/$role/init.lua"
     if [ -z "''${EVA_APPEARANCE:-}" ]; then
       if [ "$role" = greet ] && [ -n "''${EVA_GREETER_CONFIG_HOME:-}" ]; then
         appearance="''${EVA_GREETER_APPEARANCE:-}"
@@ -60,12 +54,6 @@ let
       else
         appearance="''${XDG_STATE_HOME:-$HOME/.local/state}/eva/appearance/appearance.json"
         ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$appearance")"
-        old="''${XDG_STATE_HOME:-$HOME/.local/state}/morf/appearance/appearance.json"
-        if [ ! -e "$appearance" ] && [ -r "$old" ]; then ${pkgs.coreutils}/bin/install -m 644 "$old" "$appearance"; fi
-        if [ ! -e "$appearance" ] && [ -r "$candidate" ]; then
-          legacy="$(${pkgs.coreutils}/bin/dirname "$(${pkgs.coreutils}/bin/dirname "$(${pkgs.coreutils}/bin/readlink -f "$candidate")")")/appearance.json"
-          if [ -r "$legacy" ]; then ${pkgs.coreutils}/bin/install -m 644 "$legacy" "$appearance"; fi
-        fi
         export EVA_APPEARANCE="$appearance"
       fi
     fi
@@ -97,7 +85,6 @@ let
   evaaLauncher = pkgs.runCommand "evaa-launcher" { } ''
     mkdir -p "$out/bin"
     ln -s ${evaaLauncherScript} "$out/bin/evaa"
-    ln -s evaa "$out/bin/morf"
   '';
   # The tools and the command line, reaching evaa through the launcher above.
   tools = pkgs.runCommand "eva-tools" { } ''
@@ -105,8 +92,8 @@ let
     for tool in ${shell}/bin/eva ${shell}/bin/eva-*; do
       name=$(basename "$tool")
       [ "$name" = eva-keyring ] && continue
-      printf '#!%s\nexport EVAA="''${EVAA:-%s}"\nexport MORF="''${MORF:-%s}"\nexec %s "$@"\n' \
-        ${pkgs.runtimeShell} ${evaaLauncher}/bin/evaa ${evaaLauncher}/bin/evaa "$tool" > "$out/bin/$name"
+      printf '#!%s\nexport EVAA="''${EVAA:-%s}"\nexec %s "$@"\n' \
+        ${pkgs.runtimeShell} ${evaaLauncher}/bin/evaa "$tool" > "$out/bin/$name"
       chmod +x "$out/bin/$name"
     done
     ln -s ${shell}/share/applications "$out/share/applications"
@@ -293,27 +280,6 @@ in
         deps = [ "users" ];
         text = "${greeterAccess}";
       };
-      # State kept under morf's names before eva had its own, moved once.
-      system.activationScripts.evaState = {
-        deps = [ "users" "groups" ];
-        text = ''
-          moved=""
-          move() {
-            if [ -e "$1" ] && [ ! -e "$2" ]; then
-              ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$2")"
-              ${pkgs.coreutils}/bin/mv "$1" "$2" && moved="$moved $2"
-            fi
-          }
-          move /var/lib/morf/ui-scale /var/lib/eva/ui-scale
-          move /var/lib/morf/wallpaper /var/lib/eva/wallpaper
-          move /etc/morf/eva-accent /etc/eva/accent
-          # The shared wallpaper's files carry the old group, which is gone.
-          case "$moved" in
-            *" /var/lib/eva/wallpaper"*) ${pkgs.coreutils}/bin/chgrp -R eva-wallpaper /var/lib/eva/wallpaper || true ;;
-          esac
-          ${pkgs.coreutils}/bin/rmdir /var/lib/morf 2>/dev/null || true
-        '';
-      };
       systemd.services.eva-greeter-access = {
         description = "Allow the greeter to read the primary user's eva shell";
         wantedBy = [ "multi-user.target" ];
@@ -330,8 +296,7 @@ in
       };
       systemd.services.greetd.wants = [ "eva-greeter-access.service" ];
 
-      environment.etc."xdg/morf/eva".source = "${shell}/share/eva";
-      environment.etc."xdg/morf/default".source = "${shell}/share/eva";
+      environment.etc."xdg/eva".source = "${shell}/share/eva";
       environment.etc."greetd/default-session" = lib.mkIf config.programs.hyprland.enable {
         text = if config.programs.hyprland.withUWSM then "hyprland-uwsm\n" else "hyprland\n";
       };

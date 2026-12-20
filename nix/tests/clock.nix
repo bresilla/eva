@@ -1,7 +1,7 @@
 # A real alarm on a real user systemd in a VM, with no shell and no window
 # running: eva-clock's job makes the timer unit, the unit fires, eva-clock rings.
 # notify-send is a stand-in that logs and answers Stop; there is no compositor,
-# so the job runs through `morf check`.
+# so the job runs through `evaa check`.
 #
 #   nix build .#clock-test
 { eva }:
