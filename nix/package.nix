@@ -95,6 +95,7 @@ rustPlatform.buildRustPackage {
     export EVA_FAKE_AUDIO=1
     export HOME=$(mktemp -d)
     export XDG_RUNTIME_DIR="$HOME/run"
+    export MORF_FONT_PATH="${skinFonts}"
     mkdir -p "$XDG_RUNTIME_DIR"
   '';
 
