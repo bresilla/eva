@@ -375,11 +375,11 @@ return function(theme)
     local plate = ui.Rect { y = 5, width = 5, height = 5, color = ink }
     local lead = 11
     local striped = spec.note == nil or spec.note == ""
-    local rule = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, vw(), 16 } end,
+    local rule = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, math.max(1, vw()), 16 } end,
       transform_origin_x = 0,
-      d = function() local r = vw() return ("M0 15.5 H%g M%g 9 V16 M%g 9 V16"):format(r, r - .5, r - 1.5) end,
+      d = function() local r = math.floor(vw()) return ("M0 15.5 H%d M%g 9 V16 M%g 9 V16"):format(r, r - .5, r - 1.5) end,
       fill_color = "transparent", stroke_width = 1, stroke_color = function() return C.primary:alpha(.3) end }
-    local hazard = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, vw(), 16 } end,
+    local hazard = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, math.max(1, vw()), 16 } end,
       d = function() return hazard_d(vw(), striped) end, fill_color = function() return get(ink):alpha(.4) end }
     local node = ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 16,
       rule, hazard, plate,
@@ -433,9 +433,12 @@ return function(theme)
   -- middle of each side. Every path is one node whose data changes only when
   -- the card is resized.
   local LEG = 12
-  --- The box as one loop from its bottom-right corner, so its half-way
-  --- point is the top-left one.
-  local function loop_d(w, h) return ("M%g %g H.5 V.5 H%g Z"):format(w - .5, h - .5, w - .5) end
+  --- The box as one loop inset by 1 px from its bottom-right corner, so its
+  --- half-way point is the top-left one.
+  local function loop_d(w, h)
+    local iw, ih = math.floor(w), math.floor(h)
+    return ("M%g %g H1.5 V1.5 H%g Z"):format(iw - 1.5, ih - 1.5, iw - 1.5)
+  end
   local SERIAL = {}
   for k = 0, 7 do
     local xs, x, seed = {}, 0, k * 7 + 3
@@ -449,20 +452,23 @@ return function(theme)
   end
   local serial_count = 0
   local function ticks_on(w, h, serial)
+    local iw, ih = math.floor(w), math.floor(h)
     local out = {}
-    if w >= 120 and h >= 28 then
-      local x0 = w - 22 - 48
+    if iw >= 120 and ih >= 28 then
+      local x0 = iw - 70
       for k = 0, 12 do
-        out[#out + 1] = ("M%g %g V%g "):format(x0 + k * 4 + .5, h - 2, h - 2 - (k % 4 == 0 and 6 or 3))
+        local len = k % 4 == 0 and 6 or 3
+        out[#out + 1] = ("M%d %d h1 v%d h-1 Z "):format(x0 + k * 4, ih - 2 - len, len)
       end
     end
-    if w >= 120 then
-      for _, x in ipairs(serial) do out[#out + 1] = ("M%g 4 V8 "):format(w - 48 + x + .5) end
+    if iw >= 120 then
+      for _, x in ipairs(serial) do
+        out[#out + 1] = ("M%d 4 h1 v4 h-1 Z "):format(iw - 48 + x)
+      end
     end
-    if h >= 24 then
-      local mid = math.floor(h / 2)
-      out[#out + 1] = ("M0 %g H7 M0 %g H7 M%g %g H%g M%g %g H%g "):format(mid - .5, mid + .5, w - 7, mid - .5, w,
-        w - 7, mid + .5, w)
+    if ih >= 24 then
+      local mid = math.floor(ih / 2)
+      out[#out + 1] = ("M1 %d h6 v1 h-6 Z M%d %d h6 v1 h-6 Z "):format(mid, iw - 7, mid)
     end
     return #out > 0 and table.concat(out) or "M0 0"
   end
@@ -470,6 +476,10 @@ return function(theme)
   local function sized(props, build)
     props.anchors = props.anchors or { fill = true }
     local node = ui.Path(props)
+    node.view_box = function()
+      local w, h = node.layout_width or 1, node.layout_height or 1
+      return { 0, 0, math.max(1, w), math.max(1, h) }
+    end
     node.d = function()
       local w, h = node.layout_width or 0, node.layout_height or 0
       if w < 6 or h < 6 then return "M0 0" end
@@ -481,17 +491,15 @@ return function(theme)
   local function ticks(props)
     serial_count = serial_count + 1
     local serial = SERIAL[serial_count % 8]
-    props[#props + 1] = sized({ fill_color = "transparent", stroke_width = 1,
-      stroke_color = function() return C.primary:alpha(.3) end }, function(w, h) return ticks_on(w, h, serial) end)
+    props[#props + 1] = sized({ fill_color = function() return C.primary:alpha(.38) end },
+      function(w, h) return ticks_on(w, h, serial) end)
   end
-  --- The chrome onto a card's children after what it holds: dual-line frame,
-  --- outline, ticks, and four corner brackets. Returns the registry entry.
+  --- The chrome onto a card's children after what it holds: outer dark
+  --- keyline, inset hairline outline, ticks, and four corner brackets.
   local function card_chrome(props)
     local entry = {}
     props[#props + 1] = ui.Rect { anchors = { fill = true }, color = "transparent", border_width = 1,
-      border_color = morf.color("#000000"):alpha(0.36) }
-    props[#props + 1] = ui.Rect { anchors = { fill = true, margins = 1 }, color = "transparent", border_width = 1,
-      border_color = function() return stroke(C, "idle") end }
+      border_color = morf.color("#000000"):alpha(0.42) }
     entry.outline = sized({ fill_color = "transparent", stroke_width = 1, stroke_join = "miter",
       stroke_color = function() return C.primary end, opacity = registry.OUTLINE }, loop_d)
     props[#props + 1] = entry.outline
@@ -675,8 +683,8 @@ return function(theme)
       local w, h = spec.width, spec.height
       local cols, rows = spec.columns or 8, spec.rows or 4
       local d = {}
-      for k = 1, cols - 1 do d[#d + 1] = ("M%.1f 0 V%g "):format(w * k / cols, h) end
-      for k = 1, rows - 1 do d[#d + 1] = ("M0 %.1f H%g "):format(h * k / rows, w) end
+      for k = 1, cols - 1 do d[#d + 1] = ("M%g 0 V%g "):format(math.floor(w * k / cols) + 0.5, h) end
+      for k = 1, rows - 1 do d[#d + 1] = ("M0 %g H%g "):format(math.floor(h * k / rows) + 0.5, w) end
       return ui.Path { id = spec.id, x = spec.x, y = spec.y, width = w, height = h, view_box = { 0, 0, w, h },
         d = table.concat(d), fill_color = "transparent", stroke_color = spec.color or M.stroke("faint"),
         stroke_width = 1 }
@@ -1329,8 +1337,8 @@ return function(theme)
       local W, H = get(w), get(h)
       local cols, rows = spec.columns or 8, spec.rows or 4
       local d = {}
-      for k = 1, cols - 1 do d[#d + 1] = ("M%.1f 0 V%g "):format(W * k / cols, H) end
-      for k = 1, rows - 1 do d[#d + 1] = ("M0 %.1f H%g "):format(H * k / rows, W) end
+      for k = 1, cols - 1 do d[#d + 1] = ("M%g 0 V%g "):format(math.floor(W * k / cols) + 0.5, H) end
+      for k = 1, rows - 1 do d[#d + 1] = ("M0 %g H%g "):format(math.floor(H * k / rows) + 0.5, W) end
       return table.concat(d)
     end
     local function box() return { 0, 0, get(w), get(h) } end

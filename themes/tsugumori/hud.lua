@@ -22,19 +22,20 @@ return function(theme, kit)
   function H.corners(spec) return (H.marked(spec)) end
   function H.marked(spec)
     spec = spec or {}
-    local l, t, i = spec.length or 8, spec.weight or 1, spec.inset or 0
+    local l = math.max(2, math.floor((spec.length or 8) + 0.5))
+    local t = math.max(1, math.floor((spec.weight or 1) + 0.5))
+    local i = math.floor((spec.inset or 0) + 0.5)
     local color = spec.color or line("mark")
-    local h = t / 2
     local function mark(anchors, d)
       anchors.left_margin, anchors.right_margin, anchors.top_margin, anchors.bottom_margin = i, i, i, i
       return ui.Path { anchors = anchors, width = l, height = l, view_box = { 0, 0, l, l }, d = d,
-        fill_color = "transparent", stroke_color = color, stroke_width = t, stroke_cap = "square" }
+        fill_color = color }
     end
     local marks = {
-      mark({ left = true, top = true }, ("M%g %g V%g H%g"):format(h, l, h, l)),
-      mark({ right = true, top = true }, ("M0 %g H%g V%g"):format(h, l - h, l)),
-      mark({ left = true, bottom = true }, ("M%g 0 V%g H%g"):format(h, l - h, l)),
-      mark({ right = true, bottom = true }, ("M0 %g H%g V0"):format(l - h, l - h)),
+      mark({ left = true, top = true }, ("M0 0 H%d V%d H%d V%d H0 Z"):format(l, t, t, l)),
+      mark({ right = true, top = true }, ("M0 0 H%d V%d H%d V%d H0 Z"):format(l, l, l - t, t)),
+      mark({ left = true, bottom = true }, ("M0 0 H%d V%d H%d V%d H0 Z"):format(t, l - t, l, l)),
+      mark({ right = true, bottom = true }, ("M%d 0 H%d V%d H0 V%d H%d Z"):format(l - t, l, l, l - t, l - t)),
     }
     return ui.Item { id = spec.id, anchors = { fill = true }, opacity = spec.opacity, visible = spec.visible,
       table.unpack(marks) }, marks

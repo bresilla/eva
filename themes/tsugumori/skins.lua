@@ -20,7 +20,7 @@ return function(theme, M, hud)
     0.11, 0, 0.22, 0, 0.33, 0, 0.333, 0.34, 0.336, 0.34, 0.34, 0.34,
     0.45, 0.34, 0.56, 0.34, 0.66, 0.34, 0.663, 0.67, 0.666, 0.67, 0.67, 0.67,
     0.78, 0.67, 0.89, 1, 1, 1 } } }
-  local MARK = "M0 0 H7 V1.5 H1.5 V7 H0 Z"
+  local MARK = "M0 0 H7 V1 H1 V7 H0 Z"
 
   -- Decoration made the first time the pointer, a press or the keyboard
   -- reaches the control (lib.kit.skin: a slot given as a function): a shell
@@ -53,11 +53,25 @@ return function(theme, M, hud)
   end
   S.feedback = feedback
 
-  -- A tick ruler along `len`: a short tick every 8 px, a long one every 5th.
+  -- A tick ruler along `len`: filled 1 px integer bars every 8 px, major every 5th.
+  local function ruler_d(len, size)
+    local w = math.max(1, math.floor((tonumber(len) or 1) + 0.5))
+    local h = math.max(1, math.floor((tonumber(size) or 4) + 0.5))
+    local minor = math.max(1, math.floor(h * 0.5))
+    local n = math.max(4, math.floor(w / 8))
+    local out = {}
+    for k = 0, n do
+      local xi = math.floor((w - 1) * k / n + 0.5)
+      local tall = (k % 5 == 0) and h or minor
+      out[#out + 1] = ("M%d 0 h1 v%d h-1 Z "):format(xi, tall)
+    end
+    return table.concat(out)
+  end
   local function ruler(x, y, len, size, color)
-    return ui.Path { x = x, y = y, width = len, height = size, view_box = function() return { 0, 0, get(len), size } end,
-      d = function() return morf.geometry.ruler(get(len), size, { pitch = 8, major = 5, min_count = 4 }) end,
-      fill_color = "transparent", stroke_color = color, stroke_width = 1 }
+    local h = math.max(1, math.floor((tonumber(size) or 4) + 0.5))
+    local function w() return math.max(1, math.floor((get(len) or 1) + 0.5)) end
+    return ui.Path { x = x, y = y, width = w, height = h, view_box = function() return { 0, 0, w(), h } end,
+      d = function() return ruler_d(w(), h) end, fill_color = color }
   end
 
   -- ----------------------------------------------------------- presses --
@@ -270,9 +284,9 @@ return function(theme, M, hud)
         ui.Rect { anchors = { fill = true, margins = 1 }, color = function() return C.primary end,
           opacity = function() return t.down and 0.18 or t.hovered and 0.06 or 0 end,
           behavior = { opacity = quick } } },
-      header = M.text { x = 12, y = (H - theme.size.normal * 1.4) / 2, text = spec.title or "",
+      header = M.text { x = 12, y = math.floor((H - theme.size.normal * 1.4) / 2), text = spec.title or "",
         font_size = theme.size.normal, color = function() return t.expanded and C.primary or C.onSurface end },
-      indicator = ui.Item { x = function() return t.width - 28 end, y = (H - 14) / 2, width = 14, height = 14,
+      indicator = ui.Item { x = function() return t.width - 28 end, y = math.floor((H - 14) / 2), width = 14, height = 14,
         ui.Rect { x = 0, y = 6, width = 14, height = 2, color = function() return C.primary end },
         ui.Rect { x = 6, width = 2, color = function() return C.primary end,
           y = function() return t.expanded and 6 or 0 end, height = function() return t.expanded and 2 or 14 end,
@@ -289,8 +303,8 @@ return function(theme, M, hud)
     for i = -1, 1 do
       local function at() return i * ((t.active or t.hovered) and 9 or 6) end
       ui.reparent(ui.Rect { width = 4, height = 4,
-        x = function() return (t.width or 0) / 2 - 2 + (across and 0 or at()) end,
-        y = function() return (t.height or 0) / 2 - 2 + (across and at() or 0) end,
+        x = function() return math.floor((t.width or 0) / 2) - 2 + (across and 0 or at()) end,
+        y = function() return math.floor((t.height or 0) / 2) - 2 + (across and at() or 0) end,
         color = function() return t.active and C.primary or C.outline end,
         behavior = { x = quick, y = quick } }, studs)
     end
@@ -357,23 +371,23 @@ return function(theme, M, hud)
         ui.Rect { anchors = { left = true, right = true, bottom = true, left_margin = 1, right_margin = 1, bottom_margin = 1 },
           height = 1, color = morf.color("#ffffff"):alpha(0.06) } },
       fill = ui.Item { id = id .. "-level", x = left, y = by + 1, height = inner_h, clip = true,
-        width = span()*value(),
+        width = math.floor(span() * value() + 0.5),
         visible = function() return value() > .002 end,
         ui.Rect { width = span, height = inner_h, color = function() return C.primary:alpha(.2) end },
         stripes.box { width = span, height = inner_h, gap = 6, weight = 2, color = function() return C.primary end },
         ui.Rect { anchors = { left = true, right = true, top = true }, height = 1,
           color = morf.color("#000000"):alpha(0.24) } },
-      ticks = ty + tick <= H + 8 and ruler(left, ty, span, tick, function() return C.primary:alpha(.32) end) or nil,
+      ticks = ty + tick <= H + 8 and ruler(left, ty, span, tick, function() return C.primary:alpha(.38) end) or nil,
       handle = ui.Item { id = id .. "-handle", y = by - 4, width = 5, height = band + 8,
-        x = left + span() * value() - 2.5,
-        ui.Rect { x = 0, anchors = { top = true, bottom = true, top_margin = 2, bottom_margin = 2 }, width = 1,
+        x = math.floor(left + span() * value() - 2 + 0.5),
+        ui.Rect { x = 0, anchors = { top = true, bottom = true, top_margin = 1, bottom_margin = 1 }, width = 1,
           color = morf.color("#000000"):alpha(0.34) },
-        ui.Rect { x = 4, anchors = { top = true, bottom = true, top_margin = 2, bottom_margin = 2 }, width = 1,
+        ui.Rect { x = 4, anchors = { top = true, bottom = true, top_margin = 1, bottom_margin = 1 }, width = 1,
           color = morf.color("#000000"):alpha(0.34) },
-        ui.Rect { x = 1, anchors = { top = true, bottom = true, top_margin = 1.5, bottom_margin = 1.5 }, width = 3,
+        ui.Rect { x = 1, anchors = { top = true, bottom = true, top_margin = 1, bottom_margin = 1 }, width = 3,
           color = function() return C.primary end },
-        ui.Rect { x = 0, y = 0, width = 5, height = 1.5, color = function() return C.primary end },
-        ui.Rect { x = 0, anchors = { bottom = true }, width = 5, height = 1.5, color = function() return C.primary end } },
+        ui.Rect { x = 0, y = 0, width = 5, height = 1, color = function() return C.primary end },
+        ui.Rect { x = 0, anchors = { bottom = true }, width = 5, height = 1, color = function() return C.primary end } },
       decrease = spec.icon and M.icon(spec.icon, isz, function() return engaged() and C.primary or C.onSurfaceVariant end,
         { x = 2, y = by + math.floor((band - isz) / 2) }) or nil,
       value_label = spec.label ~= false and M.text { id = id .. "-value", x = function() return W() - 46 end, y = by + math.floor((band - 18) / 2),
@@ -387,8 +401,8 @@ return function(theme, M, hud)
       second_handle = feedback(t, spec.id),
     }
     require("themes.kit_common").follow_range(t,slots.handle,{
-      {node=slots.fill,values={width=function() return span()*value() end}},
-      {node=slots.handle,values={x=function() return left+span()*value()-2.5 end}},
+      {node=slots.fill,values={width=function() return math.floor(span()*value()+0.5) end}},
+      {node=slots.handle,values={x=function() return math.floor(left+span()*value()-2+0.5) end}},
     },follow)
     return slots
   end
@@ -398,7 +412,7 @@ return function(theme, M, hud)
   local function seek_bar(t, spec)
     local function W() return math.max(1,get(spec.width) or t.width) end
     local previous = clamp01(t.visual_position)
-    local function tip(v) return math.max(0, math.min(W() - 4, W() * v - 2)) end
+    local function tip(v) return math.floor(math.max(0, math.min(W() - 4, W() * v - 2)) + 0.5) end
     -- A width of 0 is no width at all -- the clip would take its child's --
     -- so an empty run keeps a sliver.
     local function run(v) return math.max(1e-3, W() * v) end
@@ -524,13 +538,18 @@ return function(theme, M, hud)
       if growing then return grown:get() end
       return math.max(0, (get(row_width) or 0) - 2 * pad)
     end
-    local function slot() return math.max(1, (span() - gap * (#list - 1)) / math.max(1, #list)) end
-    local function left(i) return (i - 1) * (slot() + gap) end
+    local function tab_left(i)
+      return math.floor((i - 1) * (span() + gap) / math.max(1, #list) + 0.5)
+    end
+    local function tab_width(i)
+      return math.max(1, tab_left(i + 1) - tab_left(i) - gap)
+    end
     local rail = ui.Rect { id = id and id .. "-tab-rail", y = height - 7, height = 1,
       color = function() return stroke(C, "quiet") end }
     local indicator = ui.Rect { id = id and id .. "-tab-indicator", y = height - 8, height = 2,
-      color = function() return C.primary end, width = slot,
-      x = function() return (growing and 0 or pad) + left(math.max(1, t.current)) end,
+      color = function() return C.primary end,
+      width = function() return tab_width(math.max(1, t.current)) end,
+      x = function() return (growing and 0 or pad) + tab_left(math.max(1, t.current)) end,
       behavior = { x = theme.spring.spatial } }
     if growing then rail.anchors = { left = true, right = true } else rail.x, rail.width = pad, span end
     return {
@@ -549,7 +568,7 @@ return function(theme, M, hud)
       end,
       place = function(i)
         if growing then return { width = 10, height = 40, layout = { grow = 1 } } end
-        return { x = function() return pad + left(i) end, y = 8, width = slot, height = 40 }
+        return { x = function() return pad + tab_left(i) end, y = 8, width = function() return tab_width(i) end, height = 40 }
       end,
       item = function(i, entry, s)
         local name = spec.item_id and spec.item_id(i, entry) or ("tab-" .. i)
@@ -557,7 +576,7 @@ return function(theme, M, hud)
         local function ink() return selected() and C.onPrimary or C.onSurface end
         local caption = unicase.caps(entry.name)
         local has_icon = (entry.icon_build or entry.icon) and true or false
-        local function width() return slot() end
+        local function width() return tab_width(i) end
         local measure = M.menu_label { text = caption, font_size = MENU, height = 18, opacity = 0 }
         local function natural() return math.max(1, measure.layout_width or utf8.len(caption) * MENU * .62) end
         local function room() return math.max(0, width() - (has_icon and 66 or 42)) end
@@ -737,8 +756,8 @@ return function(theme, M, hud)
     else
       field = M.decor("grid", { width = W, height = H, columns = 8, rows = 8 })
     end
-    local function hx() return t.visual_x * W end
-    local function hy() return t.visual_y * H end
+    local function hx() return math.floor(t.visual_x * W + 0.5) end
+    local function hy() return math.floor(t.visual_y * H + 0.5) end
     return {
       track = ui.Item { width = W, height = H },
       field = field,
