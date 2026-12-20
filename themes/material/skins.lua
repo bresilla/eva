@@ -6,10 +6,17 @@ local ui = require("morf.ui")
 
 return function(theme, M)
   local S = {}
+  local WHITE = morf.color("#ffffff")
   local function C() return theme.color end
   local function is_dark()
     local c = theme.color.surface
     return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.5
+  end
+  local function sheen(base, amount)
+    local c = type(base) == "string" and morf.color(base) or base
+    if not c or (c.a or 1) < 0.05 then return {} end
+    local top = amount and amount > 0 and c:mix(WHITE, amount) or c
+    return { angle = 180, stops = { { top, 0 }, { c, 1 } } }
   end
   local function get(v) if type(v) == "function" then return v() end return v end
   local function clamp01(v) return math.max(0, math.min(1, v)) end
@@ -40,14 +47,20 @@ return function(theme, M)
         and math.abs(c.g - p.g) < 0.06
         and math.abs(c.b - p.b) < 0.06
     end
+    local function pill_color()
+      local c = color()
+      if t.down then return c:mix(ink(), 0.12) end
+      return t.hovered and c:mix(ink(), 0.08) or c
+    end
     return {
       background = ui.Rect { id = spec.id and spec.id .. "-plate", anchors = { fill = true },
         radius = function() return h() / 2 * (t.down and theme.give.corner or 1) end,
         scale = function() return t.down and theme.give.scale or 1 end,
-        color = function()
-          local c = color()
-          if t.down then return c:mix(ink(), 0.12) end
-          return t.hovered and c:mix(ink(), 0.08) or c
+        color = pill_color,
+        gradient = function()
+          local base = color()
+          if (base.a or 1) < 0.05 then return {} end
+          return sheen(pill_color(), is_primary_fill(base) and 0.035 or 0)
         end,
         border_width = 1,
         border_color = function()
@@ -56,7 +69,7 @@ return function(theme, M)
           return morf.color("#000000"):alpha(is_dark() and 0.20 or 0.08)
         end,
         behavior = { radius = theme.spring.press, scale = theme.spring.press,
-          color = { duration = theme.duration.small } },
+          color = { duration = theme.duration.small }, gradient = { duration = theme.duration.small } },
         ui.Rect {
           anchors = { fill = true, margins = 1 }, z = 2,
           radius = function() return math.max(0, h() / 2 * (t.down and theme.give.corner or 1) - 1) end,
@@ -124,11 +137,12 @@ return function(theme, M)
         ui.Rect { anchors = { fill = true },
           radius = function() return thumb() / 2 end,
           color = function() return t.checked and C().onPrimary or C().outline end,
+          gradient = function() return sheen(t.checked and C().onPrimary or C().outline, 0.06) end,
           border_width = 1,
           border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.18 or 0.10) end,
-          shadow_color = function() return morf.color("#000000"):alpha(is_dark() and 0.34 or 0.18) end,
-          shadow_blur = 3, shadow_offset_y = 1,
-          behavior = { radius = jump, color = motion },
+          shadow_color = function() return morf.color("#000000"):alpha(is_dark() and 0.36 or 0.20) end,
+          shadow_blur = 4, shadow_offset_y = 1.5,
+          behavior = { radius = jump, color = motion, gradient = motion },
           ui.Rect {
             anchors = { fill = true, margins = 1 },
             radius = function() return math.max(0, thumb() / 2 - 1) end,
@@ -380,6 +394,7 @@ return function(theme, M)
         width = filled_width(),
         radius = H / 2, visible=function() return filled_width()>.5 end,
         color = function() return C().primary end,
+        gradient = function() return sheen(C().primary, 0.035) end,
         border_width = 1,
         border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.18 or 0.08) end,
         ui.Rect {
@@ -401,7 +416,21 @@ return function(theme, M)
         border_width = 1,
         border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.28 or 0.16) end,
         shadow_color = function() return morf.color("#000000"):alpha(is_dark() and 0.28 or 0.12) end,
-        shadow_blur = 3, shadow_offset_y = 1 },
+        shadow_blur = 3, shadow_offset_y = 1,
+        ui.Rect {
+          anchors = { fill = true, margins = 1 }, radius = 1,
+          gradient = function()
+            local dark = is_dark()
+            return {
+              angle = 180,
+              stops = {
+                { WHITE:alpha(dark and 0.24 or 0.42), 0 },
+                { WHITE:alpha(dark and 0.16 or 0.26), 0.48 },
+                { WHITE:alpha(0), 1 },
+              },
+            }
+          end,
+        } },
       second_handle = ring(t, H / 2),
     }
     local targets={
@@ -675,6 +704,8 @@ return function(theme, M)
       end,
       item = function(i, entry, s)
         local name = spec.item_id and spec.item_id(i, entry) or ("tab-" .. i)
+        local pill_w = growing and 54 or 48
+        local pill_h = growing and 28 or 24
         -- `icons_only` (a phone's row): no label, the icon centred.
         labels[i] = M.text { text = spec.icons_only and "" or entry.name,
           font_size = growing and theme.size.normal + 1 or theme.size.small,
@@ -689,16 +720,25 @@ return function(theme, M)
             border_color = function() return C().secondary end,
             behavior = { color = { duration = theme.duration.small } } },
           ui.Column { anchors = { horizontal_center = true },
-            y = spec.icons_only and math.floor((H - 8 - 28) / 2)
-              or growing and 8
-              or math.max(3, math.floor((H - 6 - 22 - 17) / 2)),
-            gap = growing and 4 or 2,
+            y = spec.icons_only and math.floor((H - 8 - pill_h) / 2)
+              or growing and 6
+              or math.max(2, math.floor((H - 8 - pill_h - 18) / 2)),
+            gap = growing and 3 or 2,
             align = "center",
-            -- Every icon in the same box, so the labels share one baseline
-            -- whatever an icon_build draws.
-            M.centred(26, growing and 28 or 22, entry.icon_build and entry.icon_build(s.current, name .. "-icon")
-              or M.icon(entry.icon, growing and 22 or 20, function() return s.current() and C().primary or C().onSurface end,
-                { id = name .. "-icon", fill = s.current })),
+            ui.Item { width = pill_w, height = pill_h,
+              ui.Rect { anchors = { fill = true }, radius = pill_h / 2,
+                scale_x = function() return s.current() and 1 or 0.65 end,
+                color = function() return s.current() and C().primary:alpha(is_dark() and 0.16 or 0.14) or C().primary:alpha(0) end,
+                behavior = { color = { duration = theme.duration.small }, scale_x = theme.spring.press },
+                ui.Rect { anchors = { fill = true, margins = 1 }, radius = pill_h / 2 - 1,
+                  color = "transparent", border_width = 1,
+                  border_color = function()
+                    return s.current() and WHITE:alpha(is_dark() and 0.07 or 0.30) or morf.color("#00000000")
+                  end,
+                  behavior = { border_color = { duration = theme.duration.small } } } },
+              M.centred(26, pill_h, entry.icon_build and entry.icon_build(s.current, name .. "-icon")
+                or M.icon(entry.icon, growing and 22 or 20, function() return s.current() and C().primary or C().onSurface end,
+                  { id = name .. "-icon", fill = s.current }), { anchors = { center_in = true } }) },
             labels[i] },
         }
       end,

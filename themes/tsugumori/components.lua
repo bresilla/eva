@@ -10,7 +10,11 @@ local ui = require("morf.ui")
 local channel = require("lib.util.channel")
 local unicase = require("lib.util.unicase")
 local common = require("themes.kit_common")
+local ok_cad_icons, cad_icons = pcall(require, "skins.tsugumori.draw.icons")
+if not ok_cad_icons then cad_icons = nil end
 local get, clamp01 = common.get, common.clamp01
+local WHITE = morf.color("#ffffff")
+local SHEEN = { angle = 180, stops = { WHITE:alpha(0.025), WHITE:alpha(0) } }
 return function(theme)
   local M = {}
   local C = theme.color
@@ -178,13 +182,10 @@ return function(theme)
     return node
   end
 
-  --- A Material Symbols icon by its ligature name; `props.fill` (a boolean
-  --- or a binding) fills it in.
-  function M.icon(name, size, color, props)
+  -- Fallback icon renderer in the theme's Material Symbols font face.
+  local function fallback_icon(name, size, color, props)
     props = props or {}
     props.text = name
-    -- A glyph's ligature ("arrow_back") is no word for a screen reader:
-    -- the control around it is named instead, unless the icon is named.
     if props.accessible_name == nil and props.accessible_hidden == nil then props.accessible_hidden = true end
     props.font_family = theme.icon_font
     props.font_size = size or 18
@@ -202,6 +203,27 @@ return function(theme)
     end
     fades(props)
     return ui.Text(props)
+  end
+
+  --- Technical CAD wireframe icon, falling back to Material Symbols for unmapped names.
+  function M.icon(name, size, color, props)
+    local p = {}
+    if props then
+      for k, v in pairs(props) do p[k] = v end
+    end
+    local ink = color or function() return C.onSurface end
+    if type(ink) == "function" then
+      local beh = {}
+      if p.behavior then
+        for k, v in pairs(p.behavior) do beh[k] = v end
+      end
+      if beh.color == nil then beh.color = INK end
+      p.behavior = beh
+    end
+    if cad_icons and cad_icons.render then
+      return cad_icons.render(name, size or 18, ink, p, fallback_icon)
+    end
+    return fallback_icon(name, size or 18, ink, p)
   end
 
   local heading_serial = 0
@@ -488,12 +510,22 @@ return function(theme)
     props.radius = M.round(theme.ROUNDING)
     if props.color == nil then props.color = function() return C.surfaceContainer end end
     if not collector then
+      if props.gradient == nil then
+        local base_color = props.color
+        props.gradient = function()
+          local base = get(base_color)
+          if type(base) == "string" then base = morf.color(base) end
+          if not base or (base.a or 1) < 0.05 then return SHEEN end
+          return { angle = 180, stops = { base:mix(WHITE, 0.025), base } }
+        end
+      end
       local entry = card_chrome(props)
       local node = ui.Rect(props)
       registry.cards[node] = entry
       return node
     end
     local color = props.color
+    props[#props + 1] = ui.Rect { anchors = { fill = true, margins = 2 }, z = -1, gradient = SHEEN }
     local chrome = card_chrome(props)
     props.radius, props.color = nil, nil
     local node = ui.Item(props)
@@ -972,6 +1004,10 @@ return function(theme)
     local function reach() return spec.width and spec.width() or (area and area.layout_width) or 0 end
     return ui.Item { id = spec.id, z = spec.z or -1, anchors = spec.anchors or { fill = true },
       ui.Rect { anchors = { fill = true }, color = function() return C.surfaceContainerHigh end,
+        gradient = function()
+          local base = C.surfaceContainerHigh
+          return { angle = 180, stops = { base:mix(WHITE, 0.025), base } }
+        end,
         border_width = 1,
         border_color = function() return morf.color("#000000"):alpha(on() and 0.35 or 0.38) end,
         translate_x = function() return down() and 2 or 0 end,
@@ -982,6 +1018,10 @@ return function(theme)
         anchors = { left = true, top = true, bottom = true, left_margin = 1, top_margin = 1, bottom_margin = 1 },
         width = function() return on() and math.max(0, reach() - 2) or 0 end,
         color = function() return tone():alpha(.16) end, behavior = { width = theme.spring.fast } },
+      ui.Rect { anchors = { fill = true, margins = 2 }, gradient = SHEEN,
+        translate_x = function() return down() and 2 or 0 end,
+        translate_y = function() return down() and 2 or 0 end,
+        behavior = { translate_x = theme.spring.press, translate_y = theme.spring.press } },
       ui.Rect { anchors = { fill = true, margins = 3 }, color = function() return tone():alpha(.14) end,
         opacity = function() return down() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
       ui.Rect { anchors = { fill = true, margins = 1 }, color = "transparent", border_width = 1,
@@ -995,12 +1035,15 @@ return function(theme)
           translate_y = theme.spring.press } },
       ui.Rect { anchors = { left = true, right = true, top = true, left_margin = 3, right_margin = 2, top_margin = 1 },
         height = 1,
-        color = function() return morf.color("#ffffff"):alpha(on() and 0.09 or 0.045) end,
+        color = function() return WHITE:alpha(on() and 0.09 or 0.045) end,
         translate_x = function() return down() and 2 or 0 end,
         translate_y = function() return down() and 2 or 0 end,
         behavior = { color = theme.spring.effects, translate_x = theme.spring.press,
           translate_y = theme.spring.press } },
       ui.Rect { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone,
+        opacity = function() return on() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
+      ui.Rect { anchors = { right = true, vertical_center = true, right_margin = 6 }, width = 4, height = 12,
+        color = function() return tone():alpha(0.28) end,
         opacity = function() return on() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
       anchored_marks(8, tone, 0, function() return on() and 1 or 0 end),
     }

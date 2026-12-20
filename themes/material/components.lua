@@ -12,6 +12,19 @@ function M.shape_path(...) return require("lib.theme.shapes").path(...) end
 -- Non-interactive surfaces, kept distinct from semantic cards and controls.
 M.surface = ui.Rect
 
+local WHITE = morf.color("#ffffff")
+local function sheen(base, amount)
+  local c = type(base) == "string" and morf.color(base) or base
+  if not c or (c.a or 1) < 0.05 then return {} end
+  local top = amount and amount > 0 and c:mix(WHITE, amount) or c
+  return { angle = 180, stops = { { top, 0 }, { c, 1 } } }
+end
+
+local ok_duotone, duotone_icons = pcall(require, "skins.material.draw.icons")
+if not ok_duotone or type(duotone_icons) ~= "table" or not duotone_icons.render then
+  duotone_icons = nil
+end
+
 local function C() return theme.color end
 local function is_dark()
   local c = theme.color.surface
@@ -74,14 +87,9 @@ local function fades(props)
   elseif behavior.color == nil then behavior.color = INK end
 end
 
---- A Material Symbols Rounded icon by its ligature name (`"wifi_off"`).
---- `name` and `color` may be bindings; `props.fill` (a boolean or a
---- binding) fills it in through the face's FILL axis.
-function M.icon(name, size, color, props)
+local function text_icon(name, size, color, props)
   props = props or {}
   props.text = name
-  -- A glyph's ligature ("arrow_back") is no word for a screen reader:
-  -- the control around it is named instead, unless the icon is named.
   if props.accessible_name == nil and props.accessible_hidden == nil then props.accessible_hidden = true end
   props.font_family = theme.icon_font
   props.font_size = size or 18
@@ -94,11 +102,28 @@ function M.icon(name, size, color, props)
       if type(fill) == "function" then on = fill() end
       return { FILL = on and 1 or 0 }
     end
-    props.behavior = props.behavior or {}
+    local beh = props.behavior
+    if beh == nil or beh == ONLY_INK then
+      props.behavior = { color = beh == ONLY_INK and INK or nil }
+    end
     props.behavior.axes = { duration = theme.duration.small, easing = theme.ease.standard }
   end
   fades(props)
   return ui.Text(props)
+end
+
+--- Material 3 expressive duotone icon with Material Symbols Rounded fallback.
+function M.icon(name, size, color, props)
+  local ink = color or function() return theme.color.onSurface end
+  if duotone_icons then
+    props = props or {}
+    if type(ink) == "function" then
+      if props.behavior == nil then props.behavior = { color = INK }
+      elseif props.behavior.color == nil then props.behavior.color = INK end
+    end
+    return duotone_icons.render(name, size or 18, ink, props, text_icon)
+  end
+  return text_icon(name, size, ink, props)
 end
 
 --- Text in Rubik; `props` as a `ui.Text`'s. `morph` turns each new value out of
@@ -152,7 +177,11 @@ function M.card(props)
   if props.color == nil then props.color = function() return theme.color.surfaceContainer end end
   if not collector then
     local rad = props.radius or 20
+    local base_color = props.color
     props.radius = rad
+    if props.gradient == nil then
+      props.gradient = function() return sheen(get(base_color), 0.035) end
+    end
     if props.border_width == nil then props.border_width = 1 end
     if props.border_color == nil then
       props.border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.24 or 0.08) end
@@ -1387,20 +1416,25 @@ function M.tile_surface(spec)
     local a = spec.area
     return (a and a.pressed) or (spec.pressed and spec.pressed()) or false
   end
+  local function tile_color()
+    local c = theme.color
+    local base, ink = c.surfaceContainerHighest, c.onSurface
+    if on() then base, ink = c[tone[1]], c[tone[2]] end
+    local a = spec.area
+    if pressed() then return base:mix(ink, 0.12) end
+    if a and a.hovered then return base:mix(ink, 0.08) end
+    return base
+  end
   local node = ui.Rect {
     id = spec.id, z = spec.z or -1, anchors = spec.anchors or { fill = true },
-    color = function()
-      local c = theme.color
-      local base, ink = c.surfaceContainerHighest, c.onSurface
-      if on() then base, ink = c[tone[1]], c[tone[2]] end
-      local a = spec.area
-      if pressed() then return base:mix(ink, 0.12) end
-      if a and a.hovered then return base:mix(ink, 0.08) end
-      return base
-    end,
+    color = tile_color,
+    gradient = function() return sheen(tile_color(), on() and 0.035 or 0) end,
     border_width = 1,
     border_color = function() return morf.color("#000000"):alpha(is_dark() and 0.22 or 0.08) end,
-    behavior = { color = theme.spring.effects },
+    behavior = {
+      color = theme.spring.effects,
+      gradient = { duration = theme.duration.small, easing = theme.ease.standard },
+    },
   }
   local rim = ui.Rect {
     anchors = { fill = true, margins = 1 }, z = 2,
