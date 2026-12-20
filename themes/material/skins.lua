@@ -589,12 +589,15 @@ return function(theme, M)
             border_color = function() return C().secondary end,
             behavior = { color = { duration = theme.duration.small } } },
           ui.Column { anchors = { horizontal_center = true },
-            y = spec.icons_only and math.floor((H - 8 - 28) / 2) or growing and 8 or 6, gap = growing and 4 or 3,
+            y = spec.icons_only and math.floor((H - 8 - 28) / 2)
+              or growing and 8
+              or math.max(3, math.floor((H - 6 - 22 - 17) / 2)),
+            gap = growing and 4 or 2,
             align = "center",
             -- Every icon in the same box, so the labels share one baseline
             -- whatever an icon_build draws.
-            M.centred(26, 28, entry.icon_build and entry.icon_build(s.current, name .. "-icon")
-              or M.icon(entry.icon, 22, function() return s.current() and C().primary or C().onSurface end,
+            M.centred(26, growing and 28 or 22, entry.icon_build and entry.icon_build(s.current, name .. "-icon")
+              or M.icon(entry.icon, growing and 22 or 20, function() return s.current() and C().primary or C().onSurface end,
                 { id = name .. "-icon", fill = s.current })),
             labels[i] },
         }

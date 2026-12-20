@@ -1,26 +1,30 @@
 -- Shell component facade for bridged Morf skins (Adwaita, Pixel, and any
--- future Morf skin): overrides Material's pill/squircle/capsule chrome with
--- skin-token-accurate cards, panels, tiles, buttons, switches, and sliders.
+-- future Morf skin): delegates icons, cards, quick tiles, state ink, buttons,
+-- switches, sliders, and tabs directly to Morf's active skin kit (`mkit`).
 local ui = require("morf.ui")
+
+local function get(v)
+  if type(v) == "function" then return v() end
+  return v
+end
+
+local function same_color(a, b)
+  if not a or not b then return false end
+  return math.abs(a.r - b.r) < 0.02 and math.abs(a.g - b.g) < 0.02 and math.abs(a.b - b.b) < 0.02
+end
 
 return function(theme)
   local M = require("themes.material.components")(theme)
   local cap = theme.CARD_RADIUS or theme.ROUNDING or 12
   local btn = theme.BUTTON_RADIUS or math.min(cap, 6)
-  local shape = theme.skin_shape or {}
   local extra = theme.skin_extra or {}
   local blocky = (extra.halo and extra.halo.blocks == true) or theme.ease.standard == "linear"
-  local border_a = shape.border_opacity or 0.16
-  local dur = theme.duration.small or 150
-  local ease = theme.ease.standard or "out_cubic"
-  local motion = { duration = blocky and math.min(dur, 80) or dur, easing = ease }
+  local mkit = nil
+  local collecting = false
 
-  local TONES = {
-    primary = { "primary", "onPrimary" },
-    secondary = { "secondary", "onSecondary" },
-    tertiary = { "tertiary", "onTertiary" },
-    error = { "error", "onError" },
-  }
+  function M._bind_morf(kit)
+    mkit = kit
+  end
 
   function M.round(r)
     if type(r) ~= "number" then return r end
@@ -30,30 +34,57 @@ return function(theme)
     return math.min(r, cap) * (theme.corners or 1)
   end
 
-  -- Clamp explicit Material radii on cards and add subtle/crisp skin borders.
+  -- Delegate icons to Morf's active skin (Pixel renders 12x12 pixel sprites).
+  local base_icon = M.icon
+  function M.icon(name, size, color, props)
+    if mkit and mkit.skins and mkit.skins.shell_icon then
+      return mkit.skins.shell_icon(name, size, color, props)
+    end
+    return base_icon(name, size, color, props)
+  end
+
+  -- Delegate active-tile ink to Morf's active skin so hairline-framed skins
+  -- (Pixel, Tsugumori) keep high-contrast accent ink on dark grounds.
+  local base_state_ink = M.state_ink
+  function M.state_ink(spec)
+    if mkit and mkit.skins and mkit.skins.shell_state_ink then
+      return mkit.skins.shell_state_ink(spec)
+    end
+    return base_state_ink(spec)
+  end
+
+  local base_collect = M.collect
+  function M.collect(list)
+    collecting = list ~= nil
+    return base_collect(list)
+  end
+
+  -- Delegate cards to Morf's active skin (`shell_card`), preserving dashboard
+  -- SDF collection when active.
   local base_card = M.card
   function M.card(props)
     props = props or {}
-    local rad
     if type(props.radius) == "number" then
-      rad = M.round(props.radius)
-      props.radius = rad
+      props.radius = M.round(props.radius)
     elseif props.radius == nil then
-      rad = M.round(cap)
-      props.radius = rad
-    else
-      rad = props.radius
+      props.radius = M.round(cap)
     end
-    local node = base_card(props)
-    if props.border_width == nil then
-      ui.reparent(ui.Rect {
-        anchors = { fill = true }, z = 1, radius = rad,
-        color = "transparent", border_width = 1,
-        border_color = function()
-          return theme.color.onSurface:alpha(blocky and math.max(border_a * 1.5, 0.30) or border_a)
-        end,
-      }, node)
+    if not (mkit and mkit.skins and mkit.skins.shell_card) then
+      return base_card(props)
     end
+    if collecting then
+      local node = base_card(props)
+      ui.reparent(mkit.skins.shell_card { color = "transparent" }, node)
+      return node
+    end
+    local item_props = {}
+    for k, v in pairs(props) do
+      if k ~= "color" and k ~= "radius" and k ~= "border_width" and k ~= "border_color" then
+        item_props[k] = v
+      end
+    end
+    local node = ui.Item(item_props)
+    ui.reparent(mkit.skins.shell_card { color = props.color }, node)
     return node
   end
 
@@ -64,45 +95,183 @@ return function(theme)
     return base_panel(spec)
   end
 
-  -- Replace Material's capsule-to-squircle morphing tile with crisp skin cards.
-  function M.tile_surface(spec)
-    local on = spec.on or function() return false end
-    local tone = TONES[spec.tone or "primary"] or TONES.primary
-    local function pressed()
-      local a = spec.area
-      return (a and a.pressed) or (spec.pressed and spec.pressed()) or false
+  -- Section captions: clean bold AdwPreferencesGroup headings for Adwaita
+  -- (no round Material bullet) and crisp 4x4 square pixel markers for Pixel.
+  function M.caption(spec)
+    local w = spec.width
+    if blocky then
+      return ui.Item {
+        id = spec.id, x = spec.x, y = spec.y, width = w, height = 16,
+        ui.Rect { x = 0, y = 6, width = 4, height = 4, radius = 0, color = spec.color or M.signal("accent") },
+        M.text {
+          x = 10, y = 0, height = 16, text = spec.text,
+          font_size = theme.size.small, font_weight = 700,
+          color = M.ink("hi"), width = w - 136, elide = "right",
+        },
+        spec.note and M.text {
+          anchors = { right = true }, y = 0, height = 16, text = spec.note,
+          font_size = theme.size.small, color = M.ink("lo"),
+          width = math.max(120, w - 80), elide = "right", horizontal_alignment = "right",
+        } or nil,
+      }
     end
-    local rad = blocky and btn or cap
-    return ui.Rect {
-      id = spec.id, z = spec.z or -1, anchors = spec.anchors or { fill = true },
-      radius = rad,
-      translate_y = blocky and function() return pressed() and 2 or 0 end or 0,
-      color = function()
-        local c = theme.color
-        local base, ink = c.surfaceContainerHigh, c.onSurface
-        if on() then base, ink = c[tone[1]], c[tone[2]] end
-        local a = spec.area
-        if pressed() then return base:mix(ink, blocky and 0.18 or 0.14) end
-        if a and a.hovered then return base:mix(ink, blocky and 0.10 or 0.07) end
-        return base
-      end,
-      border_width = 1,
-      border_color = function()
-        local c = theme.color
-        if blocky and (on() or pressed() or (spec.area and spec.area.hovered)) then return c.primary end
-        return c.onSurface:alpha(blocky and 0.32 or border_a)
-      end,
-      behavior = { color = motion, border_color = motion, translate_y = motion },
+    return ui.Item {
+      id = spec.id, x = spec.x, y = spec.y, width = w, height = 18,
+      M.text {
+        x = 2, y = 0, height = 18, text = spec.text,
+        font_size = theme.size.smaller or 13, font_weight = 700,
+        color = M.ink("hi"), width = w - 132, elide = "right",
+      },
+      spec.note and M.text {
+        anchors = { right = true }, y = 0, height = 18, text = spec.note,
+        font_size = theme.size.small, color = M.ink("lo"),
+        width = math.max(120, w - 80), elide = "right", horizontal_alignment = "right",
+      } or nil,
     }
   end
 
-  -- Install authentic skin-driven Press, Range, Disclosure, Selection, and Control renderers.
-  local skin_set = require("themes.skin_skins")(theme, M)
-  M.skins.Control = skin_set.Control
-  M.skins.Press = skin_set.Press
-  M.skins.Range = skin_set.Range
-  M.skins.Disclosure = skin_set.Disclosure
-  M.skins.Selection = skin_set.Selection
+  -- Delegate quick-settings tiles directly to Morf's `shell_tile`.
+  local base_tile = M.tile_surface
+  function M.tile_surface(spec)
+    if mkit and mkit.skins and mkit.skins.shell_tile then
+      return mkit.skins.shell_tile(spec)
+    end
+    return base_tile(spec)
+  end
+
+  local function focus_ring(t, radius)
+    if mkit and mkit.draw and mkit.draw.ring then
+      return mkit.draw.ring(t, radius)
+    end
+    return function()
+      return ui.Rect {
+        anchors = { fill = true }, z = 50, color = "transparent",
+        radius = radius or btn, border_width = 2,
+        border_color = function() return theme.color.primary end,
+        visible = function() return t.visual_focus end,
+      }
+    end
+  end
+
+  local function classify_button(spec)
+    local out = {}
+    for k, v in pairs(spec) do out[k] = v end
+    if out.tone == nil and out.suggested == nil and out.variant == nil and out.color ~= nil then
+      local ok, c = pcall(get, out.color)
+      if ok and c then
+        if same_color(c, theme.color.primary) then
+          out.suggested = true
+        elseif same_color(c, theme.color.error) then
+          out.tone = "destructive"
+        elseif not same_color(c, theme.color.surfaceContainerHighest)
+          and not same_color(c, theme.color.surfaceContainerHigh) then
+          out.custom_color = true
+        end
+      end
+    end
+    return out
+  end
+
+  local function icon_toggle(t, spec)
+    local on = spec.on or function() return t.checked == true end
+    local rad = blocky and (mkit and mkit.theme.radius.small or btn) or math.min(btn, 9)
+    return {
+      background = ui.Rect {
+        anchors = { fill = true }, radius = rad,
+        color = function()
+          local c = theme.color
+          if on() then return c.error:alpha(t.down and 0.24 or 0.16) end
+          if t.down then return c.onSurface:alpha(0.16) end
+          return t.hovered and c.onSurface:alpha(0.08) or c.onSurface:alpha(0)
+        end,
+        border_width = blocky and 1 or 0,
+        border_color = function()
+          local c = theme.color
+          if not blocky then return "transparent" end
+          return on() and c.error or ((t.hovered or t.down) and c.primary or c.onSurface:alpha(0.18))
+        end,
+      },
+      content = M.icon(
+        function() return on() and (spec.icon_on or spec.icon) or (spec.icon_off or spec.icon) end,
+        spec.size or (blocky and 16 or 18),
+        function() return on() and theme.color.error or theme.color.onSurface end,
+        { anchors = { center_in = true } }
+      ),
+      badge = focus_ring(t, rad),
+    }
+  end
+
+  local base_press = M.skins.Press
+  local base_range = M.skins.Range
+  local base_selection = M.skins.Selection
+  local base_disclosure = M.skins.Disclosure
+
+  M.skins.Control = {
+    tooltip = function(text)
+      return ui.Rect {
+        radius = M.round(6),
+        color = function() return theme.color.inverseSurface end,
+        border_width = 1,
+        border_color = function() return theme.color.onSurface:alpha(0.16) end,
+        M.text {
+          anchors = { fill = true, left_margin = 8, right_margin = 8, top_margin = 4, bottom_margin = 4 },
+          text = text, font_size = theme.size.small,
+          color = function() return theme.color.inverseOnSurface end,
+        },
+      }
+    end,
+    ring = function(t, r) return focus_ring(t, M.round(r or btn)) end,
+  }
+
+  M.skins.Press = function(t, spec)
+    local w = spec.widget
+    if w == "area" or w == "segment" then
+      return { indicator = focus_ring(t, M.round(btn)) }
+    end
+    if w == "icon" then return icon_toggle(t, spec) end
+    if not (mkit and mkit.skins) then return base_press(t, spec) end
+    if w == "switch" then return mkit.skins.shell_switch(t, spec) end
+    if w == "checkbox" then
+      return mkit.skins.Press(t, { widget = "check_button", label = spec.label })
+    end
+    if w == "radio" then
+      return mkit.skins.Press(t, { widget = "check_button", group = spec.group or "radio", label = spec.label })
+    end
+    if w == "menu_item" or w == "check_menu_item" or w == "radio_menu_item" then
+      return mkit.skins.Press(t, spec)
+    end
+    return mkit.skins.shell_button(t, classify_button(spec))
+  end
+
+  M.skins.Range = function(t, spec)
+    if not (mkit and mkit.skins and mkit.skins.shell_slider) then
+      return base_range(t, spec)
+    end
+    if spec.widget == "seek_bar" then
+      return mkit.skins.shell_slider(t, {
+        id = spec.id, width = spec.width, height = spec.height or 26, label = false,
+      })
+    end
+    return mkit.skins.shell_slider(t, spec)
+  end
+
+  M.skins.Selection = function(t, spec)
+    if spec.widget == "tabs" and mkit and mkit.skins and mkit.skins.shell_tabs then
+      return mkit.skins.shell_tabs(t, spec)
+    end
+    return base_selection(t, spec)
+  end
+
+  M.skins.Disclosure = function(t, spec)
+    if spec.widget == "area" then
+      return { indicator = focus_ring(t, M.round(btn)) }
+    end
+    if mkit and mkit.skins and mkit.skins.Disclosure then
+      return mkit.skins.Disclosure(t, spec)
+    end
+    return base_disclosure(t, spec)
+  end
+
   for _, name in ipairs { "pill", "push", "suggested", "destructive", "flat", "raised", "outlined",
     "text", "tonal", "elevated", "toggle", "switch", "checkbox", "radio", "icon",
     "slider", "volume", "brightness", "seek_bar", "osd_level", "tabs", "segmented" } do

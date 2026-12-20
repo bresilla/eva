@@ -28,6 +28,7 @@ if kit.skins then
         use = false,
       })
       if ok and mkit and mkit.skins then
+        if kit._bind_morf then kit._bind_morf(mkit) end
         local merged = {}
         for k, v in pairs(kit.skins) do merged[k] = v end
         for _, entry in ipairs(require("lib.kit.contract").display) do
@@ -36,7 +37,7 @@ if kit.skins then
         skin.define(theme.appearance.id, {
           skins = merged,
           defaults = mkit.defaults or kit.skin_defaults,
-          motion = mkit.motion,
+          motion = next(pkg.motion or {}) and pkg.motion or nil,
         }, { extends = mkit.name })
         skin.use(theme.appearance.id)
       else

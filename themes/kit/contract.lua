@@ -56,21 +56,30 @@ local function palette(theme)
   local EXTRA = {
     surface = function() return theme.color.surface end,
     surface_content = function() return theme.color.surfaceContainerLow end,
-    surface_side = function() return theme.color.surfaceContainerLow end,
+    surface_side = function() return theme.color.surfaceContainer end,
     surface_raised = function() return theme.color.surfaceContainerHigh end,
     surface_float = function() return theme.color.surfaceContainer end,
     surface_top = function() return theme.color.surfaceContainerHigh end,
     surface_inverse = function() return theme.color.inverseSurface end,
+    highest = function() return theme.color.surfaceContainerHighest end,
+    field = function() return theme.color.surfaceContainerLow end,
+    hover = function() return theme.color.primary:alpha(0.08) end,
     ink = function() return theme.color.onSurface end,
     ink_dim = function() return theme.color.onSurfaceVariant end,
     ink_faint = function() return faint(theme.color.onSurface, 0.5) end,
     ink_inverse = function() return theme.color.inverseOnSurface end,
-    line = function() return theme.color.outlineVariant end,
-    line_strong = function() return faint(theme.color.onSurface, 0.5) end,
+    line = function()
+      local c = theme.color
+      return c.primary:mix(c.onSurface, 0.35):alpha(dark() and 0.22 or 0.18)
+    end,
+    line_strong = function()
+      local c = theme.color
+      return c.primary:mix(c.onSurface, 0.25):alpha(dark() and 0.36 or 0.30)
+    end,
     accent_fill = function() return theme.color.primary end,
     accent_ink = function() return theme.color.onPrimary end,
     accent_text = function() return theme.color.primary end,
-    accent_soft = function() return theme.color.primary:alpha(0.25) end,
+    accent_soft = function() return theme.color.primary:alpha(0.18) end,
     accent_soft_ink = function() return theme.color.primary end,
     good = function(st) return st.success_bg end,
     good_ink = function(st) return st.success_fg end,

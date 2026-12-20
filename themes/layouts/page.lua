@@ -86,9 +86,14 @@ function P.button(spec)
   end
   local pill = kit.pill { id = spec.id, label = label, icon = spec.icon, width = width, height = spec.height or P.BUTTON_H,
     enabled = spec.enabled, accessible_name = spec.accessible_name,
+    tone = spec.tone,
+    suggested = spec.suggested or (spec.selected == nil and primary() or nil),
+    custom_color = spec.color ~= nil or nil,
     opacity = function() return get(spec.enabled)==false and .45 or 1 end,
     behavior = { opacity = { duration = theme.duration.small, easing = theme.ease.standard } },
-    checkable = spec.group ~= nil or nil, group = spec.group, checked = spec.group and spec.selected or nil,
+    checkable = (spec.group ~= nil or spec.selected ~= nil) or nil,
+    group = spec.group,
+    checked = spec.checked or spec.selected or nil,
     on_clicked = spec.on_clicked,
     -- A button that cannot be pressed loses its tone with the rest of it.
     color = spec.color or function()
