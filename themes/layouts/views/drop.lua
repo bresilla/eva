@@ -33,6 +33,15 @@ function M.build(model, active, w, h)
   local keeper = ui.Item { width = 1, height = 1 }
   local function own(list) return mirror.new(list, "id", keeper) end
 
+  -- How tall the page stands, for a sheet that fits it: the columns once Drop
+  -- is set up, the gate's card and the room under it before.
+  local columns, placeholder
+  P.report(function()
+    if ready() then return columns and columns.layout_height or 0 end
+    local card = placeholder and placeholder.layout_height or 0
+    return card > 0 and card + P.GAP or 0
+  end)
+
   -- A row that takes files: a drop on it sends them there.
   local function droppable(row_node, id, on_paths)
     return ui.Item { width = inner, height = function() return row_node.height end, row_node,
@@ -253,7 +262,7 @@ function M.build(model, active, w, h)
   -- ------------------------------------------------------------------ the page --
   local left = ui.Column { width = pane_w, gap = P.GAP, status, people, nearby, topics, ui.Item { width = 1, height = P.GAP } }
   local right = ui.Column { width = pane_w, gap = P.GAP, said, pending, choosing, selected, transfers, received }
-  local columns = ui.Item { width = w,
+  columns = ui.Item { width = w,
     height = function()
       if wide() then return math.max(left.layout_height or 0, right.layout_height or 0) end
       return (right.layout_height or 0) + (left.layout_height or 0) + P.GAP
@@ -264,17 +273,17 @@ function M.build(model, active, w, h)
   local body = kit.scroll { id = "drop-scroll", width = w, height = h, clip = true,
     on_refresh = P.refreshing(model.refresh), visible = ready, columns }
 
-  local gate = ui.Item { width = w, height = h, visible = function() return not ready() end,
-    P.empty { id = "drop-placeholder", width = w, icon = "forum",
-      title = function()
-        return model.stage() == "missing" and "drop is not installed" or "Drop is not set up yet"
-      end,
-      text = function()
-        if model.stage() == "missing" then return "Files, chat and folders with your people and machines, peer to peer. Install drop to use this page." end
-        return "Files, chat and folders with your people and machines. Setting up makes this machine's key."
-      end,
-      action = { id = "drop-set-up", label = "Set up Drop", icon = "key", tone = "primary",
-        visible = function() return model.stage() == "first-run" end, on_clicked = model.set_up } } }
+  placeholder = P.empty { id = "drop-placeholder", width = w, icon = "forum",
+    title = function()
+      return model.stage() == "missing" and "drop is not installed" or "Drop is not set up yet"
+    end,
+    text = function()
+      if model.stage() == "missing" then return "Files, chat and folders with your people and machines, peer to peer. Install drop to use this page." end
+      return "Files, chat and folders with your people and machines. Setting up makes this machine's key."
+    end,
+    action = { id = "drop-set-up", label = "Set up Drop", icon = "key", tone = "primary",
+      visible = function() return model.stage() == "first-run" end, on_clicked = model.set_up } }
+  local gate = ui.Item { width = w, height = h, visible = function() return not ready() end, placeholder }
 
   local target = ui.DropArea { id = "drop-page-target", anchors = { fill = true }, keys = { "files" },
     on_entered = function() hovering:set("page") end,
