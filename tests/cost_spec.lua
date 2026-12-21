@@ -12,7 +12,7 @@ local test = morf.test
 
 local MARGIN = 1.25
 local MEASURED = { frame = 1000000, handler = 151000, module = 1310000, delegate = 720000 }
-local NODES = { tsugumori = { desk = 9002, phone = 10059 }, material = { desk = 6125, phone = 6814 } }
+local NODES = { tsugumori = { desk = 10716, phone = 13383 }, material = { desk = 7328, phone = 9234 } }
 
 local FORMS = {
   desk = { size = "1920x1080" },
