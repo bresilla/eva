@@ -26,6 +26,11 @@ local control = require("lib.kit.control")
 local M = {}
 local function get(v) if type(v)=="function" then return v() end return v end
 
+-- The widgets a skin draws on its inverse ground.
+local INVERSE = { tooltip = true, toast = true, snackbar = true }
+-- Keys of a skin's `appear` that are not its node's.
+local NOT_POSE = { behavior = true, linger = true, gap = true, play = true }
+
 -- What each widget is unless its spec says otherwise.
 local DEFAULTS = {
   menu = { placement = "bottom-start", close_policy = "escape+outside" },
@@ -93,14 +98,17 @@ local function build_content(widget, spec, close)
   -- The ink the theme writes in, not a colour of this file's choosing: a
   -- light dialog ground wants dark text.
   local has_kit, theme_kit = pcall(require, "kit")
-  -- (A theme whose ground for this widget is not its usual one -- a dark
-  -- tooltip or toast -- says which ink reads on it: `popup_ink`.)
   local themed = has_kit and type(theme_kit) == "table"
   -- In the theme's face, when there is a theme.
   local text = (themed and theme_kit.text) or require("morf.ui").Text
+  -- On a skin's inverse ground (a tooltip, a toast, a snackbar), its inverse ink.
   local function ink_of(level)
-    local own = themed and theme_kit.popup_ink and theme_kit.popup_ink(widget, level)
-    return own or (themed and theme_kit.ink and theme_kit.ink(level)) or nil
+    if themed and INVERSE[widget] then
+      local ink = require("lib.kit.tokens").role("ink_inverse")
+      if level == "lo" then return function() return ink():alpha(0.78) end end
+      return ink
+    end
+    return (themed and theme_kit.ink and theme_kit.ink(level)) or nil
   end
   local ink = spec.ink or ink_of("hi") or "#ffffff"
   local ink_lo = spec.ink or ink_of("lo") or ink
@@ -207,7 +215,11 @@ function M.make(widget, spec)
   -- Each opening's own on_close: a later one makes the earlier stale.
   local generation = 0
   local anchor_now
-  local function linger() return motion and tonumber(motion.linger) or 0 end
+  local function linger()
+    local ms = motion and motion.linger
+    if type(ms) == "function" then ms = ms() end
+    return require("lib.kit.motion").wall(tonumber(ms) or 0)
+  end
   local function leave()
     phase = "leaving"
     shown:set(false)
@@ -249,20 +261,25 @@ function M.make(widget, spec)
       height = spec.height or function() return (content.layout_height or 0) + 2 * pad end,
       focus_policy = "none",
     }
-    -- How the theme brings it in (`popup_motion`), asked once shut and once
-    -- open: its node's pose in each, which two claims hold, and the
-    -- behaviours that carry it between them.
-    local has_kit, theme_kit = pcall(require, "kit")
-    local themed = spec.behavior == nil and has_kit and type(theme_kit) == "table" and theme_kit.popup_motion
+    -- How the skin in use brings it in (its `popup_motion`, by morf's name
+    -- for the widget), asked once shut and once open: its node's pose in
+    -- each, which two claims hold, and the behaviours that carry it.
+    local themed = spec.behavior == nil and require("lib.kit.skin").find("popup_motion")
+    local alias = require("themes.kit.vocabulary").ALIAS[widget]
     local function pose(open)
-      return themed(widget, spec, { open = function() return open end,
+      return themed(alias and alias[1] or widget, spec, { open = function() return open end,
         size = function(axis) return root and root["layout_" .. axis] or 0 end })
     end
-    motion = themed and pose(false) or nil
+    motion = type(themed) == "function" and pose(false) or nil
     local opened, poses = motion and pose(true), { open = { when = shown, set = {} }, shut = { set = {} } }
     for k, v in pairs(motion or {}) do
-      if k == "behavior" then props.behavior = v
-      elseif k ~= "linger" and spec[k] == nil then poses.shut.set[k], poses.open.set[k] = v, opened[k] end
+      if k == "behavior" then
+        local behavior = {}
+        for name, b in pairs(v) do behavior[name] = b end
+        behavior.scale_x = behavior.scale_x or behavior.scale
+        behavior.scale_y = behavior.scale_y or behavior.scale_x or behavior.scale
+        props.behavior = behavior
+      elseif not NOT_POSE[k] and spec[k] == nil then poses.shut.set[k], poses.open.set[k] = v, opened[k] end
     end
     root, t, ctl = control.make("Popup", widget, spec, { children = { content }, props = props })
     if motion then ui.claims(root, poses) end

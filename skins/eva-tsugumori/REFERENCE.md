@@ -106,7 +106,7 @@ reference. All of it uses wallpaper roles and stops at rest.
   row and dialogs in place use it; Material's hook draws nothing.
   Notification arrivals (`registration.lua`) lock on with heavier brackets
   from further out and flash the card's header band; popup grounds
-  (`widgets/popup.lua`) play the boot pass directly.
+  (`dress.lua`) play the boot pass directly.
 - `dots.lua`: a dot grid behind the dashboard, side, planner and bottom
   panels, with a small cross every fourth step: two paths per panel.
 - Cards (`kit.card`) are square: an outline at 0.3 (one loop the pass

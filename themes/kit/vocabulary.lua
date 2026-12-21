@@ -1,7 +1,7 @@
 -- eva's desktop vocabulary (lib.kit.skin.vocabulary): the widget names its
 -- layouts build that morf's contract does not, its Material colour names
 -- over morf's roles, and what a skin package draws for each: morf's widget
--- of the same kind where there is one, else Material's drawing.
+-- of the same kind where there is one, else its archetype's drawing.
 local M = {}
 
 --- Each Material colour name eva reads, as the morf role it stands for.
@@ -118,11 +118,11 @@ local function slots(draw, t, spec, node, send)
   return out
 end
 
---- Registers the vocabulary, its defaults drawn by `material` (a theme's
---- skins in eva's live colours): every desktop name morf has no drawing of
---- its own for. A name drawn as morf's widget of its kind (`ALIAS`), or by
---- its archetype's drawing, has no entry of its own: `glue` sends it on,
---- so a control is drawn once.
+--- Registers the vocabulary, with the drawings `material` (a theme's own
+--- skins in eva's live colours) has of desktop names morf does not know.
+--- A name drawn as morf's widget of its kind (`ALIAS`), or by its
+--- archetype's drawing, has no entry of its own: `glue` sends it on, so a
+--- control is drawn once.
 function M.register(material)
   local group, core = archetypes(), {}
   local skin = require("lib.kit.skin")
@@ -147,17 +147,12 @@ end
 
 --- Over a package's finished drawings, each archetype's drawing sends on
 --- what has no entry of its own: an area, a segment or a shield a layout
---- draws itself to Material's ring alone, with no disabled fade; one of
---- eva's names to morf's widget of its kind with the variant it adds
---- (`ALIAS`, eva's name kept as `named`), else to Material's drawing; the
---- rest to the package's.
+--- draws itself to the theme's own drawing (the keyboard's ring alone), with
+--- no disabled fade; one of eva's names to morf's widget of its kind with
+--- the variant it adds (`ALIAS`, eva's name kept as `named`); the rest to
+--- the package's archetype drawing.
 function M.glue(material)
-  local group, core = archetypes(), {}
-  for _, vocabulary in ipairs(require("lib.kit.skin").vocabularies()) do
-    if vocabulary.name ~= "desktop" then
-      for _, name in ipairs(vocabulary.widgets) do core[name] = true end
-    end
-  end
+  local group = archetypes()
   return function(S)
     local archetypes_seen = { Control = true }
     for _, archetype in pairs(group) do archetypes_seen[archetype] = true end
@@ -174,7 +169,6 @@ function M.glue(material)
             if a[3] then a[3](as, spec) end
             return slots(S[a[1]] or package or own, t, as, node, send)
           end
-          if group[widget] and not core[widget] then return slots(own or package, t, spec, node, send) end
           return slots(package or own, t, spec, node, send)
         end
       end

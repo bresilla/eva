@@ -96,16 +96,6 @@ end)
 
 test.it("no copy is left beside them", function()
   local gone = {
-    { "skins/eva-material/widgets/collection.lua", "local function bytes(" },
-    { "skins/eva-tsugumori/widgets/collection.lua", "local function bytes(" },
-    { "skins/eva-material/widgets/collection.lua", "local function show(" },
-    { "skins/eva-tsugumori/widgets/collection.lua", "local function show(" },
-    { "skins/eva-material/widgets/range.lua", "local function trim(" },
-    { "skins/eva-tsugumori/widgets/range.lua", "local function trim(" },
-    { "skins/eva-material/widgets/range.lua", "local function clamp01(" },
-    { "skins/eva-tsugumori/widgets/range.lua", "local function clamp01(" },
-    { "skins/eva-material/widgets/plane.lua", "local function clamp01(" },
-    { "skins/eva-tsugumori/widgets/plane.lua", "local function clamp01(" },
     { "themes/layouts/auth/notifications.lua", "local function ago(" },
     { "shell/lule_studio.lua", "local function expand(" },
     { "shell/wallpaper.lua", "local function expand(" },
