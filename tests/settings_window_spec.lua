@@ -47,7 +47,7 @@ for _, style in ipairs { "material", "tsugumori" } do
       load(style)
       test.ipc("bar", "show", "on") test.settle(900)
       test.ipc("utilities", "open") test.settle(900)
-      test.click("utilities-more-wifi") test.settle(1200)
+      test.click("utilities-toggle-wifi-detail") test.settle(1200)
       test.falsy(state().open, "a quick control's chevron opened the window")
       test.click("quick-more") test.settle(1200)
       test.truthy(state().open)

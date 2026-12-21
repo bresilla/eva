@@ -6,8 +6,7 @@ local unicase = require("lib.util.unicase")
 return function(theme)
   local M = { liquid_cards = false,
     value_flash=require("skins.eva-tsugumori.value_flash")(theme),
-    auth_result=require("skins.eva-tsugumori.auth_result")(theme),
-    notification_acquire=require("skins.eva-tsugumori.notification_acquire")(theme) }
+    auth_result=require("skins.eva-tsugumori.auth_result")(theme) }
   -- Keep the cover/swap/reveal order, with a shorter, consistent cadence.
   local PAGE_COVER, REVEAL = 140, 220
   local COVER = 230

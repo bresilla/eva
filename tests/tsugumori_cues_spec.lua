@@ -28,7 +28,9 @@ local HOST=[[
     for i=#all,math.max(1,#all-1),-1 do out[#out+1]=all[i] end
     return out
   end
-  motion.notification_acquire(host,cards,{list=list,opened=opened,dnd=dnd,covered=covered},shown)
+  local acquire=require("skins.eva-tsugumori.notification_acquire")
+  for i,card in ipairs(cards) do acquire.mark(card,"notification-"..i) end
+  require("themes.layouts.notification_arrivals")(host,cards,{list=list,opened=opened,dnd=dnd,covered=covered},shown)
   ui.Item {width=640,height=240,host,table.unpack(cards)}
   morf.ipc.active=function(on) active:set(on) end
   morf.ipc.value=function(n) value:set(n) end

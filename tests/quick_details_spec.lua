@@ -72,7 +72,7 @@ test.it("a tile's chevron opens its page in the panel, and the arrow comes back"
   for _,tile in ipairs {{"wifi","network"},{"bluetooth","bluetooth"},{"sound","sound"},{"mic","microphone"},
     {"mesh","mesh"},{"tunnel","tunnel"},{"hotspot","hotspot"},{"nightlight","nightlight"},{"powersaver","power"},
     {"focus","focus"}} do
-    test.click("utilities-more-"..tile[1]) test.settle(900)
+    test.click("utilities-toggle-"..tile[1].."-detail") test.settle(900)
     test.eq(state().quick,tile[2],tile[1].."'s chevron")
     test.falsy(state().window,tile[1].."'s chevron opened the Settings window")
     test.click("quick-back") test.settle(900)
@@ -155,7 +155,7 @@ end)
 
 test.it("the shell's own settings and All settings stay in the window",function()
   load()
-  test.click("utilities-more-eva") test.settle(1500)
+  test.click("utilities-toggle-eva-detail") test.settle(1500)
   test.truthy(state().window) test.eq(state().page,"eva")
   test.falsy(state().panel)
   test.ipc("settings","close") test.ipc("settings") test.settle(1500)
@@ -206,7 +206,7 @@ end)
 for _,style in ipairs {"material","tsugumori"} do
   test.it(style.." a phone's sheet holds the same pages, and More settings fills the screen",function()
     load({style=style,size={868,1932}})
-    test.click("utilities-more-wifi") test.settle(1500)
+    test.click("utilities-toggle-wifi-detail") test.settle(1500)
     test.eq(state().quick,"network")
     test.truthy(state().panel) test.falsy(state().window)
     local sheet,page=test.get("drawer-sidebar"),test.get("quick-detail-network")
@@ -222,7 +222,7 @@ end
 
 test.it("Sound's Microphone opens where Sound is: in the panel from the panel",function()
   load()
-  test.click("utilities-more-sound") test.settle(900)
+  test.click("utilities-toggle-sound-detail") test.settle(900)
   test.eq(state().quick,"sound")
   test.click("sound-input") test.settle(900)
   test.eq(state().quick,"microphone","Microphone did not open in the panel")

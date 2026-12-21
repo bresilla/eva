@@ -476,7 +476,7 @@ test.describe("eva", function()
       "utilities-toggle-battery", "utilities-toggle-focus" } do
       test.truthy(test.find { id = id, visible = true }, id .. " not shown")
     end
-    test.truthy(test.find { id = "utilities-more-wifi", visible = true }, "the Wi-Fi tile has no page")
+    test.truthy(test.find { id = "utilities-toggle-wifi-detail", visible = true }, "the Wi-Fi tile has no page")
     -- (The OSD may be up too: headless runs can hear the machine's own
     -- volume and brightness change.)
     test.truthy(test.ipc("drawers"):find("sidebar", 1, true))
@@ -490,7 +490,7 @@ test.describe("eva", function()
     load()
     test.ipc("utilities", "open")
     test.settle(1500)
-    test.click { id = "utilities-more-bluetooth" }
+    test.click { id = "utilities-toggle-bluetooth-detail" }
     test.settle(1000)
     test.truthy(test.find { id = "bluetooth-page", visible = true })
     test.truthy(test.find { text = "No Bluetooth adapter", visible = true })
