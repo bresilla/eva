@@ -75,10 +75,10 @@ function V.item(t,i,s)
   local r=rails[t]
   local model,lit=r.model,r.lit
   local function id() return model.base(model.active())+i-1 end
-  local pill=kit.surface {
-    id="rail-pill-"..i,
+  local pill=ui.SdfShape {
+    id="rail-pill-"..i, shape="box",
     radius=PILL_W/2,
-    color=function()
+    fill_color=function()
       if lit:get()==id() then return C.primary end
       if s.hovered() then return C.onSurface end
       return (model.occupied(id()) and C.onSurfaceVariant or C.outlineVariant):alpha(0.6)

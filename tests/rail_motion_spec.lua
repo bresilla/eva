@@ -21,7 +21,7 @@ local HOST = [[
       tracks = blob.track ~= nil, stretch = head.stretch ~= nil and head.stretch ~= false }
   end
   morf.ipc.pill = function(i)
-    local color = nodes["rail-pill-" .. i].color
+    local color = nodes["rail-pill-" .. i].fill_color
     return { color = tostring(color), primary = tostring(require("theme").color.primary) }
   end
   morf.ipc.fields = function() return require("theme").blend end

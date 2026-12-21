@@ -25,9 +25,6 @@ local function reading(name)
   end
   return readings[name]
 end
--- Non-interactive surfaces, kept distinct from semantic cards and controls.
-M.surface = ui.Rect
-
 -- A Rect's own corner radii, from the top left.
 local CORNERS = { "top_left_radius", "top_right_radius", "bottom_right_radius", "bottom_left_radius" }
 
@@ -69,6 +66,23 @@ function M.plate(props)
     ui.claims(d.surface_of(node).layers.plate, { rest = { motion = eased, set = { radius = radius } } })
   end
   return node
+end
+
+--- A non-interactive surface, kept distinct from semantic cards and
+--- controls, of a `ui.Rect`'s props: shaped (corners or a border) a plate
+--- (`M.plate`), else a flat fill (`draw.flat`). With `clip` and corners,
+--- its children show only inside them (`draw.clip`).
+function M.surface(props)
+  local cornered = props.radius ~= nil
+  for _, key in ipairs(CORNERS) do cornered = cornered or props[key] ~= nil end
+  if not cornered and props.border_width == nil then return draw().flat(props) end
+  if props.clip and cornered then
+    local inside = { anchors = { fill = true } }
+    for i = 1, #props do inside[i], props[i] = props[i], nil end
+    props.clip = nil
+    props[1] = draw().clip(inside, "small", props.radius)
+  end
+  return M.plate(props)
 end
 
 local function C() return theme.color end
