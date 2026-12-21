@@ -9,13 +9,21 @@ docs/UI.md, "Skins", describes the package itself.
 
 | skin | how eva draws the desktop |
 |---|---|
-| `material`, `tsugumori` | eva's own themes, each morf's package of the same id in the wallpaper's scheme (`skin = "<id>", own = true` in its manifest). The package gives the kit's tokens, the display widgets, the motion verbs and every control, eva's widgets drawn as its widget of their kind; the desktop's parts are the shared kit (`themes/desk/kit.lua`), or Tsugumori's own (`skins/eva-tsugumori/desk.lua`), with its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`skins/eva-tsugumori/dress.lua`). |
+| `material`, `tsugumori` (or `eva-material`, `eva-tsugumori`) | eva's own themes. Each is eva's skin package `skins/eva-<id>/`, which extends morf's package of the same id: its `skin.lua` paints morf's drawings in the wallpaper's scheme (`palette.lua`), and its `manifest.lua` (`skin = "eva-<id>", own = true`) names eva's dress for it: the desktop's tokens and motion, the shared kit (`themes/desk/kit.lua`) or Tsugumori's own (`skins/eva-tsugumori/desk.lua`), its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`skins/eva-tsugumori/dress.lua`). Either name picks the theme. |
 | any other package (`base`, `adwaita`, `pixel`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
 
 Under eva's own two the package draws every control, eva's widgets as
-morf's widget of their kind, so a form or a menu never mixes two looks.
-`themes/desk/colours.lua` gives the package the wallpaper's scheme as its
-palette (Adwaita's names and morf's roles, live); `themes/desk/extend.lua`,
+morf's widget of their kind, or by its archetype's drawing where morf has
+no widget of the kind, so a form or a menu never mixes two looks. eva
+keeps a drawing of its own only where none of the package's fits: a
+layout's own area (the keyboard's ring, or Tsugumori's feedback), the
+dashboard's tabs, a segment and a calendar's day grid
+(`skins/eva-<id>/skins.lua` and `widgets/`). Popups come in by the
+package's `popup_motion` and write in its inverse ink on its inverse
+grounds. `skins/eva-material/palette.lua` grows the wallpaper's scheme from
+the appearance's seed over the package's own palette, and
+`themes/desk/colours.lua` gives the package the shell's live scheme as its
+palette (Adwaita's names and morf's roles, by the same `pick`); `themes/desk/extend.lua`,
 run after the package's own drawings, puts the avatar on the scheme's
 container roles and lays the theme's `dress` over the drawings it names:
 under Tsugumori, a button's reticle, wash and press scan
@@ -23,7 +31,7 @@ under Tsugumori, a button's reticle, wash and press scan
 reaches it) and the boot pass a popup plays as it opens.
 
 - `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
-  - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale` with its reading, `check_menu_item` as a checked `menu_item`), else by the theme's own drawing;
+  - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale` with its reading, `check_menu_item` as a checked `menu_item`), else by the theme's own drawing of it, else by the package's archetype drawing;
   - its Material colour names, mapped onto morf's roles;
   - the desktop's own parts a package may draw, as `desk_<part>` among its drawings: `heading`, `subtitle`, `section_label`, `menu_label`, `card`, `gauge`, `meter`, `decor`, and the `frame` and `rail` views. A part the package leaves out stays Material's. The probe fixture draws its own `desk_heading`.
 - `themes/appearance.lua` maps eva's keys onto morf's fields:
@@ -34,6 +42,7 @@ reaches it) and the boot pass a popup plays as it opens.
   | `mode` | `scheme` |
   | `font` | `font` |
   | `motion` | `motion` |
+  | `speed` | `speed` |
   | `reduce_motion` | `reduce_motion` |
   | `density` (`spacious`) | `density` (`roomy`) |
   | `corners` | `corners` |
@@ -41,6 +50,7 @@ reaches it) and the boot pass a popup plays as it opens.
   - It reads morf's file wherever that states a field, and writes both files.
   - It brings a person's old `~/.config/eva/appearance.json` across once.
   - The wallpaper's source colour and palette variant become morf's `seed` and `palette_variant`, so applications grow the same palette.
+- The lock and the greeter make the theme's package their kit (`themes.kit`), as the shell does, and draw in its skin; the gestures and motion verbs everywhere are morf's (`lib.kit.gesture`, `lib.kit.motion`).
 - A skin chosen anywhere switches the running shell, with its usual cover. "Anywhere" means an application, a settings page, or the file itself. The Lule page lists every skin `themes.list()` finds.
 - The greeter has no home of its own, so it reads morf's appearance from the public file the scale shares. The NixOS module sets `MORF_APPEARANCE` to `EVA_SCALE_FILE` for it.
 - `tests/desk_skins_spec.lua` draws every surface, the lock and the greeter under each skin. It also does so under `tests/fixtures/skins/probe`, a package from outside both repositories.
@@ -99,8 +109,10 @@ scales `ROUNDING`, `SEAM` and `kit.round`. Tsugumori stays square up to 1 and op
 past it, since square is its own measure. Place with `theme.space` and round with
 `kit.round`, and both come for free.
 
-The mode, how things move and the density live in `appearance.json`, through
-`themes/motion_style.lua`, so the lock and the tools read them. A greeter cannot
+The mode, how things move (morf's `motion` preset, `speed` and reduced
+motion, applied by `lib.kit.motion`) and the density live in
+`appearance.json`, through `themes/appearance.lua`, so the lock and the
+tools read them. A greeter cannot
 read a home, so they are also written beside the scale in the public
 `EVA_SCALE_FILE`, which `themes/init.lua` takes as its defaults.
 
@@ -108,7 +120,8 @@ read a home, so they are also written beside the scale in the public
 
 - `shell/palette.lua`: wallpaper/Lule color roles; no layout selection.
 - `themes/layouts/`: common content composition for all themes.
-- `themes/<name>/`: visual tokens, widget constructors, decoration and motion.
+- `skins/eva-<name>/`: the theme's skin package and its dress: visual tokens,
+  the few drawings of its own, decoration and motion.
 - Shell controllers: service connections, navigation, history and actions.
 - Authentication controllers: password handling, PAM/greetd, accounts and
   sessions. Visual themes receive signals and callbacks, never passwords.

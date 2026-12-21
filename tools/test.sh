@@ -5,8 +5,9 @@
 #
 #   tools/test.sh [SPEC ...]
 #
-# MORF is the binary (default: morf on PATH), JOBS the shard count (default:
-# the CPUs, at most 8).
+# MORF is the binary that runs `test` (default: morf on PATH; morf's
+# morf_dev example builds one), JOBS the shard count (default: the CPUs, at
+# most 8).
 set -eu
 cd "$(dirname "$0")/.."
 morf=${MORF:-morf}

@@ -1118,8 +1118,16 @@ Stand-ins for a sealed session: `EVA_FAKE_MEDIA="Title|Artist"`,
 
 ## Visual themes (in progress)
 
-The shell, lock and greeter select a visual package with
-`EVA_STYLE=material` or `EVA_STYLE=tsugumori`. Without that override,
+eva is a configuration of morf: it picks a skin, extends it with its own
+dress, and keeps its own layouts. Its two themes are skin packages,
+`skins/eva-material` and `skins/eva-tsugumori`, each extending morf's
+package of the same name with the wallpaper's palette, the desktop's tokens
+and motion, and the drawings only eva has (battery, rail, frame, lock and
+greeter art, Tsugumori's HUD). Any other morf package draws the desktop too
+([THEMING.md](THEMING.md)).
+
+The shell, lock and greeter select a theme with `EVA_STYLE=material` or
+`EVA_STYLE=tsugumori` (or a package's id). Without that override,
 selection comes from `theme` in `$XDG_CONFIG_HOME/eva/appearance.json`
 (or the file named by `EVA_APPEARANCE`); Material is the default.
 The selection changes live. Wallpaper and Lule colors remain independent of it.
