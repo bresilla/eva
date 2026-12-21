@@ -46,6 +46,13 @@ local function load(style,w,h)
   test.load("../shell/init.lua",{source=HOST,size={w,h},env={EVA_STYLE=style,TEST_WIDTH=tostring(w),TEST_HEIGHT=tostring(h)}})
   test.ipc("open","yes") test.advance(2200)
 end
+test.it("tsugumori keeps its striped strip off a chosen row's hint",function()
+  load("tsugumori")
+  test.truthy(test.find {text="Actions",visible=true})
+  test.falsy(test.find {id="launcher-selection-strip",visible=true},"the strip runs across the hint")
+  test.key("Down") test.advance(400)
+  test.truthy(test.find {id="launcher-selection-strip",visible=true},"a row with nothing at its end lost its strip")
+end)
 for _,style in ipairs {"material","tsugumori"} do
   test.it(style.." launcher lists its rows without headings and opens nested actions",function()
     load(style)

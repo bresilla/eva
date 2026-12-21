@@ -110,7 +110,12 @@ return function(S, _, draw, look)
     }
     return list_box(t, spec, { id = "launcher-highlight-box", clip = true,
       kit.selection { id = "launcher-selection", track = highlight, radius = kit.round(14),
-        color = function() return theme.color.primary:alpha(0.14) end },
+        color = function() return theme.color.primary:alpha(0.14) end,
+        ended = function()
+          local row = M.count:get() > 0 and M.chosen()
+          if not row then return false end
+          return (row.tag or "") ~= "" or (M.acting:get() == "" and M.has_actions(row))
+        end },
       highlight })
   end)
 
