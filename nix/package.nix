@@ -57,13 +57,14 @@ runCommandCC "eva-${version}"
   ''
     tree="$out/share/eva"
     mkdir -p "$tree"
-    for part in shell lock greet themes models lib apps; do
+    for part in shell lock greet themes skins models lib apps; do
       cp -R ${src}/$part "$tree/"
     done
     cp ${src}/morf.lua "$tree/morf.lua"
     chmod -R u+w "$out"
     mkdir -p "$tree/library"
     cp -R ${morf}/share/morf/library/lib "$tree/library/"
+    cp -R ${morf}/share/morf/library/skins "$tree/library/"
     mkdir -p "$tree/fonts" "$out/share/fonts"
     for part in shell lock greet; do
       if [ -d "$tree/$part/fonts" ] && [ ! -L "$tree/$part/fonts" ]; then
