@@ -6,5 +6,5 @@ return {
   api = 1, id = "eva-tsugumori", name = "eva Tsugumori", extends = "tsugumori",
   about = "Tsugumori in the wallpaper's colours, with eva's desktop",
   palette = "skins.eva-tsugumori.palette",
-  draw = { "skins.eva-tsugumori.draw.switcher", "skins.eva-tsugumori.draw.desks" },
+  draw = { "skins.eva-tsugumori.draw.switcher", "skins.eva-tsugumori.draw.desks", "skins.eva-tsugumori.draw.launcher" },
 }

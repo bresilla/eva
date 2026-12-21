@@ -8,14 +8,11 @@ local view
 
 M.query = morf.signal("eva.launcher.query", "")
 M.selected = morf.signal("eva.launcher.selected", 1)
-M.results = morf.list_model({})
--- How tall each kind of row is, with the gap under it: the results view
--- lists them virtualised by these, and its build sets its own.
-M.row_heights = { header = 32, hero = 118, row = 52, tiles = 112 }
--- Bumped once the view has set its own heights, so the rows found before
--- it was built are found again at those.
-local heights_set = morf.signal("eva.launcher.heights", 0)
+-- The entries found, plain data each, in order.
+M.results = morf.signal("eva.launcher.results", {})
 M.count = morf.signal("eva.launcher.count", 0)
+-- Whether the launcher is open.
+M.opened = morf.signal("eva.launcher.opened", false)
 M.mode = morf.signal("eva.launcher.mode", "apps")
 -- The row whose actions are listed instead of the results (Tab, Ctrl+K),
 -- by key; "" for none.
@@ -38,6 +35,8 @@ M.columns = morf.signal("eva.launcher.columns", 4)
 local function max_shown() return config.get("launcher.max_shown") end
 
 local by_key = {}
+
+local function entry_at(i) return M.results:get()[i] end
 
 --- The full row behind a model entry.
 local function row_of(entry) return entry and by_key[entry.key] end
@@ -81,7 +80,6 @@ local function entry_of(row, hero, key)
     description = row.description, icon = row.icon, material = row.material,
     swatch = row.swatch, glyph = row.glyph, question = row.question, image = row.image, tag = row.tag,
     spans = spans_of(tostring(row.name or ""), row.positions), pinned = row.pinned,
-    height = hero and M.row_heights.hero or M.row_heights.row,
   }
 end
 
@@ -90,19 +88,19 @@ end
 --- Whether the launcher is showing its icon grid: when the setting asks for it,
 --- before anything is typed.
 function M.grid_on()
-  if not (M.opened and M.opened:get()) or config.get("launcher.layout") ~= "grid" then return false end
+  if not M.opened:get() or config.get("launcher.layout") ~= "grid" then return false end
   if M.query:get() ~= "" or M.acting:get() ~= "" then return false end
   return require("menus").source:get() == ""
 end
 
 local function tile_row(key, cells)
-  return { key = "tiles:" .. key, kind = "tiles", id = key, cells = cells, height = M.row_heights.tiles }
+  return { key = "tiles:" .. key, kind = "tiles", id = key, cells = cells }
 end
 
 local function section(out, name, tiles, columns)
   if #tiles == 0 then return end
   if name then
-    out[#out + 1] = { key = "header:" .. name, kind = "header", id = name, name = name, height = M.row_heights.header }
+    out[#out + 1] = { key = "header:" .. name, kind = "header", id = name, name = name }
   end
   for i = 1, #tiles, columns do
     local cells = {}
@@ -184,7 +182,7 @@ local function show_walls(found, mode)
     by_key["wallpaper:" .. w.id] = w
     if w.path == current then at = i end
   end
-  M.results:replace({}, "key")
+  M.results:set({})
   M.count:set(0)
   M.wall_count:set(#found)
   M.mode:set(mode)
@@ -194,7 +192,6 @@ end
 -- The results follow the query, and whatever lands for it later: the highlight
 -- stays on its row while the same search grows.
 morf.effect("eva.launcher.search", function()
-  heights_set:get()
   local q = M.query:get()
   local menus = require("menus")
   local found, mode
@@ -215,7 +212,7 @@ morf.effect("eva.launcher.search", function()
     found.cap = #found
   elseif M.grid_on() then
     local entries = grid_entries(M.columns:get())
-    M.results:replace(entries, "key")
+    M.results:set(entries)
     M.count:set(#entries)
     M.wall_count:set(0)
     M.mode:set("grid")
@@ -242,12 +239,11 @@ morf.effect("eva.launcher.search", function()
     -- among it) stays in Lua, by key.
     by_key[key] = row
     local entry = entry_of(row, hero, key)
-    if row.kind == "header" then entry.height = M.row_heights.header end
     out[#out + 1] = entry
     by_key[entry.key] = row
     if not hero and row.kind ~= "header" then shown = shown + 1 end
   end
-  M.results:replace(out, "key")
+  M.results:set(out)
   M.count:set(#out)
   M.wall_count:set(0)
   M.mode:set(mode)
@@ -265,7 +261,7 @@ end)
 
 -- What the highlight is on, for the search above to keep.
 morf.effect("eva.launcher.chosen", function()
-  local entry = M.results:get(M.selected:get())
+  local entry = entry_at(M.selected:get())
   chosen_key = entry and entry.key or nil
 end)
 
@@ -355,47 +351,27 @@ function M.activate(row)
   end
 end
 
--- The list's choosing is a kit Collection (crates/morf-kit): it skips the
--- section headings, walks the wallpapers sideways, and answers the Page
--- keys; the view draws the rows.
-local headers = function()
-  local out = {}
-  for i = 1, M.results:len() do
-    if M.results:get(i).kind == "header" then out[#out + 1] = i end
-  end
-  return out
-end
-local choice = require("lib.kit.control").headless("Collection", {
-  layout = "list",
-  orientation = function() return wide() and "horizontal" or "vertical" end,
-  count = function() return wide() and M.wall_count:get() or M.count:get() end,
-  disabled = function() return wide() and {} or headers() end,
-  current = function() return M.selected:get() end,
-  page = 5,
-  on_current_changed = function(i) M.selected:set(i) end,
-})
-M.choice = choice
-
 local function tile_count()
-  local entry = M.results:get(M.selected:get())
+  local entry = entry_at(M.selected:get())
   return entry and entry.cells and #entry.cells or 1
 end
 
+--- The row the list's keys and pointer put the highlight on.
+function M.select(i)
+  if i < 1 or wide() then return end
+  M.selected:set(i)
+  if grid() then M.cell:set(math.min(M.cell:get(), tile_count())) end
+end
+
+-- The list walks itself, past its headings; the carousel steps here.
 local function move(delta)
   walked = true
-  -- The carousel steps by itself: the Collection can keep the list's
-  -- orientation across an empty search, and a wallpaper has no headings
-  -- to skip anyway.
   if wide() then
     local count = M.wall_count:get()
     if count > 0 then M.selected:set(math.max(1, math.min(count, M.selected:get() + delta))) end
     return
   end
-  local back, forth = "Up", "Down"
-  for _ = 1, math.abs(delta) do
-    if not choice.key(delta > 0 and forth or back) then break end
-  end
-  if grid() then M.cell:set(math.min(M.cell:get(), tile_count())) end
+  if view then view.walk(delta) end
 end
 M.move = move
 
@@ -410,7 +386,7 @@ end
 
 local function chosen()
   if wide() then return M.walls[M.selected:get()] end
-  local entry = M.results:get(M.selected:get())
+  local entry = entry_at(M.selected:get())
   if entry and entry.cells then
     local tile = entry.cells[M.cell:get()]
     return tile and by_key[tile.key]
@@ -425,8 +401,7 @@ function M.tile_row(key) return by_key[key] end
 --- The nth result, counting what can be picked.
 local function nth(n)
   local seen = 0
-  for i = 1, M.results:len() do
-    local entry = M.results:get(i)
+  for i, entry in ipairs(M.results:get()) do
     if entry.kind == "tiles" then
       for j, tile in ipairs(entry.cells) do
         seen = seen + 1
@@ -497,7 +472,7 @@ local function toggle_actions()
   end
   local row = chosen()
   if not row or not M.has_actions(row) then return end
-  local entry = M.results:get(M.selected:get())
+  local entry = entry_at(M.selected:get())
   local key = entry and entry.key
   if entry and entry.cells then
     local tile = entry.cells[M.cell:get()]
@@ -552,7 +527,7 @@ local function walk_history(delta)
   local empty = M.query:get() == ""
   local top = true
   for i = 1, M.selected:get() - 1 do
-    if M.results:get(i) and M.results:get(i).kind ~= "header" then top = false end
+    if entry_at(i) and entry_at(i).kind ~= "header" then top = false end
   end
   if delta < 0 then
     if not (history.walking() or (empty and top)) then return false end
@@ -563,6 +538,13 @@ local function walk_history(delta)
   if not history.walking() then return false end
   M.set_query(history.newer() or "")
   return true
+end
+
+--- Where a step key goes: Up and Down walk back through what was searched
+--- from the top of an empty box; nil leaves the step to the list.
+function M.step(current, step)
+  walked = true
+  if math.abs(step) == 1 and walk_history(step) then return current end
 end
 
 -- The modes Ctrl+Tab goes through: nothing, then each of these.
@@ -580,18 +562,18 @@ end
 function M.key(_, _, modifiers, _, key)
   local mods = tostring(modifiers or "")
   local ctrl, alt, shift = mods:find("ctrl", 1, true), mods:find("alt", 1, true), mods:find("shift", 1, true)
+  if key == "Return" or key == "KP_Enter" then M.activate(chosen()) return true end
+  if key == "Escape" then M.escape() return true end
   if (ctrl or alt) and key and key:match("^[1-9]$") then return M.pick(tonumber(key)) or true end
-  if key == "Up" or (ctrl and key == "p") then
-    if key == "Up" and walk_history(-1) then return true end
-    move(-1)
+  -- The list's own keys walk it; without one, Up and Down step here.
+  local listless = wide() or M.count:get() == 0
+  if listless and (key == "Up" or key == "Down" or (ctrl and key == "p")) then
+    local delta = key == "Down" and 1 or -1
+    if key ~= "p" and walk_history(delta) then return true end
+    move(delta)
     return true
   end
-  if key == "Down" or (ctrl and key == "j") then
-    if key == "Down" and walk_history(1) then return true end
-    move(1)
-    return true
-  end
-  if key == "Page_Up" or key == "Page_Down" then return choice.key(wide() and "" or key) end
+  if ctrl and key == "j" then move(1) return true end
   if key == "Tab" or key == "ISO_Left_Tab" then
     if ctrl then cycle(shift and -1 or 1) return true end
     local menus = require("menus")
@@ -649,9 +631,7 @@ local function mode_name()
   return "Search", "search"
 end
 M.mode_name = mode_name
-M.opened = morf.signal("eva.launcher.opened", false)
 view = require("themes").view("launcher").build(M)
-heights_set:set(1)
 M.width = view.width
 M.drawer = drawer.new {
   name = "launcher", edge = "center", width = view.width, height = view.height,
@@ -677,6 +657,18 @@ local brought_keyboard = false
 local function keyboard_attached()
   local ok, attached = pcall(function() return require("models.keyboards").attached() end)
   return not ok or attached ~= false
+end
+
+--- Empties the field and gives it the keyboard back.
+function M.clear()
+  M.set_query("")
+  view.focus(true)
+end
+
+--- Gives the field the keyboard and brings the on-screen one up.
+function M.summon()
+  view.focus(true)
+  M.bring_keyboard()
 end
 
 --- Brings the on-screen keyboard up, where there is no real one.

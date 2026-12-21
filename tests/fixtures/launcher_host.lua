@@ -137,8 +137,7 @@ M.SHELL = [==[
   morf.ipc.q = function(text) launcher.set_query(text) return true end
   morf.ipc.rows = function()
     local out = {}
-    for i = 1, launcher.results:len() do
-      local entry = launcher.results:get(i)
+    for i, entry in ipairs(launcher.results:get()) do
       out[i] = { kind = entry.kind, id = entry.id, name = entry.name, description = entry.description,
         icon = entry.icon, material = entry.material, tag = entry.tag,
         key = entry.key, spans = entry.spans ~= nil, cells = entry.cells and #entry.cells or nil }
@@ -170,8 +169,7 @@ M.SHELL = [==[
     return false
   end
   morf.ipc.do_action_row = function(name)
-    for i = 1, launcher.results:len() do
-      local entry = launcher.results:get(i)
+    for _, entry in ipairs(launcher.results:get()) do
       if entry.name == name then launcher.activate(launcher.row_of(entry)) return true end
     end
     return false
