@@ -159,13 +159,10 @@ test.describe("a keystroke's cost", function()
     host.search("> mark ", 100)
     landed("Mark 1")
     host.search("mar", 100)
-    test.note("keystroke over 3000 bookmarks: " .. tostring(test.ipc("timed_query", "mark 2")) .. " ms")
-    local best = math.huge
-    for _ = 1, 5 do
-      test.ipc("timed_query", "mark 2")
-      best = math.min(best, test.ipc("timed_query", "mark 29"))
-    end
-    test.truthy(best < 16, "a keystroke over 3000 bookmarks took too long")
+    test.ipc("query_cost", "mark 2")
+    -- In Lua instructions: 337,000 with the rows kept, 661,000 building them again.
+    local cost = test.ipc("query_cost", "mark 29")
+    test.truthy(cost < 450000, "a keystroke over 3000 bookmarks cost " .. tostring(cost) .. " instructions")
     test.eq(#test.logs("warn"), 0)
   end)
 

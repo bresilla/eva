@@ -126,10 +126,10 @@ M.SHELL = [==[
     require("universal").search(query, 40)
     return status_reads
   end
-  morf.ipc.timed_query = function(query)
-    local started = morf.time.now_ms()
+  morf.ipc.query_cost = function(query)
+    local before = morf.fuel()
     require("universal").search(query, 40)
-    return morf.time.now_ms() - started
+    return morf.fuel() - before
   end
   morf.ipc.columns = function() return launcher.columns:get() end
   local copied = {}
