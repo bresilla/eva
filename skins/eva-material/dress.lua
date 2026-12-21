@@ -15,6 +15,16 @@ return function(theme)
       rest = { set = { [along] = 1 } } })
   end
 
+  --- A range slider's held bar widens rather than narrowing.
+  function D.range_slider(t, _, slots)
+    for i, name in ipairs { "handle", "second_handle" } do
+      local bar = slots[name]
+      if bar ~= nil and type(bar) ~= "function" then
+        bar.scale_x = function() return t.dragging == true and t.active_handle == i and theme.give.handle or 1 end
+      end
+    end
+  end
+
   --- A switch's knob stretches far as it travels and settles back round.
   function D.Press(_, spec, slots)
     local knob = slots.indicator

@@ -1,7 +1,7 @@
 -- eva's own drawings in Material (lib.kit.skin), for what no drawing of
 -- the skin package fits: a layout's own area (the keyboard's ring alone),
--- the dashboard's tabs, and in widgets/ a segment, a calendar's day grid
--- and a range slider.
+-- the dashboard's tabs, and in widgets/ a segment and a calendar's day
+-- grid.
 -- The package draws every other control.
 local morf = require("morf")
 local ui = require("morf.ui")
@@ -146,7 +146,7 @@ return function(theme, M)
   -- S.<widget>. The kit asks a widget's skin before its archetype's, slot
   -- by slot, so a widget's look fills what it draws and the archetype's
   -- skin the rest.
-  for _, name in ipairs { "press", "selection", "range" } do
+  for _, name in ipairs { "press", "selection" } do
     local ok, looks = pcall(require, "skins.eva-material.widgets." .. name)
     if ok then
       if type(looks) == "function" then looks(S, theme, M) end
