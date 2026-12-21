@@ -3,6 +3,8 @@
 local morf = require("morf")
 local ui = require("morf.ui")
 local unicase = require("lib.util.unicase")
+local draw = require("lib.kit.draw")
+local fx = require("skins.tsugumori.fx")
 return function(theme)
   local M = { liquid_cards = false,
     value_flash=require("skins.eva-tsugumori.value_flash")(theme),
@@ -30,7 +32,7 @@ return function(theme)
   function M.page_wipe(host, width, id)
     local function band(k, name)
       local function top(i) return math.floor((host.layout_height or 0) * i / SLICES) end
-      return ui.Rect { id = id .. name, z = 90, x = 0, width = 0, visible = false, clip = true,
+      return draw.flat { id = id .. name, z = 90, x = 0, width = 0, visible = false, clip = true,
         y = function() return top(k) end, height = function() return top(k + 1) - top(k) end,
         color = function() return theme.color.primary end,
         require("themes.kit.widgets").shield { anchors = { fill = true } },
@@ -40,10 +42,10 @@ return function(theme)
     local bands = { band(0, "-page-slice-1"), cover, band(2, "-page-slice-3") }
     -- This stroke is a sibling of the cover: children of a clipped, animated
     -- rectangle are not reliably composited above its fill by the renderer.
-    local glow = ui.Rect { id=id.."-page-glow",z=91,x=-12,width=16,
+    local glow = draw.flat { id=id.."-page-glow",z=91,x=-12,width=16,
       anchors={top=true,bottom=true},color=function() return theme.color.secondary end,
       opacity=0,visible=false }
-    local flash = ui.Rect { id=id.."-page-flash",z=92,x=0,width=4,
+    local flash = draw.flat { id=id.."-page-flash",z=92,x=0,width=4,
       anchors={top=true,bottom=true},color=function() return theme.color.onSurface end,
       opacity=0,visible=false }
     local register = ui.Text {id=id.."-page-register",z=93,x=22,y=18,
@@ -229,21 +231,21 @@ return function(theme)
     local boot = not UNBOOTED[d.name] and boots.new(panel, id, {
       brackets = false, content = true, words = ("%s %s // SYS LINK"):format(unit[3], unit[2]) }) or nil
     if GRID[d.name] then require("skins.eva-tsugumori.dots")(theme)(panel, id) end
-    local glow=ui.Rect {id=id.."-reveal-glow",z=101,x=-12,width=16,
+    local glow=draw.flat {id=id.."-reveal-glow",z=101,x=-12,width=16,
       anchors={top=true,bottom=true},color=function() return theme.color.secondary end,
       opacity=0,visible=false}
-    local flash=ui.Rect {id=id.."-reveal-flash",z=102,x=0,width=4,
+    local flash=draw.flat {id=id.."-reveal-flash",z=102,x=0,width=4,
       anchors={top=true,bottom=true},color=function() return theme.color.onSurface end,
       opacity=0,visible=false}
     ui.reparent(glow,panel)
     ui.reparent(flash,panel)
-    local corner_a=ui.Path {id=id.."-lock-corner-a",z=103,anchors={left=true,top=true},
-      width=16,height=16,view_box={0,0,16,16},d="M0 0 H16 V2 H2 V16 H0 Z",
-      fill_color=function() return theme.color.secondary end,opacity=0,visible=false}
-    local corner_b=ui.Path {id=id.."-lock-corner-b",z=103,anchors={right=true,bottom=true},
-      width=16,height=16,rotation=180,view_box={0,0,16,16},d="M0 0 H16 V2 H2 V16 H0 Z",
-      fill_color=function() return theme.color.secondary end,opacity=0,visible=false}
-    local pip=ui.Rect {id=id.."-lock-pip",z=103,anchors={top=true,horizontal_center=true},
+    -- The lock's registration marks on the panel's diagonal (morf's tsugumori brackets).
+    local function lock_mark(name,at)
+      return fx.brackets {id=id.."-lock-corner-"..name,z=103,leg=16,weight=2,at={at},
+        ink=function() return theme.color.secondary end,opacity=0,visible=false}.node
+    end
+    local corner_a,corner_b=lock_mark("a",1),lock_mark("b",4)
+    local pip=draw.flat {id=id.."-lock-pip",z=103,anchors={top=true,horizontal_center=true},
       y=7,width=5,height=5,color=function() return theme.color.primary end,
       opacity=0,visible=false}
     ui.reparent(corner_a,panel)
