@@ -33,7 +33,7 @@ end
 M.ALIAS = {
   push = { "button" }, suggested = { "button", "suggested" }, destructive = { "button", "destructive" },
   flat = { "button", "flat" }, text = { "button", "flat" }, raised = { "button" }, outlined = { "button" },
-  tonal = { "button" }, elevated = { "button" }, pill = { "button", "pill" }, circular = { "button", "circular" },
+  tonal = { "button" }, elevated = { "button" }, pill = { "button" }, circular = { "button", "circular" },
   icon = { "button", CIRCLE }, close = { "button", CIRCLE }, help = { "button", CIRCLE },
   back = { "button", CIRCLE }, forward = { "button", CIRCLE }, copy = { "button", "flat" },
   loading = { "button" }, repeat_button = { "button" }, hold_button = { "button" }, keycap = { "button" },
@@ -60,7 +60,7 @@ M.ALIAS = {
   mentions = { "entry" }, filter_field = { "entry" }, code_input = { "entry" }, inline_rename = { "editable_label" },
   scroll_view = { "scrolled_window" }, scroll_area = { "scrolled_window" },
   list = { "list_view" }, virtual_list = { "list_view" }, file_list = { "list_view" }, boxed_list = { "list_box" },
-  data_table = { "column_view" }, tree_table = { "column_view" },
+  data_table = { "column_view" }, tree_table = { "column_view" }, tree_view = { "tree_expander" },
   accordion = { "expander" }, collapsible_header = { "expander" }, collapsible_section = { "expander" },
   details = { "expander" }, show_more = { "expander" }, collapsible_card = { "expander" }, fold_out = { "expander" },
   tree_node = { "tree_expander" }, split_pane = { "paned" }, tab_pages = { "tab_view" },
@@ -111,10 +111,16 @@ local function variant_of(spec, added)
   end
 end
 
-local function slots(draw, t, spec, node, send)
+-- A drawing's slots for a control of `archetype`: a slot table read slot by
+-- slot, so a slot it takes from the drawing below it counts too.
+local function slots(draw, archetype, t, spec, node, send)
   if type(draw) == "function" then return draw(t, spec, node, send) end
   local out = {}
-  for slot, fill in pairs(draw or {}) do out[slot] = fill(t, spec, node, send) end
+  if not draw then return out end
+  for _, slot in ipairs(require("lib.kit.archetype").native.slots(archetype)) do
+    local fill = draw[slot]
+    if fill then out[slot] = fill(t, spec, node, send) end
+  end
   return out
 end
 
@@ -150,7 +156,9 @@ end
 --- draws itself to the theme's own drawing (the keyboard's ring alone), with
 --- no disabled fade; one of eva's names to morf's widget of its kind with
 --- the variant it adds (`ALIAS`, eva's name kept as `named`); the rest to
---- the package's archetype drawing.
+--- the package's archetype drawing. One of eva's widgets named as a
+--- composite of morf's (which draws itself, leaving its drawing empty) has
+--- the theme's own drawing where the theme has one.
 function M.glue(material)
   local group = archetypes()
   return function(S)
@@ -161,17 +169,21 @@ function M.glue(material)
       if package ~= nil or own ~= nil then
         S[archetype] = function(t, spec, node, send)
           local widget = spec.widget
-          if OWN[widget] then return slots(own or package, t, spec, node, send) end
+          if OWN[widget] then return slots(own or package, archetype, t, spec, node, send) end
           local a = M.ALIAS[widget]
           if a and group[widget] then
             local as = setmetatable({ widget = a[1], named = widget }, { __index = spec })
             if a[2] then as.variant = variant_of(spec, a[2]) end
             if a[3] then a[3](as, spec) end
-            return slots(S[a[1]] or package or own, t, as, node, send)
+            return slots(S[a[1]] or package or own, archetype, t, as, node, send)
           end
-          return slots(package or own, t, spec, node, send)
+          return slots(package or own, archetype, t, spec, node, send)
         end
       end
+    end
+    for _, composite in ipairs(require("lib.kit.contract").composites()) do
+      local name = composite.name
+      if group[name] and material[name] ~= nil then S[name] = material[name] end
     end
   end
 end
