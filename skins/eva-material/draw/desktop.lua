@@ -1,4 +1,5 @@
--- eva's dress over Material's shell archetypes: a quick tile is a pill
+-- eva's dress over Material's shell archetypes (the notification history's
+-- slots are themes/desk/history_dress.lua's): a quick tile is a pill
 -- while off and a rounded rectangle while on, its corners morphing on the
 -- fast spring as it is pressed and on the spatial one as its state
 -- changes; its chevron sits on a round wash under the pointer.
@@ -43,6 +44,7 @@ return function(S, _, draw)
   end
 
   S.Notification = require("themes.desk.notification_ground")(draw)
+  S.NotificationList = require("themes.desk.history_dress")(draw)
 
   -- An on-screen display's faces and ground are eva's own (the levels view
   -- carries them, the frame's field grounds them): its slots stay empty.

@@ -184,12 +184,14 @@ for _, form in ipairs(touch.FORMS) do
       touch.load(form, style, SOURCE)
       test.ipc("q_push", "History", "First") test.ipc("q_push", "History", "Second") test.advance(400)
       test.ipc("q_history") test.advance(1200)
-      local group = test.get("sidebar-group-1")
+      local group = test.get("sidebar-group-History")
       local x, y = group.x + group.width / 2, group.y + group.height / 2
       pinch(x, y, 40, 120)
       test.truthy(test.ipc("q_group_open"), "spread, the group opens")
       test.advance(700)
-      local row = test.find { id = "sidebar-item-title-1-1", visible = true }
+      local row = test.find(function(n)
+        return n.visible and (n.id or ""):match("^sidebar%-item%-title%-%d+$") ~= nil
+      end)
       test.truthy(row, "a row of it is on show")
       local before = test.ipc("q_records")
       touch.drag(row.x + 40, row.y + 8, 160, 0)

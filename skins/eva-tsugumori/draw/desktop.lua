@@ -1,4 +1,5 @@
--- eva's dress over Tsugumori's shell archetypes: a quick tile is a square
+-- eva's dress over Tsugumori's shell archetypes (the notification history's
+-- slots are themes/desk/history_dress.lua's, ringed): a quick tile is a square
 -- plate that keeps its corners. A press sinks it a step on the press
 -- spring; turned on, a wash of the accent runs out from the left edge on
 -- the fast spring and the accent edge and registration marks register. Its
@@ -69,15 +70,18 @@ return function(S, _, draw)
       content = ui.Item { anchors = { fill = true } } }
   end
 
-  -- A notification card carries the acquire cue's marks over its ground.
+  -- A notification card carries the acquire cue's marks over its ground;
+  -- a row of the history does not.
   S.Notification = require("themes.desk.notification_ground")(draw)
   local ground = S.Notification.background
   S.Notification.background = function(t, spec, node)
     local made = ground(t, spec, node)
+    if spec.ground then return made end
     feedback(node, spec.id)
     if spec.id then require("skins.eva-tsugumori.notification_acquire").mark(node, spec.id) end
     return made
   end
+  S.NotificationList = require("themes.desk.history_dress")(draw, { chrome = true })
 
   -- An on-screen display's faces and ground are eva's own (the levels view
   -- carries them, the frame's field grounds them): its slots stay empty.
