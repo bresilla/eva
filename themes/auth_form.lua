@@ -101,7 +101,7 @@ function M.sheet(ctx)
     -- The keyboard changes the usable viewport immediately. No spring or
     -- delayed translation may carry a control through the dock while resizing.
     behavior={opacity={duration=160}},
-    ui.Rect {id=ctx.prefix.."-card",anchors={fill=true},radius=s(24),
+    require("lib.kit.widgets").box {id=ctx.prefix.."-card",variant="card auth",anchors={fill=true},radius=s(24),
       color=function() return ctx.skin.sheet_color and ctx.skin.sheet_color() or C.surfaceContainer end},
     scroll,
     ctx.keyboard.surface {id=ctx.prefix.."-sheet-handle",x=0,y=0,width=W,height=s(18),z=10},

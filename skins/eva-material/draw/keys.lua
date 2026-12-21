@@ -1,8 +1,8 @@
 -- eva's on-screen keys, in every theme of eva's: each key a plate in the
 -- colours the keyboard's `look` gives (lib.shell.osk's), rounded to
--- `look.radius` or about a quarter of its height, its legend centred and
--- the long press's first offer small in its corner. The board's ground is
--- the host's.
+-- `look.radius` or about a quarter of its height, its legend centred (at
+-- `look.legend` px, a glyph's too, else by its height) and the long press's
+-- first offer small in its corner. The board's ground is the host's.
 local ui = require("morf.ui")
 
 return function(S, theme, draw)
@@ -19,16 +19,17 @@ return function(S, theme, draw)
     end
     return function(key)
       local w, h = key.width, key.height
-      local size, small = math.floor(h * .42), math.floor(h * .26)
+      local size, small = look.legend or math.floor(h * .42), math.floor(h * .26)
+      local glyph = look.legend or math.floor(size * 1.15)
       local function down() return key.down and key.down() end
       local function strong() return key.accent or (key.lit and key.lit()) end
       local function ink() return strong() and color("on_accent", "accent_ink") or color("text", "ink") end
       local legend
       if key.icon and look.icons then
-        legend = ui.Text { anchors = { center_in = true }, font_family = look.icons, font_size = math.floor(size * 1.15),
+        legend = ui.Text { anchors = { center_in = true }, font_family = look.icons, font_size = glyph,
           axes = { FILL = 1 }, scale_x = key.mirror and -1 or 1, text = key.icon, color = ink }
       elseif key.icon then
-        legend = draw.icon(key.icon, math.floor(size * 1.15), ink, { anchors = { center_in = true },
+        legend = draw.icon(key.icon, glyph, ink, { anchors = { center_in = true },
           scale_x = key.mirror and -1 or 1 })
       else
         local label = tostring(key.label and key.label() or "")

@@ -16,7 +16,8 @@ function M.build(view, spec)
   local dim = C.onSurfaceVariant:alpha(.75)
   local dots = { id = "lock-ambient-dots", gap = s(10), anchors = { horizontal_center = true } }
   for index = 1, 6 do
-    dots[#dots + 1] = ui.Rect { width = s(10), height = s(10), radius = s(5), color = dim,
+    dots[#dots + 1] = require("lib.kit.widgets").box { variant = "card auth", width = s(10), height = s(10), radius = s(5),
+      color = dim,
       visible = function()
         local model = spec.notifications
         return model ~= nil and model.items()[index] ~= nil

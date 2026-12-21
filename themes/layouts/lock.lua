@@ -4,7 +4,6 @@ local morf = require("morf")
 local ui = require("morf.ui")
 local shapes = require("lib.theme.shapes")
 return function(ctx)
-local ui = ctx.ui or ui
 local skin = ctx.auth_skin or {}
 local message, bad, clear = ctx.message, ctx.bad, ctx.clear
 local HELD = ctx.HELD
@@ -71,7 +70,7 @@ return function(W, H, NAME)
   local kb=require("themes.auth_keyboard").new {
     prefix="lock",output=NAME,width=W,height=H,border=BORDER,embedded_width=FIELD_W,
     main=main,keyboard_attached=ctx.keyboard_attached,busy=busy,stage=stage,pull=pull,
-    claim=function() main_output:set(NAME) end,open_sheet=open_sheet,clear=clear,escape=escape,action=skin.action,
+    claim=function() main_output:set(NAME) end,open_sheet=open_sheet,clear=clear,escape=escape,
     on_hide=dismiss,on_tap=parts.on_tap,
     hidden=function() return pattern.shown()~=nil end,
     on_show=function() if pattern.shown() then ctx.use_method("password") end end,
@@ -86,16 +85,14 @@ return function(W, H, NAME)
   }
   -- A scrambled number pad takes the keyboard's place: its keys send what the
   -- keyboard's do, so a PIN goes the way a password goes.
+  local view = { ui = ui, s = s, C = C, icon = icon, text = text, FONT = FONT, ICONS = ICONS, skin = skin }
   if prefs.keypad=="digits" and prefs.scramble==true then
-    ui.reparent(require("themes.phone_pad").scrambled {
-      prefix="lock-pin",send=send,panel=function() return C.surfaceContainer end,
-      look={C=C,text=base_text,icon=icon,action=ui.MouseArea,
-        round=function(r) return skin.key_radius and math.min(r,skin.key_radius) or r end},
-      width=function() return kb.node.layout_width or W end,
-      height=function() return kb.node.layout_height or 0 end,
+    ui.reparent(require("themes.layouts.auth.pin").scrambled(view, {
+      id="lock-pin",send=send,panel=function() return C.surfaceContainer end,
+      width=kb.width,height=kb.board_height(),
       shown=function() return kb.active() and not bad:get() end,
       enabled=function() return not busy:get() end,
-    },kb.node)
+    }),kb.node)
   end
   local content_height=kb.content_height
   local form
@@ -143,7 +140,7 @@ return function(W, H, NAME)
     -- goes.
     ui.SdfShape {
       id = "lock-opening",
-      shape = "box", operation = "subtract", radius = ROUND,
+      shape = "box", operation = "subtract", radius = skin.square and 0 or ROUND,
       x = function() return opened() and 0 or BORDER end,
       y = function() return opened() and 0 or BORDER end,
       width = function() return opened() and W or W - 2 * BORDER end,
@@ -173,7 +170,7 @@ return function(W, H, NAME)
       ui.SdfShape {
         id = "lock-swell",
         shape = "box", operation = "smooth_union", blend = skin.blend or s(26),
-        radius = function() return up() > 0.5 and s(38) or s(12) end,
+        radius = function() if skin.square then return 0 end return up() > 0.5 and s(38) or s(12) end,
         fill_color = function() return up() > 0.5 and (skin.sheet_color and skin.sheet_color() or C.surfaceContainer) or C.surface end,
         x = function() return math.floor((W - swell_w()) / 2) end,
         y = function() return band_h() - swell_h() end,
@@ -223,25 +220,14 @@ return function(W, H, NAME)
     if prefs.media and desktop.media_available() then
       local active, control = desktop.player, desktop.control
       local function button(id, name, action, strong)
-        local area
-        area = ui.MouseArea {
-          id = id, width = s(44), height = s(44), cursor = "pointer",
-          on_clicked = function() control(action) end,
-          scale = function() return (area and area.pressed) and 0.9 or 1 end,
-          behavior = { scale = require("lib.kit.motion").spring { stiffness = 700, damping = 18 } },
-          ui.Rect {
-            anchors = { fill = true }, radius = s(22),
-            color = function() return strong and C.primary or C.surfaceContainerHighest end,
-          },
-          icon(name, s(22), strong and C.onPrimary or C.onSurface, { anchors = { center_in = true } }),
-        }
-        return area
+        return require("themes.layouts.auth.button").round(view, { id = id, icon = name, size = s(44),
+          variant = strong and "suggested" or "raised", on_clicked = function() control(action) end })
       end
       local art = desktop.artwork
       local RW, RH = math.min(s(560), W - 2 * s(40)), s(84)
-      local cookie12 = skin.avatar_path or shapes.path("cookie12", { segments = false })
-      media_row = ui.Rect {
-        id = "lock-media", width = RW, height = RH, radius = RH / 2,
+      local cookie12 = skin.art_path or shapes.path("cookie12", { segments = false })
+      media_row = require("lib.kit.widgets").box {
+        id = "lock-media", variant = "card auth", width = RW, height = RH, radius = RH / 2,
         color = function() return C.surfaceContainer:alpha(0.82) end,
         visible = function() return not SHORT and main() and (active().title or "") ~= "" end,
         ui.Item {
@@ -278,7 +264,6 @@ return function(W, H, NAME)
     end
   end
 
-  local view = { ui = ui, s = s, C = C, icon = icon, text = text }
   local button = require("themes.layouts.auth.button")
 
   -- What the machine is doing, in the corner: this screen only if it is the
@@ -445,29 +430,10 @@ return function(W, H, NAME)
 
   -- -------------------------------------------------------------- the sheet --
 
-  local cookie = skin.avatar_path or shapes.path("cookie9", { segments = false })
-  local face = prefs.avatar and me.face or nil
-  local avatar = skin.avatar and skin.avatar(prefs.avatar and me or { initial = me.initial }, AV,
-    function() return true end, "lock-avatar") or ui.Item {
-    width = AV, height = AV,
-    -- Only the cookie turns: a face or an initial stays upright on it.
-    ui.Path {
-      anchors = { fill = true }, view_box = { 0, 0, 100, 100 }, d = cookie,
-      fill_color = function() return C.primaryContainer end,
-      -- It turns while authenticating; at rest it is still.
-      loop = function()
-        if not busy:get() then return nil end
-        return { rotation = { to = 360, duration = 2400, hold = true } }
-      end,
-    },
-    face and ui.Image {
-      anchors = { fill = true }, fill_mode = "preserve_aspect_crop", source = face,
-      mask = ui.Path { anchors = { fill = true }, view_box = { 0, 0, 100, 100 }, d = cookie, fill_color = "#ffffff" },
-    } or text {
-      anchors = { center_in = true }, text = prefs.name and (me.initial or "?") or "", font_size = s(22),
-      font_weight = 600, color = C.onPrimaryContainer,
-    },
-  }
+  -- The face turns while authenticating; at rest it is still.
+  local avatar = require("lib.kit.widgets").avatar { id = "lock-avatar", variant = "auth", size = AV,
+    text = prefs.name and (me.initial or "?") or "", custom_image = prefs.avatar and me.face or nil,
+    shape = "cookie9", letter_size = s(22), turning = function() return busy:get() end }
 
   -- The sheet's line: what PAM says, then the wait, patty's lockout or tries
   -- left, then the Caps Lock warning.

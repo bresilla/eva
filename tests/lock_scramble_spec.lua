@@ -52,14 +52,14 @@ end
 local function order()
   local out = {}
   for _, row in ipairs(test.accessible()) do
-    local place = tostring(row.id or ""):match("^lock%-pin%-(%d+)$")
+    local place = tostring(row.id or ""):match("^lock%-pin%.key%.pin%.letters%.(%d+)$")
     if place then out[tonumber(place)] = row.name end
   end
   return out
 end
 
 local function tap(place)
-  local key = test.get("lock-pin-" .. place)
+  local key = test.get("lock-pin.key.pin.letters." .. place)
   local x, y = key.x + key.width / 2, key.y + key.height / 2
   test.touch("down", 0, x, y) test.advance(40)
   test.touch("up", 0, x, y) test.advance(80)
@@ -132,7 +132,7 @@ end
 test.it("spreads the digits evenly across the places", function()
   test.load("../lock/init.lua", { size = { 40, 40 }, args = { "window", "preview" }, source = [==[
     morf.ipc.spread = function()
-      local pad = require("themes.phone_pad")
+      local pad = require("themes.layouts.auth.pin")
       local pick = require("lib.shell.launcher.password").pick
       local first = {}
       for _ = 1, 100 do

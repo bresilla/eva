@@ -32,7 +32,7 @@ function M.new(ctx)
     cancel=function() if kb then kb.keys.cancel() end end}
   local contacts=shared.contacts("keyboard",model)
   kb=shared.panel {prefix=ctx.prefix..".osk."..ctx.output,width=embedded and ctx.embedded_width or W,look=ctx.look,
-    action=ctx.action,touch=contacts,active=function() return active() and not ctx.busy:get() end,send=ctx.send}
+    touch=contacts,active=function() return active() and not ctx.busy:get() end,send=ctx.send}
   local panel=ui.Item {id=ctx.prefix.."-keyboard",z=10,
     width=kb.width,height=kb.height,x=embedded and 0 or math.floor((W-kb.width)/2),
     y=function() return embedded and 0 or H-ctx.border-kb.height() end,
@@ -66,6 +66,7 @@ function M.new(ctx)
   local function reserved() return not embedded and active() and kb.height()+ctx.border or 0 end
   local function content_height() return math.max(1,H-reserved()) end
   return {node=panel,edge=edge,keys=kb.keys,active=active,show=show,hide=model.hide,embedded=embedded,
+    width=kb.width,board_height=kb.height,
     height=function() return active() and kb.height()+12 or 0 end,
     reserved=reserved,content_height=content_height,
     -- The whole authentication screen shares this reduced viewport: its

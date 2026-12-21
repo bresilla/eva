@@ -2,9 +2,7 @@
 -- password or greetd connection is stored here.
 local morf = require("morf")
 local ui = require("morf.ui")
-local shapes = require("lib.theme.shapes")
 return function(ctx)
-local ui = ctx.ui or ui
 local skin = ctx.auth_skin or {}
 local message, bad = ctx.message, ctx.bad
 local W = ctx.W
@@ -61,7 +59,7 @@ local FIELD_W, FIELD_H = SW-s(48), geometry.field_height
 local kb=require("themes.auth_keyboard").new {
   prefix="greet",output=OUTPUT,width=W,height=H,border=BORDER,embedded_width=FIELD_W,
   main=main,keyboard_attached=ctx.keyboard_attached,busy=busy,stage=stage,pull=pull,
-  claim=function() if ctx.claim then ctx.claim() end end,open_sheet=open_sheet,clear=clear,escape=escape,action=skin.action,
+  claim=function() if ctx.claim then ctx.claim() end end,open_sheet=open_sheet,clear=clear,escape=escape,
   hidden=function() return pattern.shown()~=nil end,
   on_show=function() if pattern.shown() then ctx.use_method("password") end end,
   look=(skin.keyboard_look or function(v) return v end) {
@@ -118,7 +116,7 @@ local frame = ui.Sdf {
   },
   ui.SdfShape {
     id = "greet-opening",
-    shape = "box", operation = "subtract", radius = ROUND,
+    shape = "box", operation = "subtract", radius = skin.square and 0 or ROUND,
     x = function() return opened() and 0 or BORDER end,
     y = function() return opened() and 0 or BORDER end,
     width = function() return opened() and W or W - 2 * BORDER end,
@@ -148,7 +146,7 @@ local band = ui.Item {
     ui.SdfShape {
       id = "greet-swell",
       shape = "box", operation = "smooth_union", blend = skin.blend or s(26),
-      radius = function() return up() > 0.5 and s(38) or s(12) end,
+      radius = function() if skin.square then return 0 end return up() > 0.5 and s(38) or s(12) end,
       fill_color = function() return up() > 0.5 and (skin.sheet_color and skin.sheet_color() or C.surfaceContainer) or C.surface end,
       x = function() return math.floor((W - swell_w()) / 2) end,
       y = function() return band_h() - swell_h() end,
@@ -164,30 +162,10 @@ local backdrop=require("themes.auth_backdrop")(setmetatable({scene_leaving=leavi
 
 -- ---------------------------------------------------------------- pieces --
 
-local view = { ui = ui, s = s, C = C, icon = icon, text = text }
+local view = { ui = ui, s = s, C = C, icon = icon, text = text, FONT = FONT, ICONS = ICONS, skin = skin }
 local button = require("themes.layouts.auth.button")
 local function round_button(id, name, on_clicked, size)
   return button.round(view, { id = id, icon = name, on_clicked = on_clicked, size = size })
-end
-
---- An account's face in a cookie (or its initial on one), `size` across.
-local function face(p, size, shape, fill, ink)
-  if skin.avatar then return skin.avatar(p, size, function() return true end, "greet-face-" .. p.name) end
-  local path = shapes.path(shape, { segments = false })
-  return ui.Item {
-    width = size, height = size,
-    ui.Path {
-      anchors = { fill = true }, view_box = { 0, 0, 100, 100 }, d = path,
-      fill_color = fill,
-    },
-    p.face and ui.Image {
-      anchors = { fill = true }, fill_mode = "preserve_aspect_crop", source = p.face,
-      mask = ui.Path { anchors = { fill = true }, view_box = { 0, 0, 100, 100 }, d = path, fill_color = "#ffffff" },
-    } or text {
-      anchors = { center_in = true }, font_size = math.floor(size * 0.42), font_weight = 600,
-      color = ink, text = p.initial or "?",
-    },
-  }
 end
 
 -- ------------------------------------------------------------ at rest --
@@ -360,7 +338,8 @@ end
 -- The chosen account, on the sheet: one face per account, the chosen shown.
 local sheet_faces = { width = AV, height = AV }
 for index, p in ipairs(people) do
-  local f = face(p, AV, "cookie9", function() return C.primaryContainer end, C.onPrimaryContainer)
+  local f = require("lib.kit.widgets").avatar { id = "greet-face-" .. p.name, variant = "auth", size = AV,
+    text = p.initial or "?", custom_image = p.face, shape = "cookie9" }
   f.visible = function() return who:get() == index end
   sheet_faces[#sheet_faces + 1] = f
 end

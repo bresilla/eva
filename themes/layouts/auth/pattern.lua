@@ -2,8 +2,9 @@
 -- models/pattern_entry says; and the chip between them. Skins add `pattern_look`.
 local M = {}
 
---- `spec`: `prefix`, `width`, `field`, `field_h`, `entry`, `grid` (its side),
---- `cell_h`, `skin`, `busy`, `bad`, `shake`, `typed`, `max_dots`, `on_done`, `send`, `submit`.
+--- `view`: `{ ui, s, C, icon, text, FONT, ICONS, skin }`. `spec`: `prefix`, `width`,
+--- `field`, `field_h`, `entry`, `grid` (its side), `cell_h`, `skin`, `busy`, `bad`,
+--- `shake`, `typed`, `max_dots`, `on_done`, `send`, `submit`.
 function M.entry(view, spec)
   local ui, s, C = view.ui, view.s, view.C
   local entry, skin = spec.entry, spec.skin or {}
@@ -18,14 +19,10 @@ function M.entry(view, spec)
   local GAP, KEY_GAP = s(12), require("themes.spacing").s
   local cell_w = math.floor((spec.width - 2 * KEY_GAP) / 3)
   local keys_w, keys_h = 3 * cell_w + 2 * KEY_GAP, 4 * spec.cell_h + 3 * KEY_GAP
-  local keys = require("themes.phone_pad").build { prefix = spec.prefix .. "-pattern-key",
-    look = { C = C, text = view.text, icon = view.icon, action = ui.MouseArea,
-      round = function(r) return skin.key_radius and math.min(r, skin.key_radius) or r end },
-    order = function() return M.KEYS end, enabled = function() return not spec.busy:get() end,
-    cell_w = cell_w, cell_h = spec.cell_h,
-    on_key = function(key)
-      if key == "backspace" or key == "enter" then spec.send { key = key } else spec.send { text = key } end
-    end }
+  local keys = require("themes.layouts.auth.pin").pad(view, { id = spec.prefix .. "-pattern-key",
+    width = keys_w + 2 * KEY_GAP, key_height = spec.cell_h, enabled = function() return not spec.busy:get() end,
+    send = spec.send })
+  keys.x, keys.y = -KEY_GAP, -KEY_GAP
   local dots = require("themes.auth_form").password {
     prefix = spec.prefix .. "-pattern", ui = ui, s = s, width = spec.width, height = spec.field_h,
     typed = spec.typed, shake = spec.shake, busy = spec.busy, max_dots = spec.max_dots,
@@ -46,12 +43,10 @@ function M.entry(view, spec)
       visible = function() return shown() == "grid" end, grid },
     ui.Column { id = spec.prefix .. "-keypad", anchors = { horizontal_center = true }, gap = GAP, align = "center",
       visible = function() return shown() == "keypad" end, dots,
-      ui.Item { width = keys_w, height = keys_h, keys.node } },
+      ui.Item { width = keys_w, height = keys_h, keys } },
   }
   return { node = node, height = height }
 end
-
-M.KEYS = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "backspace", "0", "enter" }
 
 --- "Use password" or "Use pattern": `prefix`, `entry`, `width`, `on_clicked(method)`.
 function M.switch(view, spec)

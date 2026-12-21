@@ -88,7 +88,7 @@ for _, style in ipairs { "tsugumori", "material" } do
       test.key("Return")
       test.settle(900)
       test.truthy(shown("greet-keypad"), "bob's keypad")
-      for _, place in ipairs { 2, 5, 8, 11, 12 } do test.click("greet-pattern-key-" .. place) end
+      for _, place in ipairs { 2, 5, 8, 11, 12 } do test.click("greet-pattern-key.key.pin.letters." .. place) end
       test.advance(100)
       test.eq(test.ipc("given"), { "2580" })
     end)
