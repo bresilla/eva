@@ -232,9 +232,10 @@ function M.page_height()
 end
 
 -- Each dashboard tab's own page on a desk (the drawer eases from one to
--- the next): its width and height.
+-- the next): its width and height. The overview, padded, stands beside a
+-- side panel on a desk 1600 px wide.
 local DASHBOARD = {
-  overview = { 1100, 600 }, media = { 1000, 400 }, battery = { 1040, 520 },
+  overview = { 1098, 600 }, media = { 1000, 400 }, battery = { 1040, 520 },
   weather = { 838, 561 },
 }
 
