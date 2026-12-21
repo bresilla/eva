@@ -69,11 +69,12 @@ return function(model,insets,own)
     y=function() local _,y=model.desk() return y end,
     width=function() local _,_,w=model.desk() return w end,
     height=function() local _,_,_,h=model.desk() return h end,
-    arriving("arrival-rail",model.rail.node,1,rail_edge,theme.LEFT),
     arriving("arrival-levels",model.levels.node,1,function() return "right" end,theme.BORDER)}
   if model.island then desk[#desk+1]=model.island.node end
   desk[#desk+1]=ui.Item(panels)
   for _,trigger in ipairs(model.triggers) do desk[#desk+1]=trigger end
+  -- The rail over the panels: it answers where the left panel carries it.
+  desk[#desk+1]=arriving("arrival-rail",model.rail.node,1,rail_edge,theme.LEFT)
   local switcher=require("themes.switcher")
   for _,drawer in ipairs(model.drawers) do switcher.attach(drawer) end
   for _,node in ipairs {model.bar,model.rail.node,model.levels.node} do switcher.fade(node) end

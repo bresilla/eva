@@ -6,4 +6,6 @@ return {
   api = 1, id = "eva-tsugumori", name = "eva Tsugumori", extends = "tsugumori",
   about = "Tsugumori in the wallpaper's colours, with eva's desktop",
   palette = "skins.eva-tsugumori.palette",
+  motion = "skins.eva-tsugumori.verbs",
+  draw = { "skins.eva-tsugumori.draw.rail" },
 }

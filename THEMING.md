@@ -971,17 +971,23 @@ rail/level nodes and shapes, controller-built input planes and edge triggers.
 owns frame geometry, paint and optional decorations; `insets(bar)` supplies the
 surface reservation. No frame builder adds dismissal or hover policies.
 
-`views.rail.build(model)` receives workspace/occupancy callbacks, enabled and
-hold preferences, group size/base and the left drawer to follow. It returns a
-node and frame shape. `geometry(model)` remains callable before construction,
-so the shared OSD can align itself without instantiating the rail. Both views
-cancel transient motion when disabled, including the separately painted frame
-shape. The short-lived Tsugumori indicator uses the shared heading with shorter
-decode lead/stagger; ordinary headings retain their original timing.
-Presses and the wheel are shared, not the views': `themes/layouts/rail_hits.lua`
-stands over the panels and reads each theme's `geometry`, giving the view
-`model.hovered(slot)`. Under a finger the bottom strip takes the tap
-(`phone_gestures.lua`), keeping the swipes that start on the rail.
+The rail (`shell/rail.lua`) is a morf Panel with no ground of its own
+(`ground = false`) holding a workspace indicator (the Workspaces archetype)
+in the look `"rail"`, the rail's model as `spec.rail`; it stands over the
+panels, rides out with the left drawer, and takes presses through the
+archetype (`on_activated`), the wheel in notches (a touchpad's pixels too)
+and a finger's scrub through its own handlers. `views.rail.geometry(model)`
+remains callable before construction, so the shared OSD can align itself
+without instantiating the rail. Each theme's dress draws the indicator's
+slots (`draw/rail.lua`: `background`, `item` and `indicator`, from its
+`views.rail`), gives the frame the shape it joins (`model.shape`) and moves
+its mark in the kit's `workspace` verb (`verbs.lua`): at once when the rail
+is resized, on its motion when a switch moves it. Both cancel transient
+motion when disabled, including the separately painted frame shape. The
+short-lived Tsugumori indicator uses the shared heading with shorter decode
+lead/stagger; ordinary headings retain their original timing. Under a
+finger the bottom strip takes the tap (`phone_gestures.lua`), keeping the
+swipes that start on the rail.
 
 ## Theme rules
 
