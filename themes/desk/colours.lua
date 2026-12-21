@@ -25,6 +25,8 @@ return function(theme, tokens, strong)
     if name == "strong" then return strong ~= nil and strong() == true end
     local value = pick(theme.color, dark(), name)
     if value ~= nil then return value end
+    -- A role of the scheme by its own name, as eva's dress reads one.
+    if name:find("%u") then return theme.color[name] end
     return fallback(name)
   end })
   return function() return P end

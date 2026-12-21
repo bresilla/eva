@@ -22,17 +22,7 @@ return function(context)
     Rect = function(props)
       straight(props)
       local id=props.id or ""
-      if id:find("%-field%-surface$") then
-        props.color=function() return C.surfaceContainerLow end
-        props.border_width=1
-        props.border_color=function()
-          return ctx.bad:get() and C.error or stroke(C,ctx.typed:get()>0 and "focus" or "idle")
-        end
-        props.behavior={color={duration=140},border_color={duration=140}}
-      elseif id=="greet-session-surface" then
-        props.color=function() return C.primary:alpha(.08) end
-        props.border_width=1 props.border_color=function() return stroke(C,"idle") end
-      elseif id:find("%-chip%-surface$") then
+      if id:find("%-chip%-surface$") then
         props.color=function() return C.primary:alpha(.08) end
         props.border_width=1 props.border_color=function() return stroke(C,"idle") end
       elseif id:find("%-surface$") and (id:find("^greet%-") or id:find("^lock%-")) then

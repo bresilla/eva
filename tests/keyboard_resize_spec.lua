@@ -67,6 +67,9 @@ for _,style in ipairs {"material","tsugumori"} do
       local p=test.get(id)
       test.truthy(p.y>=0 and p.y+p.height<=board.y,id.." overlaps keyboard")
     end
+    -- The strip against the keyboard once its spring has come to rest.
+    test.advance(600)
+    board=test.get("drawer-keyboard")
     local edge=test.get("phone-gesture-bottom")
     test.truthy(edge.y+edge.height<=board.y)
     local bottom=board.y+board.height

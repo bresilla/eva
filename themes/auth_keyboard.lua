@@ -33,10 +33,10 @@ function M.new(ctx)
   local contacts=shared.contacts("keyboard",model)
   kb=shared.panel {prefix=ctx.prefix..".osk."..ctx.output,width=embedded and ctx.embedded_width or W,look=ctx.look,
     action=ctx.action,touch=contacts,active=function() return active() and not ctx.busy:get() end,send=ctx.send}
-  local panel=ui.Rect {id=ctx.prefix.."-keyboard",z=10,
+  local panel=ui.Item {id=ctx.prefix.."-keyboard",z=10,
     width=kb.width,height=kb.height,x=embedded and 0 or math.floor((W-kb.width)/2),
     y=function() return embedded and 0 or H-ctx.border-kb.height() end,
-    visible=active,color=ctx.look.panel,radius=16,kb.content}
+    visible=active,kb.content}
   local start,travel
   local function single(phase,dx,dy)
     if phase=="begin" then ctx.claim() start=ctx.stage:get() travel=0

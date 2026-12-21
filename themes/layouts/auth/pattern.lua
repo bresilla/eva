@@ -27,9 +27,9 @@ function M.entry(view, spec)
       if key == "backspace" or key == "enter" then spec.send { key = key } else spec.send { text = key } end
     end }
   local dots = require("themes.auth_form").password {
-    prefix = spec.prefix .. "-pattern", ui = ui, s = s, C = C, width = spec.width, height = spec.field_h,
-    text = view.text, icon = view.icon, typed = spec.typed, shake = spec.shake, bad = spec.bad,
-    busy = spec.busy, max_dots = spec.max_dots, submit = spec.submit, placeholder = "Pattern",
+    prefix = spec.prefix .. "-pattern", ui = ui, s = s, width = spec.width, height = spec.field_h,
+    typed = spec.typed, shake = spec.shake, busy = spec.busy, max_dots = spec.max_dots,
+    submit = spec.submit, placeholder = "Pattern",
     icon_name = "dialpad", focus = function() end }
   local keypad_h = spec.field_h + GAP + keys_h
   local function shown() return entry.shown() end

@@ -53,7 +53,7 @@ for _,style in ipairs {"material","tsugumori"} do
       test.click("polkit-cancel") test.advance(1)
       local state=test.ipc("state")
       test.falsy(state.open) test.falsy(state.pending) test.falsy(state.request) test.eq(state.cancels,1)
-      test.falsy(test.get("polkit-keys").focus) test.eq(test.get("polkit-keys").text,"")
+      test.falsy(test.get("polkit-input").focus) test.eq(test.get("polkit-input").text,"")
       test.ipc("late","old") test.advance(50) test.falsy(test.ipc("state").open)
       test.ipc("start","new","asking") test.advance(700)
       test.ipc("late","old") test.advance(50) test.truthy(test.ipc("state").pending)

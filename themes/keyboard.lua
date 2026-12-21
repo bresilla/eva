@@ -65,17 +65,20 @@ function M.strip(contacts,reach,floor,props)
     cancel=function(...) reach.hold(false) contacts.cancel(...) end},props)
 end
 
+-- The board: morf's keyboard (widgets.osk, its keys drawn by the theme's
+-- skin), on a ground in `look.panel`.
 function M.panel(options)
   local width=math.min(M.MAX_WIDTH,options.width)
-  local keys=require("lib.shell.osk").new {
-    prefix=options.prefix,width=width-2*M.PAD,mode="full",numbers=false,
-    look=options.look,key_face=options.look.key_face,action=options.action,
+  local board,keys=require("lib.kit.widgets").osk {
+    id=options.prefix,width=width-2*M.PAD,mode="full",numbers=false,
+    look=options.look,action=options.action,
     send=options.send,active=options.active,touch=options.touch,
   }
   local function height() return keys.height()+2*M.PAD end
   local content=ui.Item {width=width,height=height,
+    require("lib.kit.draw").surface {anchors={fill=true},z=-1,radius=16,fill=options.look.panel},
     M.area(options.touch,{anchors={fill=true},z=-1}),
-    ui.Item {x=M.PAD,y=M.PAD,width=width-2*M.PAD,height=keys.height,keys.node},
+    ui.Item {x=M.PAD,y=M.PAD,width=width-2*M.PAD,height=keys.height,board},
   }
   if options.decoration then ui.reparent(options.decoration,content) end
   return {width=width,height=height,keys=keys,content=content}

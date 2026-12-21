@@ -494,8 +494,8 @@ return function(W, H, NAME)
   end
 
   local field=require("themes.auth_form").password {
-    prefix="lock",ui=ui,s=s,C=C,width=FIELD_W,height=FIELD_H,text=text,icon=icon,
-    typed=typed,shake=shake,bad=bad,busy=busy,max_dots=MAX_DOTS,
+    prefix="lock",ui=ui,s=s,width=FIELD_W,height=FIELD_H,
+    typed=typed,shake=shake,busy=busy,max_dots=MAX_DOTS,
     submit=submit,focus=function() kb.show(prefs.keypad=="digits" and "numbers" or nil) end,
   }
   local patterns=require("themes.layouts.auth.pattern")
