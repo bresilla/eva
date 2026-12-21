@@ -1,7 +1,7 @@
 #!/bin/sh
-# Every spec under tests/ through `morf test`, in parallel shards, with HOME,
-# the XDG folders, the buses and the shared scale file kept away from the
-# person's own.
+# Every spec under tests/ through `morf test`, in parallel shards, each spec
+# file in its own process with HOME, the XDG folders, the buses and the shared
+# scale file kept away from the person's own and from the other specs'.
 #
 #   tools/test.sh [SPEC ...]
 #
@@ -28,16 +28,20 @@ split -n "l/$jobs" -d "$scratch/specs" "$scratch/shard."
 for shard in "$scratch"/shard.*; do
   [ -s "$shard" ] || continue
   (
-    # Each shard has its own folders.
-    own="$shard.own"
-    mkdir -p "$own/home" "$own/state" "$own/cache" "$own/config" "$own/run"
-    chmod 700 "$own/run"
-    HOME="$own/home" XDG_STATE_HOME="$own/state" XDG_CACHE_HOME="$own/cache" \
-    XDG_CONFIG_HOME="$own/config" XDG_RUNTIME_DIR="$own/run" EVA_SCALE_FILE="$own/scale.json" \
-    EVA_PATTY_DIR="$own/patty" \
-    DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
-    DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent \
-      "$morf" test --no-dbus $(cat "$shard") > "$shard.tap" 2>&1 || true
+    # Each spec file runs alone, in folders of its own.
+    n=0
+    while read -r spec; do
+      n=$((n + 1))
+      own="$shard.$n.own"
+      mkdir -p "$own/home" "$own/state" "$own/cache" "$own/config" "$own/run"
+      chmod 700 "$own/run"
+      HOME="$own/home" XDG_STATE_HOME="$own/state" XDG_CACHE_HOME="$own/cache" \
+      XDG_CONFIG_HOME="$own/config" XDG_RUNTIME_DIR="$own/run" EVA_SCALE_FILE="$own/scale.json" \
+      EVA_PATTY_DIR="$own/patty" \
+      DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
+      DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent \
+        "$morf" test --no-dbus "$spec" > "$shard.$n.tap" 2>&1 || true
+    done < "$shard"
   ) &
 done
 wait
