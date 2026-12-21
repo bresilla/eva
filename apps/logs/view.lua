@@ -31,7 +31,7 @@ local function entry_row(_, s)
   local function text_w() return math.max(1, s.width() - DOT - S.m - S.s) end
   local node = ui.Item {
     width = function() return s.width() end, height = ROW_H,
-    ui.Rect {
+    kit.surface {
       anchors = { fill = true }, radius = kit.round(S.m),
       color = function()
         if s.current() then return C.primary:alpha(0.14) end
@@ -39,7 +39,7 @@ local function entry_row(_, s)
       end,
       behavior = { color = { duration = theme.duration.small } },
     },
-    ui.Rect {
+    kit.surface {
       x = S.xs, y = (ROW_H - DOT) / 2, width = DOT, height = DOT, radius = DOT / 2,
       color = function() return tone(row().priority or 6) end,
     },

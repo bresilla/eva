@@ -3,6 +3,7 @@
 local morf = require("morf")
 local ui = require("morf.ui")
 local kit = require("kit")
+local draw = require("lib.kit.draw")
 local theme = require("theme")
 local P = require("themes.layouts.page")
 local formats = require("apps.colorpick.formats")
@@ -36,7 +37,7 @@ local function current(w)
         return picked() ~= "" and formats.write(picked(), model.format:get()) or "Nothing picked yet"
       end,
       subtitle = function() return model.message:get() end,
-      trailing = ui.Rect {
+      trailing = kit.surface {
         id = "colorpick-swatch", width = SWATCH, height = SWATCH, radius = kit.round(S.s),
         color = function() return picked() ~= "" and morf.color(picked()) or C.surfaceContainerHighest end,
       },
@@ -56,7 +57,7 @@ local function recent(w)
         local hex = at(i)
         if hex then model.picked:set(hex) model.copy(hex) end
       end,
-      ui.Rect {
+      kit.surface {
         anchors = { fill = true }, radius = kit.round(S.s),
         color = function() return at(i) and morf.color(at(i)) or C.surface end,
       },
@@ -93,12 +94,11 @@ local function frozen_screen(done)
   local scale = model.scale
   local function hover() return model.hover:get() end
   local zoom = model.ZOOM
-  local lens = ui.ClipRect {
-    id = "colorpick-lens", width = LENS, height = LENS, radius = LENS / 2, z = 3,
+  local lens = draw.clip({
+    id = "colorpick-lens", width = LENS, height = LENS, z = 3,
     visible = function() return hover() ~= nil end,
     x = function() local at = hover() return at and at.x + S.xl or 0 end,
     y = function() local at = hover() return at and at.y + S.xl or 0 end,
-    border_width = 2, border_color = function() return C.primary end,
     ui.Image {
       id = "colorpick-lens-image", scale = zoom, transform_origin_x = 0, transform_origin_y = 0,
       source = function() local p = picture() return p and p.path or "" end,
@@ -107,11 +107,13 @@ local function frozen_screen(done)
       x = function() local at = hover() return at and LENS / 2 - at.px * zoom or 0 end,
       y = function() local at = hover() return at and LENS / 2 - at.py * zoom or 0 end,
     },
-    ui.Rect {
-      anchors = { center_in = true }, width = zoom, height = zoom, color = "transparent",
-      border_width = 1, border_color = function() return C.onSurface end,
+    draw.surface {
+      anchors = { center_in = true }, width = zoom, height = zoom, size = "none", fill = "transparent",
+      border = { width = 1, color = function() return C.onSurface end },
     },
-  }
+    draw.surface { anchors = { fill = true }, size = "full", radius = LENS / 2, fill = "transparent",
+      border = { width = 2, color = function() return C.primary end } },
+  }, "full", LENS / 2)
   local label = kit.card {
     id = "colorpick-readout", z = 4, width = LENS, height = S.TARGET, radius = kit.round(S.s),
     visible = function() return hover() ~= nil end,

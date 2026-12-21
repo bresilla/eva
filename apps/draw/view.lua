@@ -74,7 +74,7 @@ local function swatch(pen)
   return kit.action {
     id = "draw-pen-" .. pen.key, accessible_name = pen.name, width = M.BUTTON, height = M.BUTTON, cursor = "pointer",
     on_clicked = function() model.pen:set(pen.key) end,
-    ui.Rect {
+    kit.surface {
       anchors = { center_in = true }, width = M.SWATCH, height = M.SWATCH, radius = kit.round(M.SWATCH / 2),
       color = INK[pen.key],
     },
@@ -88,7 +88,7 @@ local function width_button()
     on_clicked = function()
       model.width:set(model.width:get() % #model.WIDTHS + 1)
     end,
-    ui.Rect {
+    kit.surface {
       anchors = { center_in = true }, width = dot, height = dot, radius = kit.round(S.s), color = ink,
       behavior = { width = theme.spring.fast, height = theme.spring.fast },
     },

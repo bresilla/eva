@@ -22,7 +22,7 @@ function M.build(capture, shown)
   return kit.card {
     id = "record-indicator", width = S.TARGET * 6, height = S.TARGET + S.xs, radius = kit.round(S.l),
     anchors = { horizontal_center = true, top = true, top_margin = S.s }, visible = shown,
-    ui.Rect {
+    kit.surface {
       x = S.m, width = dot, height = dot, radius = dot / 2, anchors = { vertical_center = true },
       color = function() return C.error end,
     },

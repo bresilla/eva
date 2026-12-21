@@ -80,11 +80,12 @@ local function week_section(w)
         width = DAY_W, anchors = { vertical_center = true }, font_size = theme.size.small, color = kit.ink("lo"),
         text = function() return morf.time.format("%a", day_of(back)) end,
       },
-      ui.Rect {
+      kit.surface {
         x = DAY_W, y = S.s, height = S.s, radius = kit.round(S.xs), color = function() return C.surfaceContainerHighest end,
         width = function() return math.max(1, inner() - DAY_W - VALUE_W) end,
-        ui.Rect {
+        kit.surface {
           height = S.s, radius = kit.round(S.xs), color = kit.signal("accent"),
+          visible = function() return seconds() > 0 end,
           width = function() return math.max(1, inner() - DAY_W - VALUE_W) * math.min(1, seconds() / FULL_DAY_S) end,
           behavior = { width = theme.spring.spatial },
         },

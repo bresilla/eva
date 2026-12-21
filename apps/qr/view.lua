@@ -42,7 +42,7 @@ local function plate(id, w, h)
   end
   local function plate_side() return pitch() * (model.size() + 2 * QUIET) end
   local function code_side() return pitch() * model.size() end
-  return ui.Rect {
+  return kit.surface {
     id = id, width = plate_side, height = plate_side, radius = kit.round(S.s), color = paper,
     x = function() return (w() - plate_side()) / 2 end, y = function() return (h() - plate_side()) / 2 end,
     visible = model.ready,

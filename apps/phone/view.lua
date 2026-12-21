@@ -33,7 +33,7 @@ local function dial(w, h)
   local call = kit.action {
     id = "phone-call", accessible_name = "Call", width = S.TOUCH + S.xl, height = S.TOUCH + S.xl,
     cursor = "pointer", on_clicked = function() model.call() end,
-    ui.Rect { anchors = { fill = true }, radius = kit.round((S.TOUCH + S.xl) / 2),
+    kit.surface { anchors = { fill = true }, radius = kit.round((S.TOUCH + S.xl) / 2),
       color = function() return C.primary end },
     kit.icon("call", S.xl + S.xs, function() return C.onPrimary end, { anchors = { center_in = true } }),
   }

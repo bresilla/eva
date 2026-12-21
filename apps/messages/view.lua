@@ -39,7 +39,7 @@ local function threads(w, h)
     ui.Item { width = S.TOUCH + S.m, height = S.TOUCH + S.m, anchors = { right = true, bottom = true },
       kit.action { id = "messages-new", accessible_name = "New message", anchors = { fill = true }, cursor = "pointer",
         on_clicked = function() model.compose() end,
-        ui.Rect { anchors = { fill = true }, radius = kit.round(S.l), color = function() return C.primary end },
+        kit.surface { anchors = { fill = true }, radius = kit.round(S.l), color = function() return C.primary end },
         kit.icon("edit", S.xl, function() return C.onPrimary end, { anchors = { center_in = true } }) } },
   }
 end
@@ -75,7 +75,7 @@ local function bubble(index, w)
   return ui.Item { id = "messages-bubble-" .. index, width = w, height = high,
     visible = function() return row() ~= nil end,
     measure,
-    ui.Rect { x = left, width = wide, height = high, radius = kit.round(S.l),
+    kit.surface { x = left, width = wide, height = high, radius = kit.round(S.l),
       color = function() return outgoing() and C.primaryContainer or C.surfaceContainerHigh end },
     body }
 end

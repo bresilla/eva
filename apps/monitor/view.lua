@@ -46,7 +46,7 @@ local function process_row(_, s)
   local index = s.index()
   local node = ui.Item {
     width = function() return s.width() end, height = ROW_H,
-    ui.Rect {
+    kit.surface {
       anchors = { fill = true }, radius = kit.round(S.m),
       color = function()
         if s.current() then return C.primary:alpha(0.14) end
