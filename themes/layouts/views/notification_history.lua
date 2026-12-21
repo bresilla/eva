@@ -431,7 +431,7 @@ function V.build(state, width, height)
   center_node, center = widgets.notification_center {
     id = "sidebar", width = W, padding = 0, header_height = 0, spacing = 0, empty_height = EMPTY_H + P.GAP,
     clear_button = false, headers = "always", page = ITEMS, group_by = "group",
-    heading_scope = "sidebar.notifications",
+    heading_scope = "sidebar.notifications", accessible_name = "Notifications",
     peek = function() return math.max(0, math.min(LINES, state.preview() or LINES)) end,
     items = function() return current().items end,
     sections = function() return current().sections end,
