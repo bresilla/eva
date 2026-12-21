@@ -247,7 +247,7 @@ function M.edge_pan(edge,phase,dx,dy,vx,vy,start_x,start_y)
       side_edge=nil
       local sign=origin=="left" and 1 or -1
       local distance,velocity=dx*sign,(vx or 0)*sign
-      local motion=require("gesture_motion")
+      local motion=require("lib.kit.gesture")
       -- Finish on release so a short pull, reversal or second finger can
       -- cancel before the centered launcher takes keyboard focus.
       if distance>math.abs(dy)*1.2 and velocity>-motion.FLING and

@@ -30,7 +30,6 @@ local sessions = require("lib.services.sessions")
 local auth = require("lib.shell.auth")
 local reveal = require("themes.reveal")
 require("themes.ui_scale").apply()
-require("themes.motion_style").install()
 
 -- `-- preview`: never talks to greetd, for pictures and tests.
 local PREVIEW = morf.operands[1] == "preview"
@@ -66,6 +65,7 @@ morf.surface.namespace = "eva-greet"
 -- Visual design is selected independently from the wallpaper's palette.
 local visual = require("themes").current
 local C, palette = require("themes.auth_palette")("greet", function() return access.on("contrast") end)
+require("themes").kit(C, function() return access.on("contrast") end)
 local FONT, ICONS = visual.tokens.auth_font or visual.tokens.font, visual.tokens.icon_font
 local text, icon = require("themes.typography")(visual.tokens, C, s)
 local function WALLPAPER()

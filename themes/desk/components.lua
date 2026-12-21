@@ -14,7 +14,8 @@ return function(theme)
   local options = { use = false }
   if own then
     local loaded = packages.load(id)
-    options.P = require("themes.desk.colours")(theme, loaded and loaded.tokens)
+    options.P = require("themes.desk.colours")(theme, loaded and loaded.tokens,
+      function() return require("config").get("appearance.high_contrast") end)
     options.after = { require("themes.desk.extend")(theme, M) }
   end
   local made = packages.make(id, options)
@@ -25,5 +26,6 @@ return function(theme)
   theme.appearance.drawn = made.skins
   vocabulary.glue(M.skins)(made.skins)
   M.skins, M.skin_motion, M.theme, M.tokens, M.package = made.skins, made.package.motion, made.theme, made.tokens, made
+  M.motion = made.motion
   return M
 end

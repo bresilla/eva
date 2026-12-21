@@ -3,7 +3,6 @@
 -- colours, so a binding follows a new wallpaper; the package's own palette
 -- for any other name its drawings read.
 local morf = require("morf")
-local config = require("config")
 
 -- Adwaita's colour names as roles of the wallpaper's Material scheme.
 local ADWAITA = {
@@ -53,8 +52,9 @@ local SHADE = { shade = true, headerbar_shade = true, sidebar_shade = true, seco
 local WASH = { button = 0.10, hover = 0.07, active = 0.16, selected = 0.10, checked = 0.24, raised_hover = 0.15 }
 
 --- The palette of `theme`'s scheme, for package `tokens` (its own palette
---- answers the names the scheme has none of).
-return function(theme, tokens)
+--- answers the names the scheme has none of); `strong()` is whether text
+--- stands at full strength.
+return function(theme, tokens, strong)
   local status = {}
   for mode, set in pairs(STATUS) do
     status[mode] = {}
@@ -77,7 +77,7 @@ return function(theme, tokens)
     if from then return theme.color[from] end
     if SHADE[name] then return theme.color[dark() and "surfaceContainerLowest" or "surfaceDim"] end
     if name == "dark" then return dark() end
-    if name == "strong" then return config.get("appearance.high_contrast") == true end
+    if name == "strong" then return strong ~= nil and strong() == true end
     if name == "wash" then return WASH end
     if name == "ink_faint" then return theme.color.onSurface:alpha(0.5) end
     if name == "scrim" then return scrim end

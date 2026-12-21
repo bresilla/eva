@@ -321,7 +321,7 @@ what Lua can reach today.
   a terminal selects as it moves, held first or not, and `:scroll` has no way
   in from a pan because a terminal keeps every drag. A `touch_selects = false`,
   with selection beginning from `on_long_pressed`, would let one finger scroll.
-- A node's parent from Lua. `themes/overscroll.lua` finds an enclosing list and
+- A node's parent from Lua. `themes/kit/scroll.lua` finds an enclosing list and
   the panel under a finger by comparing rectangles, for want of `node.parent`.
 
 ## Global touch: open
@@ -343,6 +343,6 @@ what Lua can reach today.
   strip under the first finger never hears it lift.
 - Cancelling a surface's contacts. A second finger on a surface interrupts its
   pan, but one landing on an app does not, so `phone_gestures.yield` reaches the
-  panels' pans and drawers by hand. A list's scroll or `themes/swipe_dismiss.lua`
+  panels' pans and drawers by hand. A list's scroll or `themes/kit/swipe.lua`
   under one of three fingers runs on. `morf.surface.cancel_touches()` would end
   them all.

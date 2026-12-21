@@ -25,7 +25,6 @@ local accounts = require("lib.services.accounts")
 local auth = require("lib.shell.auth")
 local reveal = require("themes.reveal")
 require("themes.ui_scale").apply()
-require("themes.motion_style").install()
 
 local HELD = morf.operands[1] ~= "window"
 -- Why this lock was asked for, and what it may show and do because of it.
@@ -77,6 +76,7 @@ end
 -- Visual design is selected independently from the wallpaper's palette.
 local visual = require("themes").current
 local C, palette = require("themes.auth_palette")("lock")
+require("themes").kit(C)
 local FONT, ICONS = visual.tokens.auth_font or visual.tokens.font, visual.tokens.icon_font
 local text, icon = require("themes.typography")(visual.tokens, C, s)
 local function WALLPAPER()

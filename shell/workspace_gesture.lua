@@ -4,7 +4,7 @@ local morf=require("morf")
 local ui=require("morf.ui")
 local services=require("services")
 local hypr=require("lib.compositor.hyprland")
-local motion=require("gesture_motion")
+local gesture=require("lib.kit.gesture")
 local M={}
 function M.new(root)
   local state=morf.state {active=false,offset=0,from=1,target=1}
@@ -186,7 +186,7 @@ function M.new(root)
   function g.finish(canceled,velocity,allowed)
     if not state.active then return end
     local commit=not canceled and math.abs(state.offset)>=span()*.35 and state.target~=state.from
-    if not canceled and motion.fling(state.offset,velocity) then
+    if not canceled and gesture.fling(state.offset,velocity) then
       -- Reversing a pull returns to the current workspace, without sending
       -- it in the direction of the earlier part of the gesture.
       commit=state.offset*(velocity or 0)>0 and state.target~=state.from
@@ -194,9 +194,8 @@ function M.new(root)
     local target=state.target
     if commit then require("haptics").fire("commit") end
     local final=commit and (state.offset<0 and -span() or span()) or 0
-    animation=morf.animation.play {motion.step(track,"translate_"..axis,final,
-      canceled and 0 or velocity,span()),on_finished=function(reason)
-      if reason~="completed" then return end
+    local property="translate_"..axis
+    local landed=function()
       -- Native broker leases can retire while the preview is settling.
       -- Check at the last point before issuing the workspace command.
       if allowed and not allowed() then clear() return end
@@ -215,7 +214,10 @@ function M.new(root)
         if commit then services.workspace.go(math.floor(target)) end
         clear()
       end
-    end}
+    end
+    animation=gesture.pose(track,{[property]=final},
+      gesture.release(track[property] or 0,final,canceled and 0 or velocity,landed),
+      require("lib.kit.motion").spring {stiffness=900,damping_ratio=1})
   end
   function g.cancel() clear() end
   return g

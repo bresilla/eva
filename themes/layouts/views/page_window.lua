@@ -177,7 +177,7 @@ local function pages(model, w, h)
   end
   local node = ui.Item { id = name .. "-detail", width = w, height = h, clip = true,
     ui.Repeater { model = built, delegate = page } }
-  local gesture = require("gesture_motion")
+  local gesture = require("lib.kit.gesture")
   local pulling
   node.on_panned = function(phase, dx, dy, vx, _, start_x)
     if phase == "begin" then

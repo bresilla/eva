@@ -104,7 +104,7 @@ local motion_first, motion_settle = true, nil
 morf.effect("eva.motion", function()
   local style = config.get and { config.get("appearance.motion"), config.get("appearance.reduce_motion"),
     config.get("appearance.density"), config.get("appearance.corners"), config.get("appearance.speed"),
-    config.get("appearance.deform"), config.get("island.enabled"), require("themes.motion_style").reduced(),
+    config.get("appearance.deform"), config.get("island.enabled"), require("lib.kit.motion").style().reduced,
     config.get("appearance.text_scale"), config.get("appearance.high_contrast"), config.get("appearance.font_file"),
     config.get("polkit.agent") }
   if motion_first or not style then motion_first = false return end

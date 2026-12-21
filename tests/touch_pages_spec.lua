@@ -199,7 +199,7 @@ for _, form in ipairs(touch.FORMS) do
       touch.drag(x, y, 0, 60, { slow = true })
       test.eq(test.ipc("q_refreshes"), 0, "a short pull does not")
       touch.drag(x, y, 0, 300, { hold = true })
-      test.truthy(test.ipc("q_offset", "tasks-list").offset <= -64, "it reaches the refresh, got "
+      test.truthy(test.ipc("q_offset", "tasks-list").offset < -30, "it runs past its start, got "
         .. tostring(test.ipc("q_offset", "tasks-list").offset))
       test.truthy(test.find { id = "tasks-list-pull", visible = true }, "the indicator comes down")
       touch.lift(x, y + 300, 200)

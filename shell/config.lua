@@ -623,4 +623,4 @@ local config = settings.open {
     battery = { limit = 0, adaptive = false, ready = 420 },
   },
 }
-return require("themes.motion_style").link(require("themes.ui_scale").link(config))
+return require("themes.appearance").link(require("themes.ui_scale").link(config))

@@ -13,8 +13,7 @@
 -- drag starts, `peeking(on)` as neighbours come on show and go.
 local morf=require("morf")
 local theme=require("theme")
-local motion=require("gesture_motion")
-local rubber=require("themes.rubber_band")
+local gesture=require("lib.kit.gesture")
 local M={}
 function M.new(spec)
   local p={}
@@ -22,8 +21,8 @@ function M.new(spec)
   local shown=spec.shown or spec.tab
   local slid=false
   local function peek(on) if spec.peeking then spec.peeking(on) end end
-  local axis=require("themes.drawer_axis").new {
-    node=spec.track,property="translate_x",name="eva.pager."..spec.id,
+  local axis=gesture.axis {
+    node=spec.track,property="translate_x",
     spring=spec.spring or theme.spring.spatial,instant=spec.instant,
     out=function() return false end,
     away=function() return -spec.offset(shown:get()) end,
@@ -43,7 +42,7 @@ function M.new(spec)
   function p.update(dx)
     if not held then return end
     held.dx=dx
-    held.at=rubber.between(held.x+dx,-spec.offset(spec.count),0)
+    held.at=gesture.between(held.x+dx,-spec.offset(spec.count),0)
     axis.drag(held.at)
   end
   --- Whether a finger brought on the selection the track rests on: asked once.
@@ -61,7 +60,7 @@ function M.new(spec)
         local distance=math.abs(at+spec.offset(i))
         if distance<closest then index,closest=i,distance end
       end
-      if motion.fling(held.dx,vx) then
+      if gesture.fling(held.dx,vx) then
         -- A reversal heads back to the page under the finger; it must not
         -- skip a whole page just because the drag began on another one.
         if vx<0 then

@@ -64,7 +64,9 @@ for _, form in ipairs(touch.FORMS) do
       local x, y, node = card()
       local start = node.x
       touch.drag(x, y, 40, 0, { hold = true })
-      test.near(test.get("notification-1").x, start + 40, 2)
+      -- Its middle follows: a skin may stretch it about there as it moves.
+      local held = test.get("notification-1")
+      test.near(held.x + held.width / 2, x + 40, 2)
       touch.lift(x + 40, y, 700)
       test.near(test.get("notification-1").x, start, 2)
       test.eq(#test.ipc("q_state").ids, 1)

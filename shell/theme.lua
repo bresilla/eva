@@ -27,21 +27,24 @@ do
     M.size = sized
   end
 end
--- Reduce motion lands everything at once, before anything is built to move.
-if require("themes.motion_style").reduced() then
-  require("themes.motion_landing").install()
+-- Reduced motion lands every motion at once (lib.kit.motion runs the
+-- engine's clock so), and bodies keep their shape.
+local motion = require("lib.kit.motion")
+if motion.style().reduced then
   for name in pairs(M.stretch or {}) do M.stretch[name] = false end
 end
--- Each named spring two ways: `theme.spring.spatial` for a behavior,
--- `theme.bounce.spatial` as a `duration` and `easing`.
+-- Each named spring two ways, bent by the motion style: `theme.spring.spatial`
+-- for a behavior, `theme.bounce.spatial` as a `duration` and `easing`.
 do
-  local spring = require("themes.spring")
-  local style = config.get("appearance.motion")
-  local speed = tonumber(config.get("appearance.speed")) or 1
   M.spring, M.bounce = {}, {}
   for name, raw in pairs(M.springs or {}) do
-    local styled = spring.styled(raw, style, speed)
-    M.spring[name], M.bounce[name] = spring.behavior(styled), spring.curve(styled)
+    local spring = motion.spring { stiffness = raw.stiffness, damping_ratio = raw.ratio }
+    M.spring[name], M.bounce[name] = spring, { duration = 1 }
+    if spring.kind == "spring" then
+      local path = { spring = { mass = spring.mass, stiffness = spring.stiffness, damping = spring.damping,
+        damping_ratio = spring.damping_ratio } }
+      M.bounce[name] = { duration = math.ceil(morf.easing.curve(path):duration()), easing = path }
+    end
   end
   local deform = tonumber(config.get("appearance.deform")) or 1
   for _, stretch in pairs(M.stretch or {}) do

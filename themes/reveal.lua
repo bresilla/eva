@@ -8,7 +8,7 @@ local M={LEAVE=170,SETTLE=34}
 M.MOTION={duration=M.LEAVE,easing="out_cubic"}
 
 local LEAD,STAGGER=180,35
-local parts,running={},{}
+local parts={}
 
 -- The file that says this output has arrived in this session.
 local function marker()
@@ -68,21 +68,14 @@ function M.opening(desk,left,border,reach)
   end
 end
 
---- Takes every part back to hidden at once, and brings them in again.
+--- Takes every part back to hidden at once, and brings them in again
+--- (the `arrive` verb).
 function M.replay()
   if session.restoring then return false end
-  for _,handle in ipairs(running) do handle:stop() end
-  running={}
   for _,part in ipairs(parts) do
-    local rest,steps=part.rest(),{}
-    for property,value in pairs(part.hidden()) do
-      part.node[property]=value
-      local step=timed(part.order,{})
-      step.node,step.property,step.to=part.node,property,rest[property]
-      steps[#steps+1]=step
-    end
-    running[#running+1]=morf.animation.play {{parallel=steps}}
+    for property,value in pairs(part.hidden()) do part.node[property]=value end
   end
+  require("lib.kit.motion").current().arrive(parts,{progress=1,lead=LEAD,stagger=STAGGER,release={velocity=0}})
   return true
 end
 

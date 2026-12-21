@@ -217,7 +217,7 @@ function M.make(widget, spec)
     end
     morf.effect("kit.drag.pull." .. ctl.id, function()
       if not t.active then return end
-      t.pull = require("themes.rubber_band").band(math.max(0, t.delta_y), REST * 3) / REST
+      t.pull = require("lib.kit.gesture").band(math.max(0, t.delta_y), REST * 3) / REST
     end, { owner = root })
   end
   if get(spec.mode) == "transfer" then

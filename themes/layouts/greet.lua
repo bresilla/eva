@@ -211,7 +211,7 @@ for index, p in ipairs(people) do
         if chosen() then return 1.12 end
         return (area and area.hovered) and 1.04 or 0.9
       end,
-      behavior = { scale = ui.spring { stiffness = 420, damping = 16 } },
+      behavior = { scale = require("lib.kit.motion").spring { stiffness = 420, damping = 16 } },
       (function()
         if skin.avatar then return skin.avatar(p, PEOPLE_AV, chosen, "greet-avatar-" .. index) end
         return ui.Item { anchors = { fill = true },

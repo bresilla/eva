@@ -19,7 +19,7 @@
 -- a scroll in an app is two fingers anywhere else. Three or more swipe anywhere,
 -- and pinch. Every finger must travel with the rest. `owned(x, y)`, if given, says
 -- where the shell keeps its own fingers: one or two starting there begin nothing.
-local motion = require("gesture_motion")
+local motion = require("lib.kit.gesture")
 
 local M = {
   BAND = 64,      -- How near an edge a finger lands to have started from it.

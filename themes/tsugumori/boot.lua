@@ -299,6 +299,8 @@ return function(theme)
       if not nodes then build() end
       if waiting then waiting:cancel() waiting = nil end
       if running then running:stop() running = nil end
+      -- Under reduced motion no pass plays.
+      if require("lib.kit.motion").style().reduced then hide() return end
       delay = delay or 0
       local w, h = size()
       if w < 4 or h < 4 then

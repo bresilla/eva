@@ -13,7 +13,7 @@ local ui = require("morf.ui")
 local unicase = require("lib.util.unicase")
 local theme = require("theme")
 local kit = require("kit")
-local rubber = require("themes.rubber_band")
+local gesture = require("lib.kit.gesture")
 local C = theme.color
 local S = theme.space
 local V = {}
@@ -591,7 +591,7 @@ function V.build(M)
           local room = math.max(0, list_height() - view_height())
           scroll_to(pan_from - dy)
           -- Past the end the list runs on elastically.
-          scroll:set(rubber.between(pan_from - dy, 0, room, S.xxl * 3))
+          scroll:set(gesture.between(pan_from - dy, 0, room, S.xxl * 3))
         else
           scroll:set(offset)
           coast(vy or 0)
@@ -616,13 +616,13 @@ function V.build(M)
         end
       end
     end
-    pages = require("themes.swipe_dismiss").new { id = "launcher.pages", node = results, axes = { x = true },
+    pages = require("themes.kit.swipe").new(results, { routed = true, axes = { x = true },
       ways = function() return { left = neighbour("left") ~= nil, right = neighbour("right") ~= nil } end,
       on_dismiss = function(way)
         M.choose_category(neighbour(way))
         pages.arrive(way)
       end,
-    }
+    })
 
     -- The row and column of the grid at a point of the surface: the tile's
     -- entry index and its place in the row.

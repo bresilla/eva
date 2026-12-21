@@ -3,7 +3,10 @@
 local test = morf.test
 local FRAME = 16
 local DRAWER = [[
-  if morf.env("TEST_REDUCED") == "1" then require("themes.motion_landing").install() end
+  if morf.env("TEST_REDUCED") == "1" then
+    require("themes").preferences.set("reduce_motion", true)
+    require("themes.appearance").follow()
+  end
   local ui = require("morf.ui")
   local drawer = require("drawer")
   local content = ui.Item { width = 320, height = 240 }
@@ -12,10 +15,12 @@ local DRAWER = [[
   ui.Item { width = 1280, height = 720, ui.Sdf { width = 1280, height = 720, d.shape }, d.panel }
   morf.ipc.open = d.set
 ]]
+-- Reduced motion is chosen in files of its own, which no other load reads.
 local function env(extra)
+  local files = (extra or {}).TEST_REDUCED == "1" and "/hud-reduced-" or "/hud-"
   local out = { EVA_STYLE = "tsugumori", EVA_DRY_RUN = "1",
-    EVA_APPEARANCE = morf.env("XDG_CACHE_HOME") .. "/hud-appearance.json",
-    EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. "/hud-settings.json" }
+    EVA_APPEARANCE = morf.env("XDG_CACHE_HOME") .. files .. "appearance.json",
+    EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. files .. "settings.json" }
   for k, v in pairs(extra or {}) do out[k] = v end
   return out
 end
@@ -239,7 +244,10 @@ end)
 local BOOT = { "drawer-sample-boot-trace", "drawer-sample-boot-scan", "drawer-sample-boot-register" }
 
 local CONTENT = [[
-  if morf.env("TEST_REDUCED") == "1" then require("themes.motion_landing").install() end
+  if morf.env("TEST_REDUCED") == "1" then
+    require("themes").preferences.set("reduce_motion", true)
+    require("themes.appearance").follow()
+  end
   local ui = require("morf.ui")
   local kit = require("kit")
   local drawer = require("drawer")

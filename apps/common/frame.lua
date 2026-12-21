@@ -42,8 +42,8 @@ end
 --- an edge does, the finger's Escape). Returns the surface.
 function M.overlay(spec)
   if spec.close then
-    local swipe = require("themes.swipe_dismiss").new { id = "overlay." .. spec.id, node = spec.root,
-      ways = { left = true, right = true, up = true, down = true }, on_dismiss = spec.close }
+    local swipe = require("themes.kit.swipe").new(spec.root, { routed = true,
+      ways = { left = true, right = true, up = true, down = true }, on_dismiss = spec.close })
     spec.root.on_edge_panned = function(_, ...) return swipe.on_panned(...) end
   end
   return morf.window.layer {

@@ -283,9 +283,9 @@ function M.make(spec)
   end
   -- A finger across the days brings the next month in behind it.
   local days
-  local swipe = require("themes.swipe_dismiss").new { id = id and ("calendar." .. id), node = stack,
+  local swipe = require("themes.kit.swipe").new(stack, { routed = true,
     ways = { left = true, right = true }, stays = true, distance = W / 5,
-    on_dismiss = function(way) step(way == "left" and 1 or -1) end }
+    on_dismiss = function(way) step(way == "left" and 1 or -1) end })
   days = ui.Item { y = HEAD + 4 + WEEK, width = W, height = GRID, on_panned = swipe.on_panned,
     ui.MouseArea { anchors = { fill = true }, z = -1 }, stack,
     shortcuts = { Left = arrow(-1), Right = arrow(1), Up = arrow(-7), Down = arrow(7),

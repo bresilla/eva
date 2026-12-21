@@ -1,8 +1,7 @@
 -- Direct manipulation uses surface displacement, never coordinates relative
 -- to the moving drawer. The theme's motion owns the panel: this only says
 -- where the finger is and what the release decided.
-local motion = require("gesture_motion")
-local rubber = require("themes.rubber_band")
+local gesture = require("lib.kit.gesture")
 local M = {}
 -- The most a pull moves a panel past where it stands open.
 local PAST_OPEN = 32
@@ -33,7 +32,7 @@ function M.attach(d, ctx, theme_motion)
     local origin = drag.from_tucked and tucked or drag.origin
     local at = origin + delta
     -- Past open it runs on elastically; past tucked there is nothing to see.
-    if at * tucked < 0 then at = rubber.band(at, PAST_OPEN) end
+    if at * tucked < 0 then at = gesture.band(at, PAST_OPEN) end
     drag.at = tucked > 0 and math.min(tucked, at) or math.max(tucked, at)
     theme_motion.drag(drag.at)
   end
@@ -48,7 +47,7 @@ function M.attach(d, ctx, theme_motion)
     local opening = progress >= 0.5
     if canceled then opening = drag.was_open
     elseif settled ~= nil then opening = settled
-    elseif motion.fling(drag.delta, opening_velocity) then
+    elseif gesture.fling(drag.delta, opening_velocity) then
       opening = opening_velocity > 0
     end
     if not canceled and opening ~= drag.was_open then require("haptics").fire("commit") end

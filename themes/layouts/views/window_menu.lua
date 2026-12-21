@@ -180,9 +180,8 @@ function V.build(model)
   box_children[#box_children + 1] = ui.MouseArea { anchors = { fill = true }, z = -1 }
   local box = ui.Item(box_children)
   -- Swiped any way it goes, following the finger.
-  local swipe = require("themes.swipe_dismiss").new { id = "window-menu", node = box,
-    ways = { left = true, right = true, up = true, down = true }, on_dismiss = model.close }
-  box.on_panned = swipe.on_panned
+  local swipe = require("themes.kit.swipe").new(box, {
+    ways = { left = true, right = true, up = true, down = true }, on_dismiss = model.close })
   morf.effect("eva.window-menu.swipe", function()
     if opened:get() then morf.time.timer(1, swipe.reset, false) end
   end, { owner = box })

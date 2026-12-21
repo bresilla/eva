@@ -228,7 +228,7 @@ return function(W, H, NAME)
           id = id, width = s(44), height = s(44), cursor = "pointer",
           on_clicked = function() control(action) end,
           scale = function() return (area and area.pressed) and 0.9 or 1 end,
-          behavior = { scale = ui.spring { stiffness = 700, damping = 18 } },
+          behavior = { scale = require("lib.kit.motion").spring { stiffness = 700, damping = 18 } },
           ui.Rect {
             anchors = { fill = true }, radius = s(22),
             color = function() return strong and C.primary or C.surfaceContainerHighest end,

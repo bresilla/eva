@@ -17,7 +17,9 @@ M.FIELDS = {
   mode = { field = "scheme" },
   font = { field = "font" },
   motion = { field = "motion" },
-  reduce_motion = { field = "reduce_motion", out = function(v) return v == true end },
+  speed = { field = "speed" },
+  reduce_motion = { field = "reduce_motion", into = function(v) return v == true or "auto" end,
+    out = function(v) return v == true end },
   density = { field = "density", into = function(v) return DENSITY_IN[v] or v end,
     out = function(v) return DENSITY_OUT[v] or v end },
   corners = { field = "corners" },
@@ -54,6 +56,7 @@ function M.wrap(own, known)
     local map = M.FIELDS[key]
     if ok and map and (key ~= "theme" or known(value)) then
       save(appearance, { [map.field] = (map.into or same)(value) })
+      M.follow()
     end
     return ok, why
   end
@@ -90,6 +93,66 @@ function M.share(values)
     if map then out[map.field] = (map.into or same)(value) end
   end
   return require("themes.ui_scale").share(out)
+end
+
+-- How things move, in morf's appearance: lib.kit.motion applies it to
+-- every motion of the process.
+local MOTION = { "motion", "speed", "reduce_motion" }
+
+--- Puts how things move as `own` (eva's settings, kept for later calls)
+--- has it in this process's appearance: each field no morf file states,
+--- and every field where the file is not shared.
+function M.follow(own)
+  M.own = own or M.own
+  local appearance = M.shared()
+  if not appearance or not M.own then return end
+  local fields = {}
+  for _, key in ipairs(MOTION) do
+    local map = M.FIELDS[key]
+    appearance.clear(map.field)
+    local value = M.own.get(key)
+    if value ~= nil and (not M.on or not appearance.stated(map.field)) then
+      fields[map.field] = (map.into or same)(value)
+    end
+  end
+  if next(fields) then appearance.override(fields) end
+end
+
+-- The shell's settings and their names in the shared file.
+local LINKED = { ["appearance.motion"] = "motion", ["appearance.reduce_motion"] = "reduce_motion",
+  ["appearance.speed"] = "speed", ["appearance.density"] = "density", ["appearance.corners"] = "corners" }
+
+--- Links the shell's settings (`config`) to the shared file, bringing a
+--- value set before it existed across once.
+function M.link(config)
+  local preferences = require("themes").preferences
+  local get, set, reset = config.get, config.set, config.reset
+  for key, name in pairs(LINKED) do
+    local old, default = get(key), config.defaults.appearance[name]
+    if old ~= default and preferences.get(name) == default then preferences.set(name, old) end
+  end
+  config.get = function(key)
+    local name = LINKED[key]
+    if name then return preferences.get(name) end
+    return get(key)
+  end
+  config.set = function(key, value)
+    local name = LINKED[key]
+    if not name then return set(key, value) end
+    local ok, why = preferences.set(name, value)
+    if ok then
+      preferences.flush()
+      M.share { [name] = value }
+      M.follow()
+    end
+    return ok, why
+  end
+  config.reset = function(key)
+    if LINKED[key] then return config.set(key, config.defaults.appearance[LINKED[key]]) end
+    return reset(key)
+  end
+  M.follow()
+  return config
 end
 
 --- Brings each choice eva's own file holds across to morf's once, where no

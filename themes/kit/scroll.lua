@@ -26,8 +26,66 @@
 -- `spec.glide(x, y)`, which eases there.
 local ui = require("morf.ui")
 local control = require("lib.kit.control")
+local gesture = require("lib.kit.gesture")
 
 local M = {}
+
+-- Every view pulled past its end, to find the larger one around a pull.
+local pulled = setmetatable({}, { __mode = "k" })
+
+local function covers(flick, x, y)
+  local left, top = flick.layout_x or 0, flick.layout_y or 0
+  return x >= left and x < left + (flick.layout_width or 0) and y >= top and y < top + (flick.layout_height or 0)
+end
+
+local function area(flick) return (flick.layout_width or 0) * (flick.layout_height or 0) end
+
+-- Whether a larger view under the point still has room the way `along` drags.
+local function enclosed(own, along, x, y)
+  for other in pairs(pulled) do
+    if other ~= own and other.sideways == own.sideways and covers(other.flick, x, y)
+      and area(other.flick) >= area(own.flick) then
+      local at = other.flick[other.property] or 0
+      if along > 0 and at > 0.5 then return true end
+      if along < 0 and at < other.room() - 0.5 then return true end
+    end
+  end
+  return false
+end
+
+--- The `on_panned` of a node holding `spec.flick`, pulled past its ends
+--- (lib.kit.gesture's `overscroll`, same `spec`), leaving a pull that
+--- shuts a panel to the panel and one a larger view around it can still
+--- scroll to that view; a refresh is felt.
+function M.overscroll(spec)
+  local own = { flick = spec.flick, room = spec.room, sideways = spec.sideways == true,
+    property = spec.sideways and "content_x" or "content_y" }
+  pulled[own] = true
+  local refresh = spec.on_refresh
+  local held = {}
+  for key, value in pairs(spec) do held[key] = value end
+  if refresh then
+    held.on_refresh = function(done)
+      local haptics = package.loaded.haptics
+      if haptics then haptics.fire("commit") end
+      refresh(done)
+    end
+  end
+  local pan = gesture.overscroll({}, held).on_panned
+  return function(phase, dx, dy, vx, vy, x, y)
+    if phase == "begin" and x and y then
+      local along, across = dy, dx
+      if own.sideways then along, across = dx, dy end
+      if math.abs(along) > math.abs(across) then
+        local way = own.sideways and (dx < 0 and "left" or "right") or (dy < 0 and "up" or "down")
+        local panels = package.loaded.phone_gestures
+        if panels and panels.pulls_shut(way, x, y) then return false end
+        if enclosed(own, along, x, y) then return false end
+      end
+    end
+    return pan(phase, dx, dy, vx, vy, x, y)
+  end
+end
 
 local CONTROL = { x = true, y = true, z = true, anchors = true, visible = true, opacity = true, layout = true,
   width = true, height = true }
@@ -126,18 +184,18 @@ function M.make(widget, spec)
   local indicator, pull
   if spec.on_refresh then
     indicator, pull = require("themes.kit.drag").make("pull_to_refresh", { id = spec.id and spec.id .. "-pull",
-      anchors = { fill = true }, focus_policy = "none", pull_distance = require("themes.overscroll").REST })
+      anchors = { fill = true }, focus_policy = "none", pull_distance = gesture.REST })
     -- There only while it shows: at rest the list under it takes the presses.
     indicator.visible = function() return pull.refreshing or (pull.pull or 0) > 0.02 end
     children[2] = indicator
   end
-  control_props.on_panned = require("themes.overscroll").new { flick = flick, sideways = sideways,
+  control_props.on_panned = M.overscroll { flick = flick, sideways = sideways,
     on_refresh = spec.on_refresh,
     on_pull = pull and function(fraction, refreshing) pull.pull, pull.refreshing = fraction, refreshing end,
     room = function()
       if sideways then return (t and t.content_width or 0) - (flick.layout_width or 0) end
       return (t and t.content_height or 0) - (flick.layout_height or 0)
-    end }.on_panned
+    end }
   local root, ctl
   root, t, ctl = control.make("Scroll", widget, settings, { children = children, props = control_props,
     state = { loading = false } })

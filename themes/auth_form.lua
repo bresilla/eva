@@ -15,7 +15,7 @@ function M.password(ctx)
   end
   return ui.Item {id=ctx.prefix.."-field",width=W,height=H,
     translate_x=function() return ctx.shake:get()==1 and s(8) or 0 end,
-    behavior={translate_x=ui.spring {stiffness=900,damping=9}},
+    behavior={translate_x=require("lib.kit.motion").spring {stiffness=900,damping=9}},
     ui.Rect {id=ctx.prefix.."-field-surface",anchors={fill=true},radius=s(16),
       color=function() return C.surfaceContainerHighest end,
       border_width=function() return ctx.bad:get() and s(2) or 0 end,

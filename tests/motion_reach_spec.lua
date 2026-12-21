@@ -6,23 +6,13 @@ local test = morf.test
 
 local PROBE = [[
   local ui = require("morf.ui")
-  local before = ui.spring
-  local motion = require("themes.motion_style")
-  local spy = {}
-  ui.spring = function(spec)
-    spy[#spy + 1] = spec.damping
-    return before(spec)
-  end
-  motion.install()
-  morf.ipc.m_style = function() return motion.style() end
-  morf.ipc.m_reduced = function() return motion.reduced() end
-  morf.ipc.m_damping = function()
-    spy = {}
-    ui.spring { stiffness = 400, damping = 20 }
-    return spy[1]
-  end
+  require("themes")
+  local motion = require("lib.kit.motion")
+  morf.ipc.m_style = function() return motion.style().preset end
+  morf.ipc.m_reduced = function() return motion.style().reduced end
+  morf.ipc.m_damping = function() return motion.styled { stiffness = 400, damping = 20 }.damping end
   morf.ipc.m_lands = function()
-    local spring = ui.spring { stiffness = 400, damping = 20 }
+    local spring = motion.spring { stiffness = 400, damping = 20 }
     return type(spring) == "table" and spring.duration
   end
   return ui.Item { width = 10, height = 10 }

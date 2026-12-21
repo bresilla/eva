@@ -159,11 +159,11 @@ function V.build(model)
       end,
       clock_view(), widget_view, world_view, alarm_view } }
   local swipe
-  swipe = require("themes.swipe_dismiss").new { id = "standby", node = views, ways = { left = true, right = true },
+  swipe = require("themes.kit.swipe").new(views, { routed = true, ways = { left = true, right = true },
     distance = SWIPE, on_dismiss = function(way)
       model.step(way == "left" and 1 or -1)
       swipe.arrive(way)
-    end }
+    end })
   local moved = false
   local root = ui.Rect { id = "standby", anchors = { fill = true }, color = "#000000",
     views,

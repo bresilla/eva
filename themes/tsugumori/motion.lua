@@ -258,8 +258,8 @@ return function(theme)
     -- choreography: closing covers, then withdraws.
     local out = morf.signal(id .. ".out", d.open:get())
     local arrive
-    local axis = require("themes.drawer_axis").new {
-      node = panel, property = ctx.floating and "translate_x" or ctx.axis, name = id,
+    local axis = require("lib.kit.gesture").axis {
+      node = panel, property = ctx.floating and "translate_x" or ctx.axis,
       spring = theme.spring.drawer, away = tucked,
       out = function() return out:get() end,
       landed = function()

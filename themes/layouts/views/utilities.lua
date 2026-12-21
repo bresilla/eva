@@ -472,7 +472,7 @@ function M.page(w, h)
   }
   -- showing under the finger; let go early, it stays. Further in, a sideways
   -- drag is the panel's, for its tabs.
-  local gesture = require("gesture_motion")
+  local gesture = require("lib.kit.gesture")
   local COMMIT = .35
   local pulling
   holder.on_panned = function(phase, dx, dy, vx, _, start_x)

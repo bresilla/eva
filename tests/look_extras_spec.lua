@@ -15,7 +15,7 @@ local SOURCE = [[
   morf.ipc.x_set = function(key, value) return config.set(key, value) end
   morf.ipc.x_get = function(key) return config.get(key) end
   morf.ipc.x_stretch = function() return theme.stretch and theme.stretch.drawer and theme.stretch.drawer.scale end
-  morf.ipc.x_stiffness = function(name) return theme.bounce[name].duration end
+  morf.ipc.x_rate = function() return require("lib.kit.motion").style().rate end
 ]]
 
 -- Stands in for the desktop's settings portal, which no spec has.
@@ -87,7 +87,7 @@ end)
 test.describe("what the desktop says", function()
   test.it("lands everything when the desktop asks for less motion", function()
     load { source = desktop_says("dark", nil, true) .. [[
-      morf.ipc.x_reduced = function() return require("themes.motion_style").reduced() end
+      morf.ipc.x_reduced = function() return require("lib.kit.motion").style().reduced end
     ]] }
     test.truthy(test.ipc("x_reduced"))
   end)
@@ -96,9 +96,9 @@ end)
 test.describe("how things move", function()
   test.it("quickens with the speed", function()
     load { settings = { appearance = { speed = 1 } } }
-    local usual = test.ipc("x_stiffness", "spatial")
+    local usual = test.ipc("x_rate")
     load { settings = { appearance = { speed = 1.5 } } }
-    test.truthy(test.ipc("x_stiffness", "spatial") < usual, "it is no quicker")
+    test.truthy(test.ipc("x_rate") > usual, "it is no quicker")
   end)
 
   test.it("deforms by the setting, down to rigid", function()

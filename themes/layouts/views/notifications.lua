@@ -300,7 +300,7 @@ function V.build(M)
       on_touch_pressed = function() swipe.touched() end,
       on_dragged = function(sx, sy) swipe.drag(sx, sy) end,
       on_released = function() swiped = swipe.release() end,
-      on_swiped = function(direction) if swiped and not sent then swipe.fling(direction) end end,
+      on_swiped = function(direction) if swiped and not sent and ways()[direction] then swipe.dismiss(direction) end end,
       -- A left click runs the sender's default or dismisses -- unless it ended
       -- a swipe. On a latched card it shuts the latch. A long press opens the tools.
       on_clicked = function(_, _, _, _, button)
@@ -326,8 +326,7 @@ function V.build(M)
       expand_area, tools_area,
     }
     card.stretch = kit.STRETCH
-    swipe = require("themes.swipe_dismiss").new {
-      id = "notification." .. i, node = card, ways = ways, axes = { x = true, y = true },
+    swipe = require("themes.kit.swipe").new(card, { ways = ways, axes = { x = true, y = true },
       reveal = { left = REVEAL }, distance = function(way) return way == "left" and REVEAL + 72 or 72 end,
       extent = function() return CARD_W end,
       on_dismiss = function(way) swiped, sent = true, true M.dismiss_at(i, way) end,
@@ -340,8 +339,7 @@ function V.build(M)
           if swipe.opened() then swipe.shut() end
         end, false)
       end,
-    }
-    card.on_panned = swipe.on_panned
+    })
     -- Two fingers spreading open a card, closing shut it.
     card.on_pinched = function(scale, phase)
       local x = n()

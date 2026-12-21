@@ -659,13 +659,13 @@ M.drawer = drawer.new {
   -- Escape is the launcher's own: it backs out of a menu first.
   close_policy = "outside",
 }
-M.swipe = require("themes.swipe_dismiss").new {
-  id = "launcher", node = M.drawer.panel, axes = { x = true, y = true },
+M.swipe = require("themes.kit.swipe").new(M.drawer.panel, {
+  routed = true, axes = { x = true, y = true },
   ways = function()
     return { down = true, [require("menus").source:get() == "web" and "right" or "left"] = true }
   end,
   on_dismiss = function() M.drawer.set(false) end,
-}
+})
 morf.effect("eva.launcher.swipe", function()
   if M.drawer.open:get() then morf.time.timer(1, M.swipe.reset, false) end
 end)

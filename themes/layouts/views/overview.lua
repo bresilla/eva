@@ -353,13 +353,12 @@ function V.build(model)
   local dim = kit.surface { id = "overview-dim", anchors = { fill = true },
     color = function() return C.surface:alpha(.78) end,
     opacity = function() return pull:get() end, behavior = { opacity = fade } }
-  local stepper = require("gesture_motion")
+  local gesture = require("lib.kit.gesture")
   local running
   local function rest_at(target, velocity)
     if running then running:stop() end
-    local step = model.card_box(2).x - model.card_box(1).x
-    running = morf.animation.play { stepper.step(track, "translate_x", target, velocity, step),
-      on_finished = function() running = nil end }
+    running = gesture.pose(track, { translate_x = target },
+      gesture.release(track.translate_x or 0, target, velocity, function() running = nil end), spatial)
     model.scrolled:set(target)
   end
   local function row_limit()
@@ -437,7 +436,7 @@ function V.build(model)
     end
     local limit, step = row_limit()
     if phase == "update" then
-      track.translate_x = require("themes.rubber_band").between(origin + dx, limit, 0)
+      track.translate_x = gesture.between(origin + dx, limit, 0)
     else
       local throw = origin + dx + (vx or 0) * .15
       rest_at(math.max(limit, math.min(0, math.floor(throw / step + .5) * step)), vx)

@@ -15,8 +15,8 @@ return function(theme)
   local function slide(ctx)
     local panel, content, d = ctx.panel, ctx.spec.content, ctx.drawer
     local axis
-    axis = require("themes.drawer_axis").new {
-      node = panel, property = ctx.axis, name = "eva.drawer." .. d.name,
+    axis = require("lib.kit.gesture").axis {
+      node = panel, property = ctx.axis,
       spring = theme.spring.drawer, away = ctx.tucked,
       out = function() return d.open:get() end,
       landed = function() panel.visible = d.open:get() end,

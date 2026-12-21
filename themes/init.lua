@@ -6,7 +6,7 @@ local root = morf.env("XDG_CONFIG_HOME") or (morf.fs.home() .. "/.config")
 -- greeter has no personal settings; a user's explicit preference still wins.
 local defaults = { theme = "material", font = "", mode = "auto",
   -- How things move, for the lock, the greeter and the tools as for the shell.
-  motion = "balanced", reduce_motion = false,
+  motion = "balanced", speed = 1, reduce_motion = false,
   -- How tight the spacing is and how round the corners, in every theme.
   density = "normal", corners = 1 }
 do
@@ -73,6 +73,7 @@ if personal and not morf.env("MORF_APPEARANCE") then shared.migrate(own, known) 
 shared.on = personal or morf.env("MORF_APPEARANCE") ~= nil
 local preferences = shared.on and shared.wrap(own, known) or own
 M.preferences = preferences
+shared.follow(own)
 local session = require("themes.session")
 M.font = session.font
 if M.font == nil then M.font = preferences.get("font") end
@@ -86,6 +87,25 @@ if M.refused then
   requested = "material"
 end
 M.current = M.load(requested)
+--- The kit of a process with no shell theme (the lock, the greeter): the
+--- theme's skin package, under eva's own themes in the scheme `colors`
+--- (`morf.theme` roles, as the shell's `theme.color`; `strong()`, full
+--- strength text), installed as `kit`.
+function M.kit(colors, strong)
+  local packages = require("lib.kit.skin_package")
+  local options = { use = false }
+  if M.current.own then
+    local loaded = packages.load(M.current.skin)
+    options.P = require("themes.desk.colours")({ color = colors }, loaded and loaded.tokens, strong)
+  end
+  local made = packages.make(M.current.skin, options)
+  local skin = require("lib.kit.skin")
+  skin.define(M.current.id, { skins = made.skins, motion = made.package.motion })
+  skin.use(M.current.id)
+  package.loaded.kit = made
+  return made
+end
+
 --- Every theme that can be chosen, `{ id, name }`: eva's own, then each
 --- morf skin package of another id that this engine can draw.
 function M.list()

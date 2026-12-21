@@ -1,5 +1,7 @@
--- Words that turn into the next ones: the text itself is always the truth, the
--- outline melts in from the old words, and at rest no morph is left behind.
+-- Words that turn into the next ones, as the skin's `text_morph` verb has
+-- them: under Material the text itself is always the truth and the outline
+-- melts in from the old words; under Tsugumori they decode into the new
+-- ones; at rest no morph is left behind.
 local test = morf.test
 
 local HOST = [[
@@ -43,6 +45,18 @@ for _, style in ipairs { "material", "tsugumori" } do
       test.near(rest.progress, 0, 0.0001)
       test.eq(rest.text, "12:04")
     end)
+
+    if style == "tsugumori" then
+      test.it("decodes into the new words", function()
+        load(style)
+        test.ipc("say", "12:05")
+        test.advance(1000)
+        test.eq(test.ipc("morph", "words").text, "12:05")
+        test.eq(test.get("plain").text, "12:05")
+        test.eq(#test.logs("error"), 0)
+      end)
+      return
+    end
 
     test.it("stands at the new words at once and melts in from the old", function()
       load(style)

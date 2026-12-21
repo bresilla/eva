@@ -343,7 +343,7 @@ function V.build(model)
     })
     -- Swiped toward the edge it swells from, or any way where it floats, it
     -- goes. A meter keeps the drag along it; a pill has none.
-    local swipe = require("themes.swipe_dismiss").new { id = "levels." .. i, node = panel, axes = { x = true, y = true },
+    local swipe = require("themes.kit.swipe").new(panel, { axes = { x = true, y = true },
       ways = function()
         local edge = place().edge
         if not edge then return { left = true, right = true, up = true, down = true } end
@@ -353,8 +353,7 @@ function V.build(model)
         return ways
       end,
       on_dismiss = function() model.dismiss(i) end,
-    }
-    panel.on_panned = swipe.on_panned
+    })
     morf.effect(name .. ".swipe", function() if gone() then morf.time.timer(1, swipe.reset, false) end end, { owner = panel })
     local function body_x() return place().body_x end
     local function body_y() return place().body_y end

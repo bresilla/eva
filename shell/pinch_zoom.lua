@@ -11,7 +11,7 @@
 local morf = require("morf")
 local ui = require("morf.ui")
 local theme = require("theme")
-local rubber = require("themes.rubber_band")
+local gesture = require("lib.kit.gesture")
 local M = {}
 
 -- How far a zoom runs past its limits, and a double tap's.
@@ -55,7 +55,7 @@ function M.attach(spec)
         if spec.on_start then spec.on_start() end
       end
       local cx, cy = middle()
-      local at = rubber.between(from.scale * scale, 1, most, PAST)
+      local at = gesture.between(from.scale * scale, 1, most, PAST)
       local k = at / from.scale
       z.scale = at
       z.x = (x - cx) - (from.mx - from.x) * k
@@ -79,7 +79,7 @@ function M.attach(spec)
       if not grip then return end
       local rx, ry = reach(z.scale)
       if phase == "update" then
-        z.x, z.y = rubber.between(grip.x + dx, -rx, rx), rubber.between(grip.y + dy, -ry, ry)
+        z.x, z.y = gesture.between(grip.x + dx, -rx, rx), gesture.between(grip.y + dy, -ry, ry)
         shown()
       else
         grip = nil
