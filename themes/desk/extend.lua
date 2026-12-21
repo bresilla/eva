@@ -37,7 +37,11 @@ return function(theme, kit)
       if not ok then error(node, 0) end
       node.color = function() return role(1) end
       node.gradient = function() return {} end
-      node.radius = round((spec.size or 32) / 2)
+      node.radius = function()
+        local size = spec.size
+        if type(size) == "function" then size = size() end
+        return round((size or 32) / 2)
+      end
       return node
     end
   end
