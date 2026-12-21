@@ -1038,7 +1038,7 @@ Under eva's own two the package paints in the wallpaper's scheme
 - A name the scheme has none of is the package's own palette's.
 
 The package's controls and display widgets draw in those colours, and an
-avatar takes the container pair its name hashes to, in the theme's corners.
+avatar takes the container pair its name hashes to, cut by the package's corners.
 `tests/kit_contract_spec.lua` holds both themes to the contract and checks
 that the colours follow a new scheme.
 

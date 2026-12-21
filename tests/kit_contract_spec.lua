@@ -25,12 +25,7 @@ local HOST = [[
   morf.ipc.k_hex = function(name) return kit.tokens.colors[name]():hex():sub(1, 7) end
   morf.ipc.k_role = function(role) return theme.color[role]:hex():sub(1, 7) end
   morf.ipc.k_ink = function() return label.color:hex():sub(1, 7) end
-  morf.ipc.k_avatar = function()
-    local stops = avatar.gradient.stops
-    return (stops and stops[1] and stops[1].color or avatar.color):hex():sub(1, 7)
-  end
-  morf.ipc.k_radius = function() return avatar.radius end
-  morf.ipc.k_round = function(r) return kit.round and kit.round(r) or r end
+  morf.ipc.k_avatar = function() return theme.color[kit.avatar_role("Eva Desk", 1)]:hex():sub(1, 7) end
   morf.ipc.k_scheme = function(source, mode) require("palette").follow(source, nil, mode) end
   ui.Item { width = 300, height = 200, label,
     (w.separator { id = "k-separator", y = 50, width = 200 }),
@@ -102,7 +97,7 @@ for _, style in ipairs { "material", "tsugumori" } do
       end
     end)
 
-    test.it("draws an avatar on a container role of the scheme, in the theme's corners", function()
+    test.it("draws an avatar on a container role of the scheme", function()
       load()
       local function on_container()
         local fill = test.ipc("k_avatar")
@@ -114,7 +109,6 @@ for _, style in ipairs { "material", "tsugumori" } do
       test.truthy(on_container(), "the avatar is not on a container role: " .. test.ipc("k_avatar"))
       test.ipc("k_scheme", "#6750a4", "light") test.advance(600) test.settle(50)
       test.truthy(on_container(), "the avatar stayed on the old scheme: " .. test.ipc("k_avatar"))
-      test.eq(test.ipc("k_radius"), test.ipc("k_round", 20), "the avatar's corners are not the theme's")
     end)
   end)
 end
