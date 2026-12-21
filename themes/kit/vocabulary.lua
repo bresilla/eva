@@ -61,7 +61,7 @@ M.ALIAS = {
   scroll_view = { "scrolled_window" }, scroll_area = { "scrolled_window" },
   list = { "list_view" }, virtual_list = { "list_view" }, file_list = { "list_view" }, boxed_list = { "list_box" },
   data_table = { "column_view" }, tree_table = { "column_view" }, tree_view = { "tree_expander" },
-  accordion = { "expander" }, collapsible_header = { "expander" }, collapsible_section = { "expander" },
+  collapsible_header = { "expander" }, collapsible_section = { "expander" },
   details = { "expander" }, show_more = { "expander" }, collapsible_card = { "expander" }, fold_out = { "expander" },
   tree_node = { "tree_expander" }, split_pane = { "paned" }, tab_pages = { "tab_view" },
 }
@@ -156,9 +156,7 @@ end
 --- draws itself to the theme's own drawing (the keyboard's ring alone), with
 --- no disabled fade; one of eva's names to morf's widget of its kind with
 --- the variant it adds (`ALIAS`, eva's name kept as `named`); the rest to
---- the package's archetype drawing. One of eva's widgets named as a
---- composite of morf's (which draws itself, leaving its drawing empty) has
---- the theme's own drawing where the theme has one.
+--- the package's archetype drawing.
 function M.glue(material)
   local group = archetypes()
   return function(S)
@@ -180,10 +178,6 @@ function M.glue(material)
           return slots(package or own, archetype, t, spec, node, send)
         end
       end
-    end
-    for _, composite in ipairs(require("lib.kit.contract").composites()) do
-      local name = composite.name
-      if group[name] and material[name] ~= nil then S[name] = material[name] end
     end
   end
 end
