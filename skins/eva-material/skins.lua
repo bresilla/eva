@@ -5,6 +5,7 @@
 -- The package draws every other control.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 
 return function(theme, M)
   local S = {}
@@ -18,9 +19,9 @@ return function(theme, M)
   -- function) -- most never are.
   local function ring(t, radius)
     return function()
-      return ui.Rect { anchors = { fill = true, margins = 1 }, z = 50, color = "transparent", radius = radius,
-        border_width = 2, border_color = function() return C().secondary end,
-        visible = function() return t.visual_focus end }
+      return draw.surface { anchors = { fill = true, margins = 1 }, z = 50, radius = radius, fill = "transparent",
+        focus = function() return t.visual_focus == true end, focus_width = 2,
+        focus_color = function() return C().secondary end }
     end
   end
 
@@ -121,12 +122,12 @@ return function(theme, M)
           behavior = { color = { duration = theme.duration.small } } }
         if i == #list then follow() end
         return ui.Item { anchors = { fill = true },
-          ui.Rect { anchors = { fill = true, top_margin = growing and 6 or 2, bottom_margin = growing and 1 or 2 },
+          draw.surface { anchors = { fill = true, top_margin = growing and 6 or 2, bottom_margin = growing and 1 or 2 },
             radius = 10,
-            color = function() return s.hovered() and C().onSurface:alpha(0.06) or C().onSurface:alpha(0) end,
-            border_width = function() return t.visual_focus and s.current() and 2 or 0 end,
-            border_color = function() return C().secondary end,
-            behavior = { color = { duration = theme.duration.small } } },
+            fill = function() return s.hovered() and C().onSurface:alpha(0.06) or C().onSurface:alpha(0) end,
+            fill_motion = { duration = theme.duration.small },
+            focus = function() return t.visual_focus and s.current() end, focus_width = 2,
+            focus_color = function() return C().secondary end },
           ui.Column { anchors = { horizontal_center = true },
             y = spec.icons_only and math.floor((H - 8 - 28) / 2) or growing and 8 or 6, gap = growing and 4 or 3,
             align = "center",

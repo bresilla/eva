@@ -2,9 +2,10 @@
 -- read while its page is hidden; reopening establishes a fresh baseline.
 local morf=require("morf")
 local ui=require("morf.ui")
+local draw=require("lib.kit.draw")
 return function(theme)
   return function(host,id,spec)
-    local mark=ui.Rect {id=id.."-change-flash",x=spec.x,y=spec.y,
+    local mark=draw.flat {id=id.."-change-flash",x=spec.x,y=spec.y,
       width=3,height=spec.height or 22,color=function() return theme.color.secondary end,
       opacity=0}
     ui.reparent(mark,host)

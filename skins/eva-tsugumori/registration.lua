@@ -2,6 +2,7 @@
 -- receiving input, scheduling idle work or interpreting authentication replies.
 local morf=require("morf")
 local ui=require("morf.ui")
+local draw=require("lib.kit.draw")
 return function(theme)
   return function(host,id)
     local marks={}
@@ -12,7 +13,7 @@ return function(theme)
         fill_color=function() return theme.color.secondary end}
       ui.reparent(marks[i],host)
     end
-    local edge=ui.Rect {id=id.."-result-edge",z=105,width=3,
+    local edge=draw.flat {id=id.."-result-edge",z=105,width=3,
       anchors={left=true,top=true,bottom=true},opacity=0,
       color=function() return theme.color.primary end}
     ui.reparent(edge,host)
@@ -53,7 +54,7 @@ return function(theme)
       end
       if kind=="arrival" then
         if not flash then
-          flash=ui.Rect {id=id.."-header-flash",z=104,height=34,
+          flash=draw.flat {id=id.."-header-flash",z=104,height=34,
             anchors={left=true,right=true,top=true},opacity=0,visible=false,
             color=function() return theme.color.primary end}
           ui.reparent(flash,host)

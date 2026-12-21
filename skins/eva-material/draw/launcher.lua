@@ -64,7 +64,7 @@ return function(S, _, draw, look)
       anchors = { left = true, right = true, left_margin = pad, right_margin = pad }, y = function() return t.field_y end,
       height = h,
       draw.surface { anchors = { fill = true }, radius = look.round(h / 2), fill = function() return C.surfaceContainerHigh end },
-      ui.Rect { anchors = { left = true, right = true, bottom = true, left_margin = rail, right_margin = rail },
+      draw.flat { anchors = { left = true, right = true, bottom = true, left_margin = rail, right_margin = rail },
         height = 2, color = function() return C.primary end,
         opacity = function() return has_query() and 1 or 0 end,
         behavior = { opacity = { duration = theme.duration.small } } },

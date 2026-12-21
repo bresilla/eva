@@ -3,6 +3,7 @@
 -- No clock uniform: after the presentation completes this shader is idle.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local M = {}
 function M.ramp(p, a, b)
   local x = math.max(0, math.min(1, (p - a) / (b - a)))
@@ -163,7 +164,7 @@ morf.shader.define("tsugumori-phase", {
 })
 function M.field(C, progress, props, count)
   props.shader = "tsugumori-phase"
-  local node = ui.Rect(props)
+  local node = draw.flat(props)
   local function update()
     local a, b = C.primary, C.outline
     morf.shader.data(node,"state",{progress(),a.r,a.g,a.b,b.r,b.g,b.b,count and 1 or 0,count and count() or 0,node.width,node.height})

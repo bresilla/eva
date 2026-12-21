@@ -4,6 +4,7 @@
 -- whole from the Futuristic theme's instruments.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local registry = require("skins.eva-tsugumori.marks")
 
 return function(theme, kit)
@@ -68,14 +69,14 @@ return function(theme, kit)
     }
     -- The needle: a bright bar across the arc at its head.
     local needle = ui.Item { anchors = { fill = true }, rotation = angle, behavior = { rotation = settle() },
-      ui.Rect { x = c - 1.5, y = c - r1, width = 3, height = r1 - (r2 - thick / 2) + 1,
+      draw.flat { x = c - 1.5, y = c - r1, width = 3, height = r1 - (r2 - thick / 2) + 1,
         color = function() return C.onSurface end },
     }
     node[#node + 1] = needle
     -- End stops of the sweep.
     for _, at in ipairs { from, from + sweep } do
       node[#node + 1] = ui.Item { anchors = { fill = true }, rotation = at,
-        ui.Rect { x = c - 1, y = c - r0, width = 2, height = r0 - r3, color = line("mark", color) } }
+        draw.flat { x = c - 1, y = c - r0, width = 2, height = r0 - r3, color = line("mark", color) } }
     end
     local text = spec.text or function() return ("%d%%"):format(math.floor(v() * 100 + .5)) end
     -- The reading fits inside the inner hairline whatever size is asked for:

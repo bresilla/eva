@@ -3,6 +3,7 @@
 -- view and then rests (finite: nothing animates at rest).
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local unicase = require("lib.util.unicase")
 local symbols = { "!", "<", ">", "-", "_", "/", "[", "]", "{", "}", "=", "+", "*", "^", "?", "#" }
 return function(theme, kit, props)
@@ -44,7 +45,7 @@ return function(theme, kit, props)
   local title = label("-text", props.color or function() return C.primary end)
   -- Uppercase letter ink sits above the line box's midpoint because that
   -- box also reserves space for descenders. Raise the pip optically.
-  local pip = ui.Rect { id = id .. "-light", x = function()
+  local pip = draw.flat { id = id .. "-light", x = function()
       if not measure then return 0 end
       local spare=math.max(0,available()-(measure.layout_width or available()))
       return alignment=="center" and spare/2 or spare

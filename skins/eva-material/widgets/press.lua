@@ -3,6 +3,7 @@
 -- archetype's.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 
 return function(S, theme, M)
   local function C() return theme.color end
@@ -28,9 +29,9 @@ return function(S, theme, M)
   -- The keyboard's ring: a 2 px secondary outline inside the edge.
   local function ring(t, radius)
     return function()
-      return ui.Rect { anchors = { fill = true, margins = 1 }, z = 50, color = "transparent", radius = radius,
-        border_width = 2, border_color = function() return C().secondary end,
-        visible = function() return t.visual_focus end }
+      return draw.surface { anchors = { fill = true, margins = 1 }, z = 50, radius = radius, fill = "transparent",
+        focus = function() return t.visual_focus == true end, focus_width = 2,
+        focus_color = function() return C().secondary end }
     end
   end
 
@@ -85,11 +86,11 @@ return function(S, theme, M)
     local r = (pos == nil or pos == "last") and function() return H(t) / 2 end or 0
     local function ink() return t.checked and C().onSecondaryContainer or C().onSurface end
     return full {
-      background = ui.Rect { anchors = { fill = true, left_margin = (pos == "middle" or pos == "last") and -1 or 0 },
-        top_left_radius = l, bottom_left_radius = l, top_right_radius = r, bottom_right_radius = r,
-        color = layer(t, function() return t.checked and C().secondaryContainer or C().surface end, ink),
-        border_width = 1, border_color = function() return C().outline end,
-        behavior = { color = fade() } },
+      background = draw.surface { anchors = { fill = true, left_margin = (pos == "middle" or pos == "last") and -1 or 0 },
+        radius = { l, r, r, l },
+        fill = layer(t, function() return t.checked and C().secondaryContainer or C().surface end, ink),
+        border = { width = 1, color = function() return C().outline end },
+        fill_motion = fade() },
       content=content(t,spec,ink,{lead=false,gap=0,size=theme.size.small,
         pre=ui.Item { height = 18, width = function() return t.checked and 24 or 0.001 end, clip = true,
           opacity = function() return t.checked and 1 or 0 end,

@@ -4,6 +4,7 @@
 local morf = require("morf")
 local unicase = require("lib.util.unicase")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local stroke = require("skins.eva-tsugumori.strokes")
 
 return function(S, theme, M, hud)
@@ -88,9 +89,9 @@ return function(S, theme, M, hud)
     local function ink() return t.checked and C.onPrimary or C.onSurface end
     return full {
       background = ui.Item { anchors = { fill = true, left_margin = (pos == "middle" or pos == "last") and -1 or 0 },
-        ui.Rect { anchors = { fill = true }, color = function() return t.checked and C.primary or C.surfaceContainerHigh end,
-          border_width = 1, border_color = function() return t.checked and C.primary or stroke(C, "idle") end,
-          behavior = { color = quick } } },
+        draw.surface { anchors = { fill = true }, size = "none",
+          fill = function() return t.checked and C.primary or C.surfaceContainerHigh end, fill_motion = quick,
+          border = { width = 1, color = function() return t.checked and C.primary or stroke(C, "idle") end } } },
       content = legend(t, spec, ink),
       badge = feedback(t, spec.id),
     }

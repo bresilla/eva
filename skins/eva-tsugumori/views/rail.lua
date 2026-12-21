@@ -8,6 +8,7 @@
 -- accent is drawn in the desk's space, round the indicator's span.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local theme = require("theme")
 local kit = require("kit")
 local stripes = require("skins.eva-tsugumori.stripes")
@@ -89,8 +90,8 @@ function V.item(t, i, s, thick)
   local model = rails[t].model
   local function id() return model.base(model.active()) + i - 1 end
   local function g() return V.geometry(model) end
-  local props = { id = "rail-pill-" .. i,
-    color = function() return C.primary end,
+  local props = { id = "rail-pill-" .. i, size = "none",
+    fill = function() return C.primary end,
     opacity = function()
       if s.hovered() then return 1 end
       return model.occupied(id()) and .65 or .28
@@ -103,7 +104,7 @@ function V.item(t, i, s, thick)
     props.x, props.width, props.height = function() return g().pill_x end, 6, function() return g().item end
     props.y = function() return g().gap / 2 end
   end
-  return ui.Rect(props)
+  return draw.surface(props)
 end
 
 --- The accent of indicator `t`: the selector, its tick, the trace and
@@ -131,7 +132,8 @@ function V.indicator(t, spec, thick)
       props.width = 6
       props.height = function() return geometry().item end
     end
-    local node = ui.Rect(props)
+    props.size, props.fill, props.color = "none", props.color, nil
+    local node = draw.surface(props)
     return node, function() return centre() - geometry().item / 2 end
   end
 
@@ -177,7 +179,7 @@ function V.indicator(t, spec, thick)
       return { angle = B and 90 or 180, stops = { C.primary:alpha(0), C.primary:alpha(alpha) } } end }
     if B then props.y, props.height, props.width = inset, thick, SEG
     else props.x, props.width, props.height = inset, thick, SEG end
-    return ui.Rect(props)
+    return draw.flat(props)
   end
   local trace = ui.Item { id = "rail-trace", opacity = 0, visible = false,
     streak(.4, 0, 8), streak(1, B and 3 or 2, 3) }
@@ -220,7 +222,7 @@ function V.indicator(t, spec, thick)
   local cell_w = (W - 24 - CELL_GAP * (model.count - 1)) / model.count
   for i = 1, model.count do
     local function id() return model.base(model.active()) + i - 1 end
-    ui.reparent(ui.Rect { x = (i - 1) * (cell_w + CELL_GAP), width = cell_w, height = 6,
+    ui.reparent(draw.flat { x = (i - 1) * (cell_w + CELL_GAP), width = cell_w, height = 6,
       color = function()
         if id() == model.active() then return C.primary end
         return model.occupied(id()) and C.primary:alpha(.4) or C.primary:alpha(.08)
@@ -234,20 +236,21 @@ function V.indicator(t, spec, thick)
     -- It follows the active marker along its edge.
     behavior = B and { x = { duration = 380, easing = "out_cubic" } } or { y = { duration = 380, easing = "out_cubic" } },
     stretch = kit.STRETCH,
-    ui.Rect { width = W, height = H, color = "transparent", border_width = 1, border_color = P.line("quiet") },
+    draw.surface { width = W, height = H, size = "none", fill = "transparent",
+      border = { width = 1, color = P.line("quiet") } },
     P.brackets { width = W, height = H, length = 8, color = P.line("hot") },
     -- Header strip: code block, status chip, a stud.
-    ui.Rect { x = 8, y = 8, width = 98, height = 11, color = function() return C.primary end },
+    draw.flat { x = 8, y = 8, width = 98, height = 11, color = function() return C.primary end },
     kit.heading { id = "rail-title", text = "Workspace", level = "caption", x = 12, y = 6, width = 92,
       font_size = 10, ink = function() return C.surface end,
       active = function() return shown:get() end, reveal_delay = 0, decode_lead = 160, decode_stagger = 20 },
-    ui.Rect { x = 112, y = 8, width = 44, height = 11, color = "transparent", border_width = 1,
-      border_color = P.signal("accent") },
+    draw.surface { x = 112, y = 8, width = 44, height = 11, size = "none", fill = "transparent",
+      border = { width = 1, color = P.signal("accent") } },
     P.label { x = 112, y = 6, width = 44, height = 14, font_size = 10, horizontal_alignment = "center",
       color = P.ink("accent"),
       text = function() return model.occupied(model.active()) and "ACTIVE" or "EMPTY" end },
-    ui.Rect { x = W - 15, y = 9, width = 7, height = 7, color = P.line("mark") },
-    ui.Rect { x = 8, y = 23, width = W - 16, height = 1, color = P.line("quiet") },
+    draw.flat { x = W - 15, y = 9, width = 7, height = 7, color = P.line("mark") },
+    draw.flat { x = 8, y = 23, width = W - 16, height = 1, color = P.line("quiet") },
     digits,
     P.label { x = 64, y = 32, text = function() return ("/%02d"):format(model.base(model.active()) + model.count - 1) end,
       font_size = 10, color = P.ink("lo") },
