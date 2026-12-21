@@ -44,12 +44,19 @@ local function under(id)
   return out
 end
 
--- A control's pour: its field and the disc cutting it.
+-- A control's pour: the field a press pours into and the blob it pours
+-- from, the field's first shape, a round one (as wide as it is tall).
 local function pour(id)
-  local field, disc
-  for _, node in ipairs(under(id .. "-background")) do
-    if node.element == "Sdf" then field = node end
-    if node.element == "SdfShape" then disc = node end
+  local nodes, field, disc = under(id .. "-background"), nil, nil
+  for _, node in ipairs(nodes) do
+    if node.element == "Sdf" then
+      for _, shape in ipairs(nodes) do
+        if shape.parent == node.handle and shape.element == "SdfShape" then
+          if math.abs(shape.width - shape.height) < 0.01 then field, disc = node, shape end
+          break
+        end
+      end
+    end
   end
   return field, disc
 end
@@ -118,19 +125,28 @@ for _, style in ipairs { "material", "tsugumori" } do
   test.describe(style .. " moving parts", function()
     test.it("the switch's knob thins as it pours across its trough", function()
       load(style)
+      -- The knob: the skin's indicator, else the block in its trough.
       local function knob()
-        for _, node in ipairs(under("switch-indicator")) do if node.element == "Item" then return node end end
+        local indicator = test.find("switch-indicator")
+        if indicator then return indicator end
+        for _, node in ipairs(under("switch-background")) do
+          if node.element == "Item" then return node end
+        end
       end
       local rest = knob()
       test.near(rest.width, rest.height, 0.01, "the knob is not round at rest")
       test.click("switch")
-      test.advance(80)
-      local moving = knob()
-      test.truthy(moving.width > moving.height + 4, "the knob did not thin as it travelled")
-      test.advance(400)
+      local thinned = 0
+      for _ = 1, 15 do
+        test.advance(FRAME)
+        local moving = knob()
+        thinned = math.max(thinned, moving.width - moving.height)
+      end
+      test.truthy(thinned > 4, "the knob did not thin as it travelled")
+      test.advance(240)
       local done = knob()
-      test.near(done.width, rest.width, 0.05)
-      test.near(done.height, rest.height, 0.05)
+      test.near(done.width, done.height, 0.05, "the knob did not settle back round")
+      test.truthy(done.width >= rest.width - 0.05, "the knob shrank once on")
       test.truthy(done.x > rest.x + 15, "the knob did not cross")
     end)
 

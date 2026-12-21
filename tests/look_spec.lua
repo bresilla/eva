@@ -52,6 +52,7 @@ local function load(spec)
   local env = { EVA_DRY_RUN = spec.live and "0" or "1", EVA_STYLE = spec.style or "material", EVA_WALLPAPER = "",
     EVA_SETTINGS = cache .. "/look-settings-" .. serial .. ".json",
     EVA_APPEARANCE = cache .. "/look-appearance-" .. serial .. ".json",
+    EVA_SCALE_FILE = cache .. "/look-scale-" .. serial .. ".json",
     LULE_A = spec.lule or "/nonexistent/lule", HOME = home, XDG_CONFIG_HOME = home .. "/config",
     EVA_THEME_MODE = spec.forced or "", EVA_ICON_DIRS = spec.icons or "", EVA_FAKE_PTS = spec.pts }
   morf.fs.write(env.EVA_SETTINGS, morf.json.encode(spec.settings or {}))

@@ -78,7 +78,7 @@ test.it("material range sliders let either handle follow the hand independently"
   local function handles()
     local out={}
     for _,node in ipairs(test.nodes()) do
-      if node.element=="Rect" and node.visible and node.height==40 and node.width<=8 then out[#out+1]=node end
+      if node.element=="Sdf" and node.visible and node.height==40 and node.width<=8 then out[#out+1]=node end
     end
     table.sort(out,function(a,b) return a.x<b.x end)
     test.eq(#out,2)

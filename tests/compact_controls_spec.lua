@@ -84,7 +84,8 @@ for _,style in ipairs {"material","tsugumori"} do
         local box=test.get("scroll")
         local thumb
         for _,node in ipairs(test.nodes()) do
-          if node.parent==box.handle and node.element=="Rect" and node.visible and node.height>1 then thumb=node end
+          if node.parent==box.handle and (node.element=="Rect" or node.element=="Sdf") and node.visible
+            and node.height>1 then thumb=node end
         end
         test.truthy(thumb,"Missing scrollbar thumb")
         inside(thumb,box,"Horizontal thumb exceeds its rail")

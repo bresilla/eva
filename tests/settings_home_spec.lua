@@ -85,7 +85,7 @@ for _, style in ipairs { "material", "tsugumori" } do
     test.ipc("settings", "home") test.settle(900)
     test.click("settings-category-device") test.settle(900)
     local top = test.get("settings-open-input").y
-    test.wheel(0, 200, { x = 200, y = 300 }) test.settle(2000)
+    test.wheel(0, 100, { x = 200, y = 300 }) test.settle(2000)
     local scrolled = test.get("settings-open-input").y
     test.truthy(scrolled < top - 40, "the list did not scroll")
     test.click("settings-open-input") test.settle(900)

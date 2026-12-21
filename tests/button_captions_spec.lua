@@ -28,6 +28,21 @@ local function visible_caption(_,words)
   end
   error("Missing resolved caption: "..words)
 end
+-- The icon named `name` as it shows: its glyph, else the box of the field
+-- the skin draws in the glyph's place.
+local function shown_icon(name)
+  local found=test.find {text=name,visible=true}
+  if found then return found end
+  local by={}
+  for _,node in ipairs(test.nodes()) do by[node.handle]=node end
+  for _,node in ipairs(test.nodes()) do
+    if node.text==name then
+      local at=node
+      while at and not at.visible do at=by[at.parent] end
+      if at then return at end
+    end
+  end
+end
 for _,style in ipairs {"material","tsugumori"} do
   for _,kind in ipairs {"suggested","destructive","tonal","outlined","copy","loading",
     "disclosure_button","segment","chip_filter","chip_input","tag","hold_button"} do
@@ -59,7 +74,7 @@ for _,style in ipairs {"material","tsugumori"} do
     test.truthy(test.get("action").width<wide-20,"Button width stays at "..test.get("action").width.." after shrinking from "..wide)
     test.ipc("label","") test.advance(500)
     local box=test.get("action")
-    local icon=test.find {text="settings",visible=true}
+    local icon=shown_icon("settings")
     test.truthy(icon)
     test.near(icon.x+icon.width/2,box.x+box.width/2,.1,"Empty caption leaves its gap behind")
     test.ipc("label","A longer action caption") test.advance(500)

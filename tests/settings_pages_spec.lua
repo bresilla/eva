@@ -52,7 +52,8 @@ for _, style in ipairs { "material", "tsugumori" } do
         test.clear_logs()
         open(page[1])
         test.eq(#test.logs("error"), 0, page[1] .. ": " .. tostring((test.logs("error")[1] or {}).message))
-        test.truthy(test.find { text = page[2], visible = true } or test.find { text = page[2]:upper(), visible = true },
+        local plain, loud = page[2], page[2]:upper()
+        test.truthy(test.find(function(node) return node.visible and (node.text == plain or node.text == loud) end),
           page[1] .. " does not show " .. page[2])
       end
     end)
