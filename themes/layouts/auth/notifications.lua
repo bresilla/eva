@@ -4,6 +4,7 @@
 -- icon is never loaded, only the first letter of its name.
 local unicase = require("lib.util.unicase")
 local ago = require("themes.notification_text").ago
+local widgets = require("lib.kit.widgets")
 local M = {}
 
 --- `view`: `{ ui, s, C, icon, text }`. `spec`: `model`, `style`, `width`, `rows`
@@ -13,7 +14,8 @@ function M.build(view, spec)
   local model, W = spec.model, spec.width
   local function item(i) return model.items()[i] end
   local function badge(i, size)
-    return ui.Rect { width = size, height = size, radius = size / 2, color = C.secondaryContainer,
+    return widgets.box { variant = "card auth", width = size, height = size, radius = size / 2,
+      color = function() return C.secondaryContainer end,
       view.text { anchors = { center_in = true }, font_size = math.floor(size * .46), font_weight = 600,
         color = C.onSecondaryContainer,
         text = function()
@@ -24,8 +26,8 @@ function M.build(view, spec)
   local function card(i)
     local function rich() local got = item(i) return got ~= nil and got.summary ~= nil end
     local H = s(66)
-    return ui.Rect {
-      id = "lock-notification-" .. i, width = W, radius = s(18),
+    return widgets.box {
+      id = "lock-notification-" .. i, variant = "card auth", width = W, radius = s(18),
       height = function() return rich() and H or s(48) end,
       color = function() return C.surfaceContainer:alpha(.82) end,
       visible = function() return item(i) ~= nil end,

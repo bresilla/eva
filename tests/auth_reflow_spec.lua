@@ -12,7 +12,10 @@ local SOURCE=[[
     if action=="numbers" then board.keys.numbers:set(true) end
     return {shown=board.active(),reserved=board.reserved(),height=board.content_height(),stage=context.stage:get()}
   end
-  morf.ipc.key_id=function(key) return context.prefix..".osk."..context.output..".key.full.letters."..key end
+  morf.ipc.key_id=function(key)
+    local mode=board.keys.numbers:get() and "fulln" or "full"
+    return context.prefix..".osk."..context.output..".key."..mode..".letters."..key
+  end
 ]]
 local function load(role,style)
   test.load("../"..role.."/init.lua",{source=SOURCE,size={620,1380},

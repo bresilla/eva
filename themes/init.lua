@@ -100,6 +100,7 @@ function M.kit(colors, strong)
   if M.current.own then
     local loaded = packages.load(M.current.skin)
     options.P = require("themes.desk.colours")({ color = colors }, loaded and loaded.tokens, strong)
+    options.after = { require("themes.desk.extend")({ color = colors }, {}) }
   end
   local made = packages.make(M.current.skin, options)
   local skin = require("lib.kit.skin")

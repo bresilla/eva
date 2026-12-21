@@ -4,35 +4,46 @@ local morf=require("morf")
 local base_ui=require("morf.ui")
 local M={}
 
+-- The form follows the controller: waiting while `busy`, refused when it
+-- shakes, asking again after a wait that ends without a refusal.
+local function follow(form,ctx)
+  local untracked=require("lib.kit.props").untracked
+  local name,was=ctx.prefix..".form."..form.ctl.id,false
+  morf.effect(name..".busy",function()
+    local busy=ctx.busy:get()
+    if busy==was then return end
+    was=busy
+    untracked(function()
+      if busy then form.submit(math.max(1,ctx.typed:get()))
+      elseif form.t.phase=="pending" then form.ask() end
+    end)
+  end,{owner=form.node})
+  morf.effect(name..".shake",function()
+    if ctx.shake:get()~=1 then return end
+    untracked(function()
+      if form.t.phase~="pending" then form.submit(1) end
+      form.result(false,"")
+    end)
+  end,{owner=form.node})
+end
+
+--- The password's field: morf's lock form, its length the controller's
+--- `typed` (the secret is the controller's), a press over it that brings
+--- the keyboard and one on its submit plate.
 function M.password(ctx)
-  local ui,s,C=ctx.ui or base_ui,ctx.s,ctx.C
+  local ui,s=ctx.ui or base_ui,ctx.s
   local W,H=ctx.width,ctx.height
   local dot=math.min(s(10),math.max(1,math.floor((W-s(120))/ctx.max_dots*.65)))
-  local dots={}
-  for i=1,ctx.max_dots do
-    dots[i]=ui.Rect {width=dot,height=dot,radius=dot/2,
-      color=function() return C.primary end,visible=function() return ctx.typed:get()>=i end}
-  end
-  return ui.Item {id=ctx.prefix.."-field",width=W,height=H,
-    translate_x=function() return ctx.shake:get()==1 and s(8) or 0 end,
-    behavior={translate_x=require("lib.kit.motion").spring {stiffness=900,damping=9}},
-    ui.Rect {id=ctx.prefix.."-field-surface",anchors={fill=true},radius=s(16),
-      color=function() return C.surfaceContainerHighest end,
-      border_width=function() return ctx.bad:get() and s(2) or 0 end,
-      border_color=function() return C.error end},
+  local node,form=require("lib.kit.widgets").lock_form {
+    id=ctx.prefix.."-form",width=W,height=H,field_height=H,padding=0,field_inset=s(52),field_radius=s(16),
+    dots=ctx.max_dots,dot_size=dot,dot_gap=math.max(1,math.floor(dot*.45)),
+    placeholder=ctx.placeholder or "Password",icon=ctx.icon_name or "lock",font_size=s(16),icon_size=s(22),icon_fill=true,
+    length=function() return ctx.typed:get() end}
+  follow(form,ctx)
+  return ui.Item {id=ctx.prefix.."-field",width=W,height=H,node,
     ui.MouseArea {id=ctx.prefix.."-keyboard-focus",anchors={fill=true},on_clicked=ctx.focus},
-    ctx.icon(function() return ctx.busy:get() and "hourglass" or ctx.icon_name or "lock" end,s(22),C.onSurfaceVariant,
-      {x=s(18),anchors={vertical_center=true}}),
-    ctx.text {x=s(52),anchors={vertical_center=true},text=ctx.placeholder or "Password",font_size=s(16),
-      color=C.onSurfaceVariant,visible=function() return ctx.typed:get()==0 end},
-    ui.Row {x=s(52),anchors={vertical_center=true},gap=dot*.45,table.unpack(dots)},
-    ui.MouseArea {id=ctx.prefix.."-submit",cursor="pointer",
-      anchors={right=true,right_margin=s(7),vertical_center=true},width=H-s(14),height=H-s(14),
-      on_clicked=ctx.submit,
-      ui.Rect {id=ctx.prefix.."-submit-surface",anchors={fill=true},radius=s(12),
-        color=function() return ctx.typed:get()>0 and C.primary or C.surfaceContainerHigh end},
-      ctx.icon("arrow_forward",s(22),function() return ctx.typed:get()>0 and C.onPrimary or C.onSurfaceVariant end,
-        {anchors={center_in=true}})},
+    ui.MouseArea {id=ctx.prefix.."-submit",cursor="pointer",anchors={right=true,vertical_center=true},
+      width=H,height=H,on_clicked=ctx.submit},
   }
 end
 
@@ -90,7 +101,7 @@ function M.sheet(ctx)
     -- The keyboard changes the usable viewport immediately. No spring or
     -- delayed translation may carry a control through the dock while resizing.
     behavior={opacity={duration=160}},
-    ui.Rect {id=ctx.prefix.."-card",anchors={fill=true},radius=s(24),
+    require("lib.kit.widgets").box {id=ctx.prefix.."-card",variant="card auth",anchors={fill=true},radius=s(24),
       color=function() return ctx.skin.sheet_color and ctx.skin.sheet_color() or C.surfaceContainer end},
     scroll,
     ctx.keyboard.surface {id=ctx.prefix.."-sheet-handle",x=0,y=0,width=W,height=s(18),z=10},

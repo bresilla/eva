@@ -22,7 +22,7 @@ function M.card(view, spec)
   for _, number in ipairs(model.numbers()) do
     calls[#calls + 1] = ui.Column { gap = s(2), align = "center",
       button.round(view, { id = "lock-emergency-call-" .. number, name = "Call " .. number, icon = "call", hold = 800,
-        size = s(52), tone = function() return C.error end,
+        size = s(52), variant = "destructive",
         on_clicked = function()
           local ok, why = model.dial(number)
           spec.say(ok and ("Calling " .. number) or why, not ok)
@@ -34,8 +34,8 @@ function M.card(view, spec)
   rows[#rows + 1] = view.text { id = "lock-emergency-said", width = W - 2 * s(20), font_size = s(14),
     color = C.onSurfaceVariant, text = spec.said }
   local content = ui.Column(rows)
-  return ui.Rect {
-    id = "lock-emergency-card", width = W, radius = s(24), z = 40,
+  return require("lib.kit.widgets").box {
+    id = "lock-emergency-card", variant = "card auth", width = W, radius = s(24), z = 40,
     anchors = { horizontal_center = true }, y = spec.y,
     height = function() return (content.layout_height or 0) + 2 * s(20) end,
     visible = spec.open, color = function() return C.surfaceContainer end,

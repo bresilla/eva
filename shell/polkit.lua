@@ -33,15 +33,13 @@ M.request = morf.signal("eva.polkit.request", false)
 M.phase = morf.signal("eva.polkit.phase", "waiting")
 -- What PAM had to say ("touch the sensor", "wrong PIN"), or "".
 M.info = morf.signal("eva.polkit.info", "")
-local typed = morf.signal("eva.polkit.typed", 0)
 M.opened = morf.signal("eva.polkit.opened", false)
 M.pending = morf.signal("eva.polkit.pending", false)
 M.registered = morf.signal("eva.polkit.registered", false)
 
--- The request this screen is showing, by id, and the password: plain
--- locals, never signals.
+-- The request this screen is showing, by id: a plain local, never a
+-- signal. The password stays in the form's input.
 local viewing
-local password = ""
 local seen_failures = 0
 local dismiss
 local SUCCESS_HOLD = 2500
@@ -65,11 +63,13 @@ local function dry_run()
   return v ~= nil and v ~= "" and v ~= "0"
 end
 
-local keys
+-- The password form (morf's auth dialog): made where the view places it.
+local form
+-- Empties the form and has it ask again.
 local function clear()
-  password = ""
-  typed:set(0)
-  if keys then keys.text = "" end
+  if not form then return end
+  form.ask()
+  form.clear()
 end
 
 -- To every screen, or to this one alone where there is no shell socket to
@@ -81,21 +81,22 @@ local function close_view(id)
   viewing = nil
   if dismiss then dismiss:cancel() dismiss = nil end
   M.pending:set(false)
-  keys.focus = false
+  if form then form.input.focus = false end
   clear()
   M.drawer.set(false)
   M.request:set(false)
   M.info:set("")
 end
 
-function M.submit()
-  if not viewing or not M.can_answer() then return end
-  if password == "" then return end
-  local answer = password
-  clear()
+function M.submit() if form then form.submit() end end
+
+-- What the form submitted goes to the screen holding the request at once.
+local function answer_with(secret)
+  form.clear()
+  if not viewing or not M.can_answer() then form.ask() return end
   M.phase:set("checking")
   M.info:set("")
-  send("answer", viewing, answer)
+  send("answer", viewing, secret)
 end
 
 function M.cancel()
@@ -110,34 +111,41 @@ function M.dismiss()
   close_view()
 end
 
--- A kit password field, hidden: the view draws the dots.
-local keys_node
-keys_node, keys = require("kit").text_field("password", {
-  id = "polkit-keys", reveal = false,
-  width = 1, height = 1, opacity = 0, tab_navigation = false,
-  password = true,
-  read_only = function()
-    return not M.can_answer()
-  end,
-  on_text_changed = function(text)
-    password = text or ""
-    typed:set(math.min(#password, MAX_DOTS))
-    if M.phase:get() == "wrong" and #password > 0 then M.phase:set("asking") end
-  end,
-  on_accepted = function() M.submit() end,
-  on_escape = function() if viewing then M.cancel() else M.dismiss() end end,
-})
+-- The view sizes the form (`look`, lock_form's spec); its input and the
+-- secret in it stay with this controller.
+local function make_form(look)
+  look.id, look.dots, look.on_submitted = "polkit", MAX_DOTS, answer_with
+  local node
+  node, form = require("lib.kit.widgets").auth_dialog(look)
+  -- It keeps the keys while the dialog is up, taking text only when asked.
+  form.input.read_only = function() return not M.can_answer() or form.t.phase == "pending" end
+  form.input.on_escape = function() if viewing then M.cancel() else M.dismiss() end end
+  return node
+end
+local function typed() return form and form.t.length or 0 end
 
+-- While no field is shown, Escape still closes the dialog and the rest
+-- goes nowhere.
+local function key(keysym, _, _, _, name)
+  if (name or keysym) == "Escape" then
+    if viewing then M.cancel() else M.dismiss() end
+  end
+  return true
+end
 
 -- Themes see only request metadata, phase and the masked character count.
--- The hidden input and its raw text remain inside this controller.
 local visual = require("themes").view("polkit").build {
-  request=M.request, phase=M.phase, info=M.info, typed=typed, opened=M.opened,
+  request=M.request, phase=M.phase, info=M.info, typed=typed, opened=M.opened, form=make_form, key=key,
   can_answer=M.can_answer,submit=M.submit, cancel=M.cancel,dismiss=M.dismiss,
-  focus=function() keys.focus=M.can_answer() end,
+  focus=function() if form then form.input.focus=M.can_answer() end end,
 }
-function M.shake() visual.shake() end
-ui.reparent(keys_node,visual.content)
+-- Typing again after a refusal asks again.
+morf.effect("eva.polkit.typed", function()
+  local n, phase = typed(), M.phase:get()
+  if n > 0 and phase == "wrong" then M.phase:set("asking") end
+end)
+-- A refusal shakes the form that is waiting on it.
+function M.shake() if form and form.t.phase == "pending" then form.result(false, "") end end
 M.drawer = drawer.new {name="polkit",edge=visual.edge,width=visual.width,height=visual.height,
   -- A dialog: only its own buttons and Escape answer it, Tab stays in it.
   close_policy="none",modal=true,
@@ -145,8 +153,16 @@ M.drawer = drawer.new {name="polkit",edge=visual.edge,width=visual.width,height=
 morf.effect("eva.polkit.open",function()
   local open=M.drawer.open:get()
   M.opened:set(open)
-  keys.focus=open and M.pending:get()
   if not open then clear() end
+end)
+-- The keys go to the field while it asks, else to the dialog.
+morf.effect("eva.polkit.focus",function()
+  local open,asking,pending=M.opened:get(),M.can_answer(),M.pending:get()
+  if not form or not open then return end
+  -- Once the field it shows stands.
+  morf.time.timer(1,function()
+    if asking then form.input.focus=true elseif pending then visual.content.focus=true end
+  end,false)
 end)
 -- Closing animation is decorative: its children stop taking clicks at once.
 visual.content.visible = function() return M.opened:get() end
@@ -187,6 +203,8 @@ local function view(id, message, action, user, prompt, phase, info, failures, ou
     seen_failures = failures
     M.shake()
   end
+  -- A wait that ends in another question leaves the form asking.
+  if form and form.t.phase == "pending" and phase ~= "checking" then form.ask() end
   if final then
     retire(id)
     viewing = nil

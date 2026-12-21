@@ -193,8 +193,8 @@ for _, style in ipairs { "tsugumori", "material" } do
       files("keypad", "0 0")
       load(style)
       test.truthy(shown("lock-keypad"), "no keypad")
-      for _, place in ipairs { 1, 10, 2, 5, 8, 11 } do test.click("lock-pattern-key-" .. place) end
-      test.click("lock-pattern-key-12")
+      for _, place in ipairs { 1, 10, 2, 5, 8, 11 } do test.click("lock-pattern-key.key.pin.letters." .. place) end
+      test.click("lock-pattern-key.key.pin.letters.12")
       test.advance(100)
       test.type("1593")
       test.key("Return")

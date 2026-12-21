@@ -972,10 +972,9 @@ return function(theme)
 
   --- A small chamfered square toggle with an icon; the alert tone while
   --- `on` (a mute): a filled plate, the alert hairline and a slash mark.
-  --- The on-screen keyboard's keys in Tsugumori's look: tonal caps with
-  --- their top-left and bottom-right corners chamfered (one path per key),
-  --- a press that takes the accent container and mono legends. Returns
-  --- `look` with its `key_face` (lib.osk draws every key with it).
+  --- The on-screen keyboard's keys in Tsugumori's colours: tonal caps,
+  --- square, a press that takes the accent container and mono legends.
+  --- The skin's dress draws the keys in them.
   function M.keyboard_look(look)
     look = look or {}
     look.radius = 0
@@ -989,40 +988,6 @@ return function(theme)
     look.dim = look.dim or M.ink("lo")
     look.font = theme.mono or theme.font
     look.icons = look.icons or theme.icon_font
-    local function get_c(v) if type(v) == "function" then return v() end return v end
-    function look.key_face(key)
-      local w, h = key.width, key.height
-      local function strong() return key.accent or (key.lit and key.lit()) end
-      local function down() return key.down and key.down() end
-      local function ink() return get_c(strong() and look.on_accent or look.text) end
-      local label_size = math.floor(h * .42)
-      local face = { anchors = { fill = true },
-        M.draw.surface { anchors = { fill = true }, size = "none",
-          fill = function()
-            if down() then return get_c(look.press) end
-            if strong() then return get_c(look.accent) end
-            return get_c(key.dim and look.key_dim or look.key)
-          end,
-          fill_motion = { duration = 90 } },
-      }
-      if key.icon and look.icons then
-        face[#face + 1] = ui.Text { anchors = { center_in = true }, font_family = look.icons,
-          font_size = math.floor(label_size * 1.15), axes = { FILL = 1 }, scale_x = key.mirror and -1 or 1,
-          text = key.icon, color = ink }
-      else
-        local label = tostring(key.label and key.label() or "")
-        face[#face + 1] = ui.Text { anchors = { center_in = true }, text = key.label, font_family = look.font,
-          font_size = (key.kind == "char" or #label <= 2) and label_size or math.floor(label_size * .72),
-          color = ink }
-      end
-      -- The long press's first offer, small in the corner.
-      if key.hint then
-        local small = math.floor(h * .26)
-        face[#face + 1] = ui.Text { x = w - small - 4, y = 3, text = key.hint, font_family = look.font,
-          font_size = small, color = function() return get_c(look.dim) end }
-      end
-      return ui.Item(face)
-    end
     return look
   end
 

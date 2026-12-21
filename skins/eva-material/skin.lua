@@ -11,5 +11,9 @@ return {
     "skins.eva-material.draw.desks",
     "skins.eva-material.draw.launcher",
     "skins.eva-material.draw.desktop",
+    "skins.eva-material.draw.keys",
+    "skins.eva-material.draw.auth",
+    "skins.eva-material.draw.greeter",
+    "skins.eva-material.draw.parts",
   },
 }

@@ -2,9 +2,7 @@
 -- password or greetd connection is stored here.
 local morf = require("morf")
 local ui = require("morf.ui")
-local shapes = require("lib.theme.shapes")
 return function(ctx)
-local ui = ctx.ui or ui
 local skin = ctx.auth_skin or {}
 local message, bad = ctx.message, ctx.bad
 local W = ctx.W
@@ -61,7 +59,7 @@ local FIELD_W, FIELD_H = SW-s(48), geometry.field_height
 local kb=require("themes.auth_keyboard").new {
   prefix="greet",output=OUTPUT,width=W,height=H,border=BORDER,embedded_width=FIELD_W,
   main=main,keyboard_attached=ctx.keyboard_attached,busy=busy,stage=stage,pull=pull,
-  claim=function() if ctx.claim then ctx.claim() end end,open_sheet=open_sheet,clear=clear,escape=escape,action=skin.action,
+  claim=function() if ctx.claim then ctx.claim() end end,open_sheet=open_sheet,clear=clear,escape=escape,
   hidden=function() return pattern.shown()~=nil end,
   on_show=function() if pattern.shown() then ctx.use_method("password") end end,
   look=(skin.keyboard_look or function(v) return v end) {
@@ -118,7 +116,7 @@ local frame = ui.Sdf {
   },
   ui.SdfShape {
     id = "greet-opening",
-    shape = "box", operation = "subtract", radius = ROUND,
+    shape = "box", operation = "subtract", radius = skin.square and 0 or ROUND,
     x = function() return opened() and 0 or BORDER end,
     y = function() return opened() and 0 or BORDER end,
     width = function() return opened() and W or W - 2 * BORDER end,
@@ -148,7 +146,7 @@ local band = ui.Item {
     ui.SdfShape {
       id = "greet-swell",
       shape = "box", operation = "smooth_union", blend = skin.blend or s(26),
-      radius = function() return up() > 0.5 and s(38) or s(12) end,
+      radius = function() if skin.square then return 0 end return up() > 0.5 and s(38) or s(12) end,
       fill_color = function() return up() > 0.5 and (skin.sheet_color and skin.sheet_color() or C.surfaceContainer) or C.surface end,
       x = function() return math.floor((W - swell_w()) / 2) end,
       y = function() return band_h() - swell_h() end,
@@ -164,93 +162,34 @@ local backdrop=require("themes.auth_backdrop")(setmetatable({scene_leaving=leavi
 
 -- ---------------------------------------------------------------- pieces --
 
-local view = { ui = ui, s = s, C = C, icon = icon, text = text }
+local view = { ui = ui, s = s, C = C, icon = icon, text = text, FONT = FONT, ICONS = ICONS, skin = skin }
 local button = require("themes.layouts.auth.button")
 local function round_button(id, name, on_clicked, size)
   return button.round(view, { id = id, icon = name, on_clicked = on_clicked, size = size })
 end
 
---- An account's face in a cookie (or its initial on one), `size` across.
-local function face(p, size, shape, fill, ink)
-  if skin.avatar then return skin.avatar(p, size, function() return true end, "greet-face-" .. p.name) end
-  local path = shapes.path(shape, { segments = false })
-  return ui.Item {
-    width = size, height = size,
-    ui.Path {
-      anchors = { fill = true }, view_box = { 0, 0, 100, 100 }, d = path,
-      fill_color = fill,
-    },
-    p.face and ui.Image {
-      anchors = { fill = true }, fill_mode = "preserve_aspect_crop", source = p.face,
-      mask = ui.Path { anchors = { fill = true }, view_box = { 0, 0, 100, 100 }, d = path, fill_color = "#ffffff" },
-    } or text {
-      anchors = { center_in = true }, font_size = math.floor(size * 0.42), font_weight = 600,
-      color = ink, text = p.initial or "?",
-    },
-  }
-end
-
 -- ------------------------------------------------------------ at rest --
 
--- The accounts, a row of cookies: the chosen one larger, scalloped and
--- turning, its name bold under it.
+-- The accounts: morf's greeter, each drawn by the theme's dress; a press on
+-- the chosen one brings the sheet. Its session chip goes on the sheet.
 local PEOPLE_AV = SHORT and s(64) or s(84)
-local row = { gap = s(28), align = "start" }
+local PERSON, PEOPLE_GAP = PEOPLE_AV + s(44), s(24)
+local users, names = {}, {}
 for index, p in ipairs(people) do
-  local chosen = function() return who:get() == index end
-  local area
-  area = ui.MouseArea {
-    id = "greet-person-" .. index, width = PEOPLE_AV + s(40), height = PEOPLE_AV + s(44), cursor = "pointer",
-    on_clicked = function()
-      if ctx.claim then ctx.claim() end
-      if chosen() then open_sheet() else choose(index) end
-    end,
-    ui.Item {
-      anchors = { horizontal_center = true }, width = PEOPLE_AV, height = PEOPLE_AV,
-      scale = function()
-        if chosen() then return 1.12 end
-        return (area and area.hovered) and 1.04 or 0.9
-      end,
-      behavior = { scale = require("lib.kit.motion").spring { stiffness = 420, damping = 16 } },
-      (function()
-        if skin.avatar then return skin.avatar(p, PEOPLE_AV, chosen, "greet-avatar-" .. index) end
-        return ui.Item { anchors = { fill = true },
-          ui.Item {
-            anchors = { fill = true },
-            loop = function()
-              if not chosen() then return nil end
-              return { rotation = { to = 360, duration = 40000, loops = 1, hold = true } }
-            end,
-            shapes.Shape {
-              anchors = { fill = true },
-              shape = function() return chosen() and "cookie12" or "circle" end,
-              color = function() return chosen() and C.primaryContainer or C.surfaceContainerHigh end,
-              duration = 450, easing = "out_back",
-            },
-          },
-          p.face and ui.Image {
-            anchors = { fill = true }, fill_mode = "preserve_aspect_crop", source = p.face,
-            mask = ui.Path { anchors = { fill = true }, view_box = { 0, 0, 100, 100 },
-              d = shapes.path("circle", { segments = false }), fill_color = "#ffffff" },
-          } or text {
-            anchors = { center_in = true }, font_size = s(34), font_weight = 600,
-            color = function() return chosen() and C.onPrimaryContainer or C.onSurfaceVariant end,
-            text = p.initial or "?",
-          },
-        }
-      end)(),
-    },
-    (ctx.heading or text) {
-      id = "greet-person-name-" .. index, active=function() return main() and stage:get()=="rest" end,
-      anchors = { horizontal_center = true, bottom = true }, width = PEOPLE_AV + s(40),
-      horizontal_alignment = "center", elide = "right", font_size = s(15),
-      font_weight = function() return chosen() and 600 or 400 end,
-      color = function() return chosen() and C.onSurface or C.onSurfaceVariant end,
-      text = p.label ~= "" and p.label or p.name,
-    },
-  }
-  row[#row + 1] = area
+  users[index] = { name = p.label ~= "" and p.label or p.name, avatar = p.face ~= "" and p.face or nil,
+    initial = p.initial }
 end
+for index, sn in ipairs(list) do names[index] = sn.name end
+local TOTAL = #people * PERSON + math.max(0, #people - 1) * PEOPLE_GAP
+local chooser, _, _, session_area = require("lib.kit.widgets").greeter {
+  id = "greet", users = users, sessions = names, width = TOTAL,
+  user = function() return who:get() end, session = function() return which:get() end,
+  user_size = PERSON, avatar_size = PEOPLE_AV, name_size = s(15), spacing = PEOPLE_GAP, session_height = s(40),
+  enabled = function() return not busy:get() end, focus_policy = "none",
+  on_user_changed = function(index) if ctx.claim then ctx.claim() end choose(index) end,
+  on_user_activated = function() if ctx.claim then ctx.claim() end open_sheet() end,
+  on_session_changed = function(index) step_session(index - which:get()) end,
+}
 
 local CLOCK_Y = geometry.clock_y
 -- Hidden under the sheet, and through the fade that follows it.
@@ -277,11 +216,10 @@ local glance = ui.Column {
   text { text = function() return day:get() end,width=math.max(1,W-s(64)),elide="right",horizontal_alignment="center",font_size = s(22), color = C.onSurfaceVariant },
 }
 -- The accounts go when the sheet comes: it carries the chosen one.
-local chooser = ui.Row(row)
 local choosing = ui.Item {
   id = "greet-people",
   anchors = { horizontal_center = true },
-  width = math.min(W-s(64), #people*(PEOPLE_AV+s(40))+(#people-1)*s(28)),
+  width = math.min(W-s(64), TOTAL),
   clip = true,
   height = PEOPLE_AV + s(44),
   y = function() return math.max(s(12),math.min(
@@ -295,11 +233,10 @@ local choosing = ui.Item {
   chooser,
 }
 
-local viewport=math.min(W-s(64), #people*(PEOPLE_AV+s(40))+(#people-1)*s(28))
+local viewport=math.min(W-s(64), TOTAL)
 chooser.translate_x=function()
-  local total=#people*(PEOPLE_AV+s(40))+(#people-1)*s(28)
-  local center=(who:get()-.5)*(PEOPLE_AV+s(40))+(who:get()-1)*s(28)
-  return -math.max(0,math.min(total-viewport,center-viewport/2))
+  local center=(who:get()-.5)*PERSON+(who:get()-1)*PEOPLE_GAP
+  return -math.max(0,math.min(TOTAL-viewport,center-viewport/2))
 end
 
 local hint = ui.Column {
@@ -367,8 +304,8 @@ local host_label = ui.Row {
 -- -------------------------------------------------------------- the sheet --
 
 local field=require("themes.auth_form").password {
-  prefix="greet",ui=ui,s=s,C=C,width=FIELD_W,height=FIELD_H,text=text,icon=icon,
-  typed=typed,shake=shake,bad=bad,busy=busy,max_dots=MAX_DOTS,
+  prefix="greet",ui=ui,s=s,width=FIELD_W,height=FIELD_H,
+  typed=typed,shake=shake,busy=busy,max_dots=MAX_DOTS,
   submit=submit,focus=function() kb.show() end,
 }
 local patterns=require("themes.layouts.auth.pattern")
@@ -388,25 +325,9 @@ local method=patterns.switch(view,{prefix="greet",entry=pattern,width=METHOD_W,o
 local keyboard = ctx.keyboard
 local has_layouts = keyboard and #keyboard.list() > 1
 local CHIP_W = has_layouts and math.min(s(260), SW - s(48) - s(102)) or math.min(s(260), SW - s(48))
-local session_chip = ui.MouseArea {
-  id = "greet-session",
-  width = CHIP_W, height = s(40), cursor = "pointer",
-  on_clicked = function() step_session(1) end,
-  ui.Rect { id = "greet-session-surface", anchors = { fill = true }, radius = s(20), color = function() return C.secondaryContainer end },
-  ui.Row {
-    anchors = { center_in = true }, gap = s(8), align = "center",
-    icon("desktop_windows", s(18), C.onSecondaryContainer),
-    text {
-      width=math.max(1,CHIP_W-s(88)),elide="right",horizontal_alignment="center",
-      font_size = s(15), font_weight = 500, color = C.onSecondaryContainer,
-      text = function()
-        local sn = session()
-        return sn and sn.name or "No sessions"
-      end,
-    },
-    icon("unfold_more", s(18), C.onSecondaryContainer, { visible = #list > 1 }),
-  },
-}
+session_area.width, session_area.visible = function() return CHIP_W end, function() return true end
+local session_chip = ui.Item { width = CHIP_W, height = s(40) }
+ui.reparent(session_area, session_chip)
 local chips = session_chip
 if has_layouts then
   chips = ui.Row { gap = s(10), align = "center", session_chip,
@@ -417,7 +338,8 @@ end
 -- The chosen account, on the sheet: one face per account, the chosen shown.
 local sheet_faces = { width = AV, height = AV }
 for index, p in ipairs(people) do
-  local f = face(p, AV, "cookie9", function() return C.primaryContainer end, C.onPrimaryContainer)
+  local f = require("lib.kit.widgets").avatar { id = "greet-face-" .. p.name, variant = "auth", size = AV,
+    text = p.initial or "?", custom_image = p.face, shape = "cookie9" }
   f.visible = function() return who:get() == index end
   sheet_faces[#sheet_faces + 1] = f
 end

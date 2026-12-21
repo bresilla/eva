@@ -12,5 +12,11 @@ return {
     "skins.eva-tsugumori.draw.desks",
     "skins.eva-tsugumori.draw.launcher",
     "skins.eva-tsugumori.draw.desktop",
+    "skins.eva-material.draw.keys",
+    "skins.eva-material.draw.auth",
+    "skins.eva-tsugumori.draw.auth",
+    "skins.eva-material.draw.greeter",
+    "skins.eva-tsugumori.draw.greeter",
+    "skins.eva-tsugumori.draw.parts",
   },
 }

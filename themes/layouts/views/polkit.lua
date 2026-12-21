@@ -8,71 +8,24 @@ local V = {}
 function V.build(M)
   local W, PAD = 452, 24
   local INNER = W - 2 * PAD
-  local FIELD_H, DOT, MAX_DOTS = 52, 11, 18
-  local typed = M.typed
+  local FIELD_H, DOT = 52, 11
   local function pending() local p=M.phase:get() return p=="waiting" or p=="checking" end
   local function final() local p=M.phase:get() return p=="done" or p=="refused" end
   local function face()
     return M.phase:get()=="waiting" and M.info:get():lower():find("look at the camera",1,true)~=nil
   end
-  local shake = morf.signal("eva.polkit.shake", 0)
-  local dots = {}
-  for i = 1, MAX_DOTS do
-    dots[i] = kit.surface {
-      id = "polkit-dot-"..i,
-      width = DOT, height = DOT, radius = DOT / 2,
-      color = function() return C.primary end,
-      visible = function() return typed:get() >= i end,
-      scale = function() return typed:get() >= i and 1 or 0 end,
-      behavior = { scale = { duration = 260, easing = "out_back" } },
-    }
-  end
-
-  local submit_area
-  submit_area = kit.action {
-    id = "polkit-submit",
-    anchors = { right = true, right_margin = 8, vertical_center = true },
-    width = FIELD_H - 14, height = FIELD_H - 14, cursor = "pointer",
-    on_clicked = function() M.submit() end,
-    kit.icon("arrow_forward", 22, function() return typed:get() > 0 and C.onPrimary or C.onSurfaceVariant end,
-      { anchors = { center_in = true } }),
-  }
-  kit.hover(submit_area, function(hovered)
-    local base = typed:get() > 0 and C.primary or C.surfaceContainerHigh
-    return hovered and base:mix(typed:get() > 0 and C.onPrimary or C.onSurface, 0.08) or base
-  end, (FIELD_H - 14) / 2)
-
-  local field = ui.MouseArea {
-    id = "polkit-field",
-    visible = M.can_answer,
-    width = INNER, height = FIELD_H, cursor = "text",
-    on_clicked = function() M.focus() end,
-    translate_x = function() return (shake:get() % 2 == 1) and 10 or 0 end,
-    behavior = { translate_x = ui.spring { stiffness = 900, damping = 9 } },
-    kit.surface {
-      anchors = { fill = true }, radius = FIELD_H / 2,
-      color = function() return C.surfaceContainerHighest end,
-      border_width = function() return M.phase:get() == "wrong" and 2 or 0 end,
-      border_color = kit.signal("alert"),
-    },
-    kit.decor("corners", { length = 6, color = function()
-      return M.phase:get() == "wrong" and kit.signal("alert")() or kit.stroke("mark")()
-    end }) or ui.Item {},
-    kit.icon(function() return M.phase:get() == "checking" and "hourglass" or "key" end, 22,
-      kit.ink("lo"), { x = 20, anchors = { vertical_center = true } }),
-    kit.text {
-      anchors = { vertical_center = true }, x = 56, width = INNER - 120, elide = "right",
-      text = function()
+  -- The password form, its submit plate pressed here.
+  local field = ui.Item {
+    id = "polkit-field", visible = M.can_answer, width = INNER, height = FIELD_H,
+    M.form { width = INNER, height = FIELD_H, field_height = FIELD_H, padding = 0, field_inset = 56,
+      dot_size = DOT, dot_gap = 4, icon = "key", font_size = theme.size.normal,
+      placeholder = function()
         local r = M.request:get()
-        local p = r and r.prompt or ""
-        p = p:gsub(":%s*$", "")
+        local p = (r and r.prompt or ""):gsub(":%s*$", "")
         return p ~= "" and p or "Password"
-      end,
-      color = kit.ink("lo"),
-      visible = function() return typed:get() == 0 end,
-    },
-    ui.Row { x = 56, anchors = { vertical_center = true }, gap = 4, table.unpack(dots) },
-    submit_area,
+      end },
+    kit.action { id = "polkit-submit", anchors = { right = true, vertical_center = true },
+      width = FIELD_H, height = FIELD_H, cursor = "pointer", on_clicked = function() M.submit() end },
   }
 
   -- ------------------------------------------------------------ the badge --
@@ -219,9 +172,11 @@ function V.build(M)
     },
   }
 
-  local content = ui.Item {
+  -- Takes the keys while no field is shown.
+  local content = ui.MouseArea {
     id = "polkit",
     anchors = { fill = true },
+    on_key_pressed = M.key,
     column,
   }
 
@@ -230,10 +185,6 @@ function V.build(M)
       read=function() return M.phase:get() end})
   end
   return {content=content,width=W,edge="top",
-    height=function() return (column.layout_height or 330)+2*PAD end,
-    shake=function()
-      shake:set(1)
-      morf.time.timer(70,function() shake:set(0) end,false)
-    end}
+    height=function() return (column.layout_height or 330)+2*PAD end}
 end
 return V
