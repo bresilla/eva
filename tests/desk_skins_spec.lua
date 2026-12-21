@@ -1,11 +1,18 @@
--- The desktop under every skin: eva's own themes, morf's packages and a
--- package from outside both (the probe, tests/fixtures/skins) draw each
--- surface, the lock and the greeter with nothing to warn of.
+-- The desktop under every skin: eva's own themes (by their names and their
+-- packages'), morf's packages and a package from outside both (the probe,
+-- tests/fixtures/skins) draw each surface, the lock and the greeter with
+-- nothing to warn of.
 --
 --     morf test --no-dbus tests/desk_skins_spec.lua
 local test = morf.test
 
-local SKINS = { "material", "tsugumori", "base", "adwaita", "pixel", "probe" }
+local SKINS = { "material", "tsugumori", "eva-material", "eva-tsugumori", "base", "adwaita", "pixel", "probe" }
+-- The theme and the package each skin is drawn by.
+local function drawn_by(skin)
+  local id = skin:match("^eva%-(.+)$") or skin
+  if id == "material" or id == "tsugumori" then return id, "eva-" .. id end
+  return id, id
+end
 local PROBE = morf.paths.shell("fixtures/skins/probe")
 
 local function install_probe()
@@ -72,10 +79,13 @@ for _, skin in ipairs(SKINS) do
       for _, program in ipairs { "systemctl", "loginctl" } do test.stub_run(program, { code = 0 }) end
       test.load("../shell/init.lua", { size = { 1920, 1080 }, env = env(skin), source = [[
         require("init")
-        morf.ipc.drawn = function() return require("themes").current.id end
+        morf.ipc.drawn = function() return require("themes").current.id, require("themes").current.skin end
       ]] })
       test.settle(1500)
-      test.eq(test.ipc("drawn"), skin)
+      local theme, package = test.ipc("drawn")
+      local want_theme, want_package = drawn_by(skin)
+      test.eq(theme, want_theme)
+      test.eq(package, want_package)
       for _, surface in ipairs(SURFACES) do
         test.ipc(surface[1], surface[2])
         test.settle(900)

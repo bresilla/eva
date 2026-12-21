@@ -9,7 +9,7 @@ docs/UI.md, "Skins", describes the package itself.
 
 | skin | how eva draws the desktop |
 |---|---|
-| `material`, `tsugumori` | eva's own themes, each morf's package of the same id in the wallpaper's scheme (`skin = "<id>", own = true` in its manifest). The package gives the kit's tokens, the display widgets, the motion verbs and every control, eva's widgets drawn as its widget of their kind; the desktop's parts are the shared kit (`themes/desk/kit.lua`), or Tsugumori's own (`themes/tsugumori/desk.lua`), with its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`themes/tsugumori/dress.lua`). |
+| `material`, `tsugumori` | eva's own themes, each morf's package of the same id in the wallpaper's scheme (`skin = "<id>", own = true` in its manifest). The package gives the kit's tokens, the display widgets, the motion verbs and every control, eva's widgets drawn as its widget of their kind; the desktop's parts are the shared kit (`themes/desk/kit.lua`), or Tsugumori's own (`skins/eva-tsugumori/desk.lua`), with its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`skins/eva-tsugumori/dress.lua`). |
 | any other package (`base`, `adwaita`, `pixel`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
 
 Under eva's own two the package draws every control, eva's widgets as
@@ -19,7 +19,7 @@ palette (Adwaita's names and morf's roles, live); `themes/desk/extend.lua`,
 run after the package's own drawings, puts the avatar on the scheme's
 container roles and lays the theme's `dress` over the drawings it names:
 under Tsugumori, a button's reticle, wash and press scan
-(`themes/tsugumori/interaction.lua`, built the first time the pointer
+(`skins/eva-tsugumori/interaction.lua`, built the first time the pointer
 reaches it) and the boot pass a popup plays as it opens.
 
 - `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
@@ -523,7 +523,7 @@ checks do not establish completion of the other theme boundaries above.
   the bottom panel and the dashboard among the side panels. On a sheets form
   `leftbar` and `bottom` are the sheet. The selected `side_panel` builder
   owns drawer dimensions, page composition and tab transitions. Material's
-  legacy tab implementation now lives in `themes/material/tabbed.lua`, with a
+  legacy tab implementation now lives in `skins/eva-material/tabbed.lua`, with a
   compatibility constructor in `shell/tabbed.lua`. All four Material fixture
   captures (Tasks, Calendar, Settings, Notifications) match the pre-extraction
   PNGs byte-for-byte. Tsugumori presents the next page beneath its cover and

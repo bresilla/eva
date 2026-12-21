@@ -91,7 +91,7 @@ test.it("an initial skips to the first letter or digit, and takes it whole", fun
 end)
 
 test.it("nothing a theme shows uppercases by bytes", function()
-  for _, pattern in ipairs { "themes/tsugumori/**/*.lua", "themes/material/**/*.lua", "themes/layouts/**/*.lua", "themes/*.lua" } do
+  for _, pattern in ipairs { "skins/eva-tsugumori/**/*.lua", "skins/eva-material/**/*.lua", "themes/layouts/**/*.lua", "themes/*.lua" } do
     for _, name in ipairs(morf.fs.glob(pattern)) do
       local source = morf.fs.read(name)
       test.falsy(source:find(":upper()", 1, true), name .. " uppercases by bytes")

@@ -41,17 +41,20 @@ local function needs(package)
   if type(package.morf) ~= "string" or not morf.satisfies or morf.satisfies(package.morf) then return nil end
   return ("%s needs morf %s; this is morf %s"):format(package.name or package.id, package.morf, tostring(morf.version))
 end
+-- eva's own themes are its skin packages (skins/eva-<id>), by either name.
 function M.load(name)
-  assert(type(name) == "string" and name:match("^[a-z][a-z0-9_]*$"), "Invalid visual theme name")
-  local own, package = pcall(require, "themes." .. name .. ".manifest")
+  assert(type(name) == "string" and name:match("^[a-z][a-z0-9_%-]*$"), "Invalid visual theme name")
+  local id = name:match("^eva%-(.+)$") or name
+  local module = "skins.eva-" .. id .. ".manifest"
+  local own, package = pcall(require, module)
   -- No theme of eva's own: a morf skin package draws the desktop (themes.desk).
   if not own then
-    if not tostring(package):find("`themes." .. name .. ".manifest` is not available", 1, true) then error(package, 0) end
+    if not tostring(package):find("`" .. module .. "` is not available", 1, true) then error(package, 0) end
     local why
     package, why = require("themes.desk").manifest(name)
     if not package then error("No visual theme " .. name .. ": " .. tostring(why), 0) end
   end
-  assert(package.api == 1 and package.id == name, "Incompatible visual theme: " .. name)
+  assert(package.api == 1 and (package.id == name or package.skin == name), "Incompatible visual theme: " .. name)
   assert(type(package.tokens) == "table" and type(package.components) == "string", "Incomplete visual theme: " .. name)
   local refused = needs(package)
   if refused then error(refused, 0) end
@@ -107,12 +110,13 @@ function M.kit(colors, strong)
 end
 
 --- Every theme that can be chosen, `{ id, name }`: eva's own, then each
---- morf skin package of another id that this engine can draw.
+--- morf skin package of another id (not eva's own) that this engine can draw.
 function M.list()
   local out, seen = {}, {}
   for _, id in ipairs { "material", "tsugumori" } do
     if not M.problem(id) then
-      out[#out + 1], seen[id] = { id = id, name = M.load(id).name or id }, true
+      local theme = M.load(id)
+      out[#out + 1], seen[id], seen[theme.skin] = { id = id, name = theme.name or id }, true, true
     end
   end
   local ok, list = pcall(function() return require("lib.kit.skin_package").list() end)

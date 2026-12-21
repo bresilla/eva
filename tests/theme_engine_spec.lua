@@ -7,7 +7,7 @@ local test = morf.test
 
 -- Tsugumori, as if it had been written for a morf from the future.
 local SHELL = [[
-  require("themes.tsugumori.manifest").morf = ">=99"
+  require("skins.eva-tsugumori.manifest").morf = ">=99"
   return require("init")
 ]]
 

@@ -31,7 +31,7 @@ end
 function M.manifest(id)
   local loaded, why = packages.load(id)
   if not loaded then return nil, why end
-  local material = require("themes.material.manifest")
+  local material = require("skins.eva-material.manifest")
   local made = copy(material)
   made.id, made.name, made.skin, made.own = id, loaded.name or id, id, nil
   made.tokens = M.tokens(loaded, material.tokens)

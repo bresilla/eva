@@ -58,7 +58,7 @@ local CARDS = [[
   local card = kit.card { id = "hud-card", width = 200, height = 120 }
   kit.collect(nil)
   ui.Item { width = 400, height = 300, ui.Sdf { anchors = { fill = true }, list[1].shape }, card }
-  local marks = require("themes.tsugumori.marks").cards[card].marks
+  local marks = require("skins.eva-tsugumori.marks").cards[card].marks
   local running = {}
   morf.ipc.enter = function(coming)
     for _, h in ipairs(running) do h:stop() end
@@ -262,7 +262,7 @@ local CONTENT = [[
   local d = drawer.new { name = "sample", edge = "top", width = 320, height = 240, content = content }
   ui.Item { width = 1280, height = 720, ui.Sdf { width = 1280, height = 720, d.shape }, d.panel }
   morf.ipc.open = d.set
-  local registry = require("themes.tsugumori.marks")
+  local registry = require("skins.eva-tsugumori.marks")
   local card
   for _, entry in pairs(registry.cards) do if entry.outline then card = entry end end
   local caption

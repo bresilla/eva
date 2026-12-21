@@ -1,0 +1,9 @@
+-- eva's Tsugumori: morf's tsugumori skin in the wallpaper's scheme. Beside
+-- it, eva's dress for it (manifest.lua: its tokens, desktop motion, widgets,
+-- dress and the parts only eva draws: hud, curtains, phase art, rail, frame,
+-- lock and greeter art, the auth clock).
+return {
+  api = 1, id = "eva-tsugumori", name = "eva Tsugumori", extends = "tsugumori",
+  about = "Tsugumori in the wallpaper's colours, with eva's desktop",
+  palette = "skins.eva-tsugumori.palette",
+}
