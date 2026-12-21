@@ -50,8 +50,8 @@ local DEFAULTS = {
   Press = {
     toggle = { checkable = true },
     switch = { checkable = true, width = 52, height = 32 },
-    checkbox = { checkable = true, tristate = true, width = 24, height = 24 },
-    radio = { checkable = true, exclusive = true, width = 24, height = 24 },
+    checkbox = { checkable = true, tristate = true, width = 24, height = 24, hit = "box" },
+    radio = { checkable = true, exclusive = true, width = 24, height = 24, hit = "box" },
     chip_filter = { checkable = true },
     check_menu_item = { checkable = true },
     radio_menu_item = { checkable = true, exclusive = true },
