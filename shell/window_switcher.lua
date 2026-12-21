@@ -193,11 +193,14 @@ function M.commit()
   return c ~= nil
 end
 
---- Chooses the entry `i`, and goes there when `go`.
-function M.pick(i, go)
+--- Walks to the entry `i`.
+function M.walk(i)
+  quick = false
   M.index:set(i)
-  if go then M.commit() end
 end
+
+--- Whether Alt is down and its letting go is the choice.
+function M.holding() return held end
 
 --- Closes the chosen window, and walks on.
 function M.close_chosen()
@@ -212,29 +215,16 @@ end
 
 function M.wheel(step) move(step > 0 and 1 or -1) end
 
-local KEYS = { Tab = true, ISO_Left_Tab = true, Right = true, Left = true, Up = true, Down = true }
-function M.key(_, _, modifiers, _, name)
-  local shift = (modifiers or ""):find("shift") ~= nil
-  if name == "Escape" then M.cancel() return true end
-  if name == "Return" or name == "KP_Enter" or name == "space" then M.commit() return true end
-  if KEYS[name] then
-    local back = name == "Left" or name == "Up" or name == "ISO_Left_Tab" or shift
-    move(back and -1 or 1)
-    return true
-  end
+--- The keys the switcher leaves: Space goes, Up, Down and the backtick
+--- walk, and w, q or Delete close the chosen window.
+function M.key(_, _, _, _, name)
+  if name == "space" then M.commit() return true end
+  if name == "Up" or name == "Down" then move(name == "Up" and -1 or 1) return true end
   if name == "grave" then move(1) return true end
   if name == "w" or name == "q" or name == "Delete" then M.close_chosen() return true end
   return true
 end
 
---- A key coming up: Alt, while it was held, is the choice.
-function M.released(_, _, _, _, name)
-  if held and (name == "Alt_L" or name == "Alt_R" or name == "Super_L" or name == "Super_R") then M.commit() end
-  return true
-end
-
-local view = require("themes").view("window_switcher").build(M)
-M.node = view.node
-morf.effect("eva.switcher.keys", function() view.shown(M.opened:get()) end)
+M.node = require("themes").view("window_switcher").build(M).node
 
 return M

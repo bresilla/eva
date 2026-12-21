@@ -5,4 +5,5 @@ return {
   api = 1, id = "eva-material", name = "eva Material", extends = "material",
   about = "Material in the wallpaper's colours, with eva's desktop",
   palette = "skins.eva-material.palette",
+  draw = { "skins.eva-material.draw.switcher" },
 }

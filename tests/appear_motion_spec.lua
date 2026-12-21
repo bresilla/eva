@@ -20,7 +20,7 @@ local function load(style, values)
     EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. "/appear-settings-" .. serial .. ".json" } })
   test.advance(200)
 end
-local function plate() return test.get("window-switcher") end
+local function plate() return test.get("switcher") end
 local function shown()
   test.ipc("switcher", "next")
   test.advance(300)
