@@ -92,10 +92,11 @@ function V.build(M)
     if pane_beside() then return math.max(ROW, math.min(room, math.max(PANE_H, list_height()))) end
     return math.max(ROW, math.min(list_height(), room))
   end
-  -- Shut, it keeps the height it had, so it leaves whole.
-  local shut_height = EMPTY
+  -- Shut, it keeps the height it had, so it leaves whole; before it has
+  -- opened, the height it would open at.
+  local shut_height
   local function view_height()
-    if not M.opened:get() then return shut_height end
+    if not M.opened:get() then return shut_height or open_height() end
     shut_height = open_height()
     return shut_height
   end

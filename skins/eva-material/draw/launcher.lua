@@ -173,9 +173,9 @@ return function(S, _, draw, look)
         tostring(row.image), tostring(row.material), tostring(row.icon) }, "|")
     end
 
-    local function header(entry)
+    local function header(entry, s)
       return ui.Item { id = "launcher-header-" .. entry.key, width = INNER, height = HEADER,
-        enter = { opacity = 0, duration = theme.duration.small },
+        enter = s.new and { opacity = 0, duration = theme.duration.small } or nil,
         kit.heading {
           id = "launcher-section-" .. entry.key, scope = "launcher", level = "section", viewport = spec.viewport,
           anchors = { left = true, left_margin = 12, bottom = true, bottom_margin = 4 }, width = INNER - 24,
@@ -197,7 +197,7 @@ return function(S, _, draw, look)
       local function answer() return (said()) end
       local function question() return select(2, said()) end
       return kit.action { id = "launcher-row-" .. entry.key, width = INNER, height = HERO, cursor = "pointer",
-        enter = { opacity = 0, scale = 0.97, duration = theme.duration.small, easing = theme.ease.standard_decel },
+        enter = s.new and { opacity = 0, scale = 0.97, duration = theme.duration.small, easing = theme.ease.standard_decel } or nil,
         on_clicked = function() M.activate(row()) end,
         kit.card { anchors = { fill = true, top_margin = 4, bottom_margin = 4 }, radius = kit.round(16),
           color = function() return C.surfaceContainerHigh end,
@@ -263,7 +263,7 @@ return function(S, _, draw, look)
         ui.reparent(icon, icon_box)
       end, { owner = icon_box })
       return kit.action {
-        id = "launcher-row-" .. entry.key, enter = kit.enter(s.index),
+        id = "launcher-row-" .. entry.key, enter = s.new and kit.enter(s.index) or nil,
         width = INNER, height = ROW, cursor = "pointer",
         on_entered = function() M.selected:set(s.at()) end,
         on_clicked = function() M.activate(now()) end,
@@ -300,7 +300,7 @@ return function(S, _, draw, look)
     end
 
     return function(_, entry, s)
-      if entry.kind == "header" then return header(entry) end
+      if entry.kind == "header" then return header(entry, s) end
       if entry.kind == "hero" then return hero(entry, s) end
       if entry.kind == "tiles" then return tiles(entry, s) end
       return plain(entry, s)
