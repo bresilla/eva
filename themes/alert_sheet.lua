@@ -1,6 +1,7 @@
 -- A public warning, whole screen, for the shell. `look` as themes/call_screen.lua
 -- takes; `alerts` is models/phone_alerts.lua's.
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local S = require("themes.spacing")
 
 local M = {}
@@ -11,7 +12,7 @@ function M.build(spec)
   local C = look.C
   local function text_width() return math.max(1, width() - 2 * S.xl) end
   local function high() return alerts.showing:get().level ~= "info" end
-  return ui.Rect {
+  return draw.flat {
     id = "alert-sheet", width = width, height = height,
     color = function() return high() and C.errorContainer or C.surfaceContainerHigh end,
     ui.Column {
@@ -28,8 +29,8 @@ function M.build(spec)
       id = "alert-ok", accessible_name = "OK", width = text_width, height = S.TOUCH + S.m, cursor = "pointer",
       x = S.xl, y = function() return height() - S.TOUCH - S.m - S.xxl - S.l end,
       on_clicked = alerts.dismiss,
-      ui.Rect { anchors = { fill = true }, radius = look.round(S.xl),
-        color = function() return high() and C.error or C.primary end },
+      draw.surface { anchors = { fill = true }, size = "full", radius = look.round(S.xl),
+        fill = function() return high() and C.error or C.primary end },
       look.text { anchors = { center_in = true }, text = "OK", font_size = S.l + S.xxs,
         color = function() return high() and C.onError or C.onPrimary end },
     },

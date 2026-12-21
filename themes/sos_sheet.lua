@@ -1,6 +1,7 @@
 -- The countdown to an emergency call, whole screen, with a way out. `look` as
 -- themes/call_screen.lua takes.
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local S = require("themes.spacing")
 
 local M = {}
@@ -9,7 +10,7 @@ local M = {}
 function M.build(spec)
   local look, width, height = spec.look, spec.width, spec.height
   local C = look.C
-  return ui.Rect {
+  return draw.flat {
     id = "sos-sheet", width = width, height = height, color = function() return C.errorContainer end,
     ui.Column { gap = S.l, align = "center", anchors = { horizontal_center = true },
       y = function() return math.floor(height() * 0.22) end,
@@ -24,7 +25,8 @@ function M.build(spec)
       id = "sos-cancel", accessible_name = "Cancel", width = function() return width() - 2 * S.xl end,
       height = S.TOUCH + S.xl, cursor = "pointer", x = S.xl,
       y = function() return height() - S.TOUCH - S.xl - S.xxl - S.l end, on_clicked = spec.cancel,
-      ui.Rect { anchors = { fill = true }, radius = look.round(S.xl), color = function() return C.error end },
+      draw.surface { anchors = { fill = true }, size = "full", radius = look.round(S.xl),
+        fill = function() return C.error end },
       look.text { anchors = { center_in = true }, text = "Cancel", font_size = S.xl,
         color = function() return C.onError end },
     },

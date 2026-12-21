@@ -1,6 +1,7 @@
 -- The SIM's PIN or PUK, for the shell and the lock. `look` as
 -- themes/call_screen.lua takes; `sim` is models/phone_sim.lua's.
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local S = require("themes.spacing")
 
 local M = {}
@@ -15,16 +16,16 @@ function M.build(spec)
     on_key = function(key) sim.digit(key) end }
   local dots = {}
   for index = 1, 8 do
-    dots[index] = ui.Rect { width = DOT, height = DOT, radius = look.round(DOT / 2),
+    dots[index] = draw.surface { width = DOT, height = DOT, size = "full", radius = look.round(DOT / 2),
       visible = function() return sim.count:get() >= index end,
-      color = function() return C.primary end }
+      fill = function() return C.primary end }
   end
   local function round(id, name, icon, on_clicked, enabled, tone)
     return look.action {
       id = id, accessible_name = name, width = S.TOUCH + S.m, height = S.TOUCH + S.m, cursor = "pointer",
       enabled = enabled, on_clicked = on_clicked,
-      ui.Rect { anchors = { fill = true }, radius = look.round(S.xl + S.xs + S.xxs),
-        color = function()
+      draw.surface { anchors = { fill = true }, size = "full", radius = look.round(S.xl + S.xs + S.xxs),
+        fill = function()
           if tone == "go" and sim.ready() then return C.primary end
           return C.surfaceContainerHigh
         end },
@@ -33,7 +34,7 @@ function M.build(spec)
       end, { anchors = { center_in = true } }),
     }
   end
-  return ui.Rect {
+  return draw.flat {
     id = "sim-prompt", width = width, height = height, color = function() return C.surface end,
     ui.Column {
       id = "sim-body", gap = S.l, align = "center", anchors = { horizontal_center = true },
