@@ -476,7 +476,7 @@ test.describe("eva", function()
       "utilities-toggle-battery", "utilities-toggle-focus" } do
       test.truthy(test.find { id = id, visible = true }, id .. " not shown")
     end
-    test.truthy(test.find { id = "utilities-more-wifi", visible = true }, "the Wi-Fi tile has no page")
+    test.truthy(test.find { id = "utilities-toggle-wifi-detail", visible = true }, "the Wi-Fi tile has no page")
     -- (The OSD may be up too: headless runs can hear the machine's own
     -- volume and brightness change.)
     test.truthy(test.ipc("drawers"):find("sidebar", 1, true))
@@ -490,7 +490,7 @@ test.describe("eva", function()
     load()
     test.ipc("utilities", "open")
     test.settle(1500)
-    test.click { id = "utilities-more-bluetooth" }
+    test.click { id = "utilities-toggle-bluetooth-detail" }
     test.settle(1000)
     test.truthy(test.find { id = "bluetooth-page", visible = true })
     test.truthy(test.find { text = "No Bluetooth adapter", visible = true })
@@ -646,20 +646,23 @@ test.describe("eva", function()
     test.settle(1500)
     test.eq(test.get({ id = "sidebar-summary-row-title" }).text, "3 notifications")
     -- Grouped by application, the newest group on top.
-    test.eq(test.get({ id = "sidebar-group-app-1" }).text, "Discord")
-    test.eq(test.get({ id = "sidebar-group-app-2" }).text, "Firefox")
-    test.falsy(test.find { id = "sidebar-group-3", visible = true })
+    test.eq(test.get({ id = "sidebar-group-app-Discord" }).text, "Discord")
+    test.eq(test.get({ id = "sidebar-group-app-Firefox" }).text, "Firefox")
+    test.truthy(test.get("sidebar-group-Discord").y < test.get("sidebar-group-Firefox").y, "the newest is not on top")
+    test.eq(#test.find_all(function(n)
+      return n.visible and (n.id or ""):match("^sidebar%-group%-app%-") ~= nil and not n.id:match("%-text$")
+    end), 2, "a third group")
     -- A shut group is its head and one line per notification (22 each).
-    local one, two = test.get({ id = "sidebar-group-1" }).height, test.get({ id = "sidebar-group-2" }).height
+    local one, two = test.get({ id = "sidebar-group-Discord" }).height, test.get({ id = "sidebar-group-Firefox" }).height
     test.truthy(one > 40, "a group shows only its head")
     test.near(two - one, 22, 1)
     test.falsy(test.find { id = "sidebar-empty-label", visible = true })
     test.snapshot("eva-sidebar-notifications.png", { surface = "screen" })
     -- A group opens out to its notifications; one is dismissed from there.
-    test.click { id = "sidebar-group-expand-2" }
+    test.click { id = "sidebar-group-expand-Firefox" }
     test.settle(1000)
-    test.truthy(test.get({ id = "sidebar-group-2" }).height > 200)
-    test.click { id = "sidebar-dismiss-2-1" }
+    test.truthy(test.get({ id = "sidebar-group-Firefox" }).height > 200)
+    test.click(test.get(function(n) return n.visible and (n.id or ""):match("^sidebar%-dismiss%-%d+$") ~= nil end).id)
     test.settle(1000)
     test.eq(test.get({ id = "sidebar-summary-row-title" }).text, "2 notifications")
     -- Clear all.

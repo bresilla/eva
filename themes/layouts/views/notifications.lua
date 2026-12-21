@@ -24,6 +24,7 @@ local kit = require("kit")
 local L = require("themes.layouts.parts")
 local N = require("themes.layouts.notification_parts")
 local text_of = require("themes.notification_text")
+local widgets = require("lib.kit.widgets")
 local C = theme.color
 local V = {}
 
@@ -125,12 +126,10 @@ function V.build(M)
   local function height() return math.min(total(), room()) + TOP + BOTTOM end
 
   local dripping = morf.signal("eva.notifications.dripping", false)
-  local cards, slots, shapes, parts = {}, {}, {}, {}
-  local layers = {
-    id = "notifications-field", anchors = { fill = true },
-    blend = function() return theme.motion.liquid_cards ~= false and dripping:get() and 14 or 0 end,
-    behavior = { blend = { duration = 260 } },
-  }
+  local cards, ctls, slots, shapes, parts = {}, {}, {}, {}, {}
+  local field = kit.draw.region { id = "notifications-field", anchors = { fill = true }, seam = { blend = 14 },
+    behavior = { blend = { duration = 260 } } }
+  field.node.blend = function() return theme.motion.liquid_cards ~= false and dripping:get() and 14 or 0 end
   local dry
 
   for i = 1, MAX do
@@ -280,14 +279,31 @@ function V.build(M)
     local function ways()
       return { left = true, right = true, [AWAY] = total() <= room() or nil }
     end
-    card = kit.action {
-      id = "notification-" .. i,
-      width = CARD_W, cursor = "pointer", accepted_buttons = { "left", "right", "middle" },
-      height = function() return card_height(n()) end,
-      behavior = { height = motion },
-      clip = true,
-      on_pressed = function(sx, sy, _, _, button)
-        -- The right button opens the tools, the middle one dismisses.
+    local face = ui.Item {
+      width = CARD_W, height = function() return card_height(n()) end, behavior = { height = motion }, clip = true,
+      L.decor_box("corners", { length = 9, color = function()
+        return card and card.hovered and signal() or kit.stroke("mark")()
+      end }),
+      kit.header { x = 10, y = HEAD_Y, width = CARD_W - 20, key = "notification" .. i, color = signal,
+        title = source,
+        status = function() return text_of.word(kind()) end },
+      micro, age,
+      emblem, summary, measure, stripes,
+      body_line, body_open,
+      preview, progress, transport, chips, buttons, reply, tools,
+      footer,
+      expand_area, tools_area,
+    }
+    -- The button of the last press: the right one opens the tools, the
+    -- middle one dismisses, and neither runs the card.
+    local button, _ = "left", nil
+    card, _, ctls[i] = widgets.notification_card {
+      id = "notification-" .. i, width = CARD_W, content = face, timeout = 0,
+      accepted_buttons = { "left", "right", "middle" },
+      urgency = function() local u = urgency() return u == 2 and "critical" or u == 0 and "low" or "normal" end,
+      tone = signal, strong = function() return strong(n()) end,
+      on_pressed = function(sx, sy, _, _, pressed)
+        button = pressed or "left"
         if button == "right" then
           local x = n()
           if x then M.toggle_tools(x.id) end
@@ -303,27 +319,15 @@ function V.build(M)
       on_swiped = function(direction) if swiped and not sent and ways()[direction] then swipe.dismiss(direction) end end,
       -- A left click runs the sender's default or dismisses -- unless it ended
       -- a swipe. On a latched card it shuts the latch. A long press opens the tools.
-      on_clicked = function(_, _, _, _, button)
+      on_activated = function()
         if button == "right" or button == "middle" then return end
         if swiped then swiped = false return end
         if swipe.opened() then swipe.shut() return end
         M.click_at(i)
       end,
       on_long_pressed = function() local x = n() if x then M.toggle_tools(x.id) end end,
-      ui.Rect { id = "notification-ring-" .. i, anchors = { fill = true }, radius = L.control_round(40), color = "transparent",
-        border_color = signal, border_width = function() return strong(n()) and 2 or 0 end },
-      L.decor_box("corners", { length = 9, color = function()
-        return card and card.hovered and signal() or kit.stroke("mark")()
-      end }),
-      kit.header { x = 10, y = HEAD_Y, width = CARD_W - 20, key = "notification" .. i, color = signal,
-        title = source,
-        status = function() return text_of.word(kind()) end },
-      micro, age,
-      emblem, summary, measure, stripes,
-      body_line, body_open,
-      preview, progress, transport, chips, buttons, reply, tools,
-      footer,
-      expand_area, tools_area,
+      on_dismissed = function() M.dismiss_at(i) end,
+      on_toggled = function() local x = n() if x then M.toggle(x.id) end end,
     }
     card.stretch = kit.STRETCH
     swipe = require("themes.kit.swipe").new(card, { ways = ways, axes = { x = true, y = true },
@@ -357,6 +361,7 @@ function V.build(M)
       local now = x and x.id or nil
       if now ~= shown_id then
         shown_id = now
+        ctls[i].show()
         morf.time.timer(1, swipe.reset, false)
       end
       local keep = x ~= nil and (card.contains_pointer or is_open(x.id) or replying(x) or tooled(x)
@@ -396,19 +401,10 @@ function V.build(M)
     slots[i] = ui.Item { width = CARD_W, height = function() return card_height(n()) end,
       visible = function() return n() ~= nil end, behavior = { height = motion }, reveal, card }
 
-    -- The card's ground is a layer of the popups' field, in the theme's
-    -- corners; seams soften only while a card comes or goes.
-    shapes[i] = ui.SdfShape {
-      id = "notification-" .. i .. "-shape",
-      shape = "box", radius = L.control_round(40), track = card,
-      operation = i == 1 and "union" or "smooth_union",
-      fill_color = function()
-        local base = card.hovered and C.surfaceContainerHigh or C.surfaceContainer
-        return base:mix(signal(), strong(n()) and .12 or .04)
-      end,
-      behavior = { fill_color = { duration = theme.duration.small } },
-    }
-    layers[#layers + 1] = shapes[i]
+    -- The card's ground (the theme's dress) joins the popups' field; seams
+    -- soften only while a card comes or goes.
+    local joined = field.adopt(card)
+    shapes[i] = joined and joined.layers.plate
     cards[i] = card
   end
 
@@ -430,7 +426,6 @@ function V.build(M)
         { node = slot, property = "translate_y", from = from_y, to = 0, duration = 460, easing = theme.ease.spatial },
         { node = node, property = "scale_y", from = 0.08, to = 1, duration = 380, easing = theme.ease.spatial },
         { node = node, property = "opacity", from = 0, to = 1, duration = 160 },
-        { node = shape, property = "opacity", from = 0, to = 1, duration = 160 },
         { node = part.emblem, property = "scale", from = 0.4, to = 1, duration = 420, delay = 160,
           easing = theme.ease.spatial },
         { node = part.stripes, property = "translate_x", from = -40, to = 0, duration = 520, delay = 140,
@@ -450,14 +445,19 @@ function V.build(M)
         { node = slot, property = "translate_y", to = to_y, duration = 200, easing = theme.ease.emphasized_accel },
         { node = node, property = "scale_y", to = 0.1, duration = 200, easing = theme.ease.emphasized_accel },
         { node = node, property = "opacity", to = 0, duration = 180 },
-        { node = shape, property = "opacity", to = 0, duration = 180 },
       }
+    end
+    -- The card's ground fades with it, where the theme drew one.
+    if shape then
+      steps[#steps + 1] = { node = shape, property = "opacity", from = coming and 0 or nil, to = coming and 1 or 0,
+        duration = coming and 160 or 180 }
     end
     morf.animation.play {
       { parallel = steps },
       on_finished = function(reason)
         if not coming then
-          slot.translate_x, slot.translate_y, node.scale_y, node.opacity, shape.opacity = 0, 0, 1, 1, 1
+          slot.translate_x, slot.translate_y, node.scale_y, node.opacity = 0, 0, 1, 1
+          if shape then shape.opacity = 1 end
         else
           part.emblem.scale, part.stripes.translate_x, part.stripes.opacity = 1, 0, 1
         end
@@ -490,21 +490,19 @@ function V.build(M)
     height = function() return height() - TOP - BOTTOM end, clip = true,
   })
   local stacked = ui.Item { width = CARD_W, height = total,
-    ui.Sdf(layers),
+    field.node,
     ui.Column { gap = GAP, table.unpack(order) },
   }
   ui.reparent(stacked, stack)
   stack_ctl.set_content(stacked)
   local content = ui.Item { anchors = { fill = true }, stack_node }
 
-  if theme.motion.notification_acquire then
-    theme.motion.notification_acquire(content, cards, M, shown)
-  end
+  require("themes.layouts.notification_arrivals")(content, cards, M, shown)
   -- An arrival's light: a ring round the screen, a wash over it. Neither takes
   -- the pointer. They rise and fall on one spring's time.
   local function overlay()
-    local ring = ui.Rect { id = "notification-edge", anchors = { fill = true }, color = "transparent", border_width = 4,
-      border_color = function() return kit.signal("accent")() end, opacity = 0 }
+    local ring = kit.draw.surface { id = "notification-edge", anchors = { fill = true }, radius = 0, opacity = 0,
+      fill = "transparent", border = { width = 4, color = function() return kit.signal("accent")() end } }
     local wash = ui.Rect { id = "notification-flash", anchors = { fill = true }, opacity = 0,
       color = function() return C.onSurface end }
     local light = ui.Item { id = "notification-light", anchors = { fill = true }, ring, wash }

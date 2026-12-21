@@ -20,6 +20,11 @@ end
 local function clean()
   test.eq(#test.logs("error"), 0)
 end
+-- The id of the first node on show whose id matches `pattern` (history
+-- rows are keyed by their notification).
+local function shown(pattern)
+  return test.get(function(n) return n.visible and (n.id or ""):match(pattern) ~= nil end).id
+end
 
 local FORMS = { { "desk", { 1920, 1080 } }, { "laptop", { 1280, 800 } }, { "phone", { 868, 1932 } } }
 
@@ -187,12 +192,12 @@ for _, style in ipairs { "material", "tsugumori" } do
     load(style)
     test.ipc("notify", "Snooze me", "Body", "normal", "A") test.settle(300)
     test.ipc("sidebar", "open", "notifications") test.settle(1800)
-    test.click("sidebar-group-expand-1") test.settle(800)
-    test.click("sidebar-tools-1-1") test.settle(300)
-    test.click("sidebar-tool-1-1-1") test.settle(200)
-    test.click("sidebar-tool-1-1-2") test.settle(800)
+    test.click("sidebar-group-expand-A") test.settle(800)
+    test.click(shown("^sidebar%-tools%-%d+$")) test.settle(300)
+    test.click(shown("^sidebar%-tool%-%d+%-1$")) test.settle(200)
+    test.click(shown("^sidebar%-tool%-%d+%-2$")) test.settle(800)
     test.truthy(test.find { id = "sidebar-snoozed", visible = true }, "the snoozed section did not show it")
-    test.click("sidebar-snoozed-button-1") test.settle(800)
+    test.click(shown("^sidebar%-snoozed%-button%-%d+$")) test.settle(800)
     test.eq(test.get("sidebar-summary-row-title").text, "1 notification")
     clean()
   end)

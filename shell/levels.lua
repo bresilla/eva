@@ -1,5 +1,6 @@
--- OSD visibility and hold policy: which bud shows which kind, and for how
--- long. Theme builders own the buds' geometry and motion.
+-- OSD visibility policy: which bud shows which kind, for its hold. Each bud
+-- (morf's Osd) keeps its own time and waits under the pointer; theme
+-- builders own the buds' geometry and motion.
 local morf=require("morf")
 local model=require("osd_model")
 local M={}
@@ -21,10 +22,6 @@ local function publish()
   M.active:set(active)
 end
 
-local function release(slot)
-  if slot.timer then slot.timer:cancel() slot.timer=nil end
-end
-
 local function leave(slot)
   local own=slot.generation
   slot.out=false
@@ -34,23 +31,11 @@ local function leave(slot)
   end)
 end
 
-local function hold(slot)
-  release(slot)
-  slot.generation=slot.generation+1
-  if slot.bud.held() then return end
-  slot.timer=morf.time.timer(model.hold(slot.kind),function()
-    slot.timer=nil
-    leave(slot)
-  end,false)
-end
-
 --- Sends the bud numbered `index` away now: a swipe let it go.
 function M.dismiss(index)
   local slot=slots[index]
   if not (slot and slot.out) then return end
-  release(slot)
-  slot.generation=slot.generation+1
-  leave(slot)
+  slot.bud.dismiss()
 end
 
 -- A kind keeps its bud, or takes over one in its way, a free one, or the
@@ -71,8 +56,8 @@ function M.pop(kind)
   local slot=pick(kind)
   serial=serial+1
   slot.kind,slot.serial,slot.out=kind,serial,true
-  slot.bud.show(kind)
-  hold(slot)
+  slot.generation=slot.generation+1
+  slot.bud.show(kind,model.hold(kind))
   publish()
   return true
 end
@@ -98,14 +83,12 @@ function M.build()
   for i,bud in ipairs(visual.buds) do
     local slot={bud=bud,generation=0,serial=0}
     slots[i]=slot
-    -- While the pointer rests on it, it waits; let go, the hold starts over.
-    morf.effect("eva.levels.held."..i,function()
-      local over=bud.held()
-      if over==slot.over then return end
-      slot.over=over
+    -- Its hold run out, or swiped away, it leaves.
+    bud.on_hidden=function()
       if not slot.out then return end
-      if over then release(slot) else hold(slot) end
-    end)
+      slot.generation=slot.generation+1
+      leave(slot)
+    end
   end
   local was=M.shown:get()
   M.shown:set("") M.active:set(false)

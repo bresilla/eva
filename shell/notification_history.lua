@@ -6,7 +6,6 @@ local rules = require("notification_rules")
 local digest = require("notification_digest")
 local M = { notifs = notifs }
 local expanded = morf.signal("eva.sidebar.opened", {})
-local pages = morf.signal("eva.sidebar.pages", {})
 local visual, clearing
 M.PAGE = 6
 
@@ -62,18 +61,6 @@ function M.toggle(key)
   expanded:set(next)
 end
 
---- How far down an open group its list starts.
-function M.offset(key) return (pages:get()[key] or 0) * M.PAGE end
---- Whether `group` has entries past what its list shows.
-function M.has_more(group) return #group.items > M.offset(group.key) + M.PAGE end
-function M.has_less(group) return M.offset(group.key) > 0 end
-function M.page(key, by)
-  local next = {}
-  for k, page in pairs(pages:get()) do next[k] = page end
-  next[key] = math.max(0, (next[key] or 0) + by)
-  pages:set(next)
-end
-
 function M.forget(id) notifs.forget(id) end
 function M.copy(entry)
   local plain = require("themes.notification_text").plain
@@ -111,9 +98,11 @@ function M.clear_silent() notifs.clear_silent() end
 
 --- The summary on show, or nil: `conversations`, `apps`, `total`, `at`.
 function M.digest() return digest.shown(notifs.records()) end
+--- What waits for the next summary, oldest first.
+function M.digest_held() return digest.waiting(notifs.records()) end
 --- What waits for the next summary: `{ count, next }`, or nil with nothing.
 function M.digest_waiting()
-  local held = digest.waiting(notifs.records())
+  local held = M.digest_held()
   if #held == 0 then return nil end
   local due = digest.next_due(require("focus_model").now())
   return { count = #held, next = due and morf.time.format("%H:%M", due) or nil }

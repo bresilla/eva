@@ -4,15 +4,16 @@
 --     morf test --no-dbus tests/quick_tiles_spec.lua
 local test=morf.test
 local SOURCE=[[
-  local surfaces={}
-  local kit=require("kit")
-  local tile_surface=kit.tile_surface
-  kit.tile_surface=function(spec)
-    local node=tile_surface(spec)
-    surfaces[spec.id]=node
-    return node
+  local tiles={}
+  local widgets=require("lib.kit.widgets")
+  local quick_tile=widgets.quick_tile
+  widgets.quick_tile=function(spec)
+    local node,t,ctl=quick_tile(spec)
+    tiles[spec.id]=node
+    return node,t,ctl
   end
   require("init")
+  local kit=require("kit")
   local config=require("config")
   local utilities=require("utilities")
   local board=utilities.tiles
@@ -31,7 +32,7 @@ local SOURCE=[[
   morf.ipc.q_editing=function() return board.editing:get() end
   morf.ipc.q_detail=function() return utilities.in_panel.detail:get() end
   morf.ipc.q_window=function() return {open=utilities.opened:get(),page=utilities.detail:get()} end
-  morf.ipc.q_radius=function(id) return surfaces["utilities-toggle-"..id.."-shape"].radius end
+  morf.ipc.q_radius=function(id) return kit.draw.surface_of(tiles["utilities-toggle-"..id]).layers.plate.radius end
   morf.ipc.q_light=function(id)
     for _,t in ipairs(utilities.TOGGLES) do if t.id==id then return t.on()==true end end
   end
@@ -123,7 +124,7 @@ test.it("with the hardware there every new tile is offered",function()
     test.truthy(all[id],id.." is not offered")
   end
   test.truthy(test.find{id="utilities-toggle-hotspot",visible=true})
-  test.truthy(test.find{id="utilities-more-hotspot",visible=true})
+  test.truthy(test.find{id="utilities-toggle-hotspot-detail",visible=true})
   test.falsy(test.find{id="utilities-toggle-flashlight"},"a tile not shown was built")
   test.eq(#test.logs("error"),0)
 end)
@@ -144,7 +145,7 @@ test.it("a tile acts on click and its chevron opens the detail",function()
   test.click("utilities-toggle-nightlight") test.settle(600)
   test.truthy(test.ipc("q_light","nightlight"),"the click did not act")
   test.eq(test.ipc("q_detail"),"")
-  test.click("utilities-more-nightlight") test.settle(1500)
+  test.click("utilities-toggle-nightlight-detail") test.settle(1500)
   test.eq(test.ipc("q_detail"),"nightlight")
   test.falsy(test.ipc("q_window").open,"the chevron opened the Settings window")
   test.truthy(test.find{id="settings-nightlight-temperature",visible=true})
@@ -196,7 +197,7 @@ test.it("two small tiles share a slot, and neither has a chevron",function()
   test.near(a.y,b.y,.5,"not on one row")
   test.near(b.x-a.x,a.width+8,.5,"not side by side")
   test.click("utilities-edit") test.settle(1500)
-  test.falsy(test.find{id="utilities-more-wifi",visible=true},"a small tile kept its chevron")
+  test.falsy(test.find{id="utilities-toggle-wifi-detail",visible=true},"a small tile kept its chevron")
   test.click("utilities-toggle-wifi") test.settle(400)
   test.eq(#test.logs("error"),0)
 end)
@@ -206,7 +207,7 @@ test.it("a long press on a small tile opens what its chevron would",function()
   edit()
   test.click("utilities-size-nightlight") test.settle(800)
   test.click("utilities-edit") test.settle(1200)
-  test.falsy(test.find{id="utilities-more-nightlight",visible=true})
+  test.falsy(test.find{id="utilities-toggle-nightlight-detail",visible=true})
   local x,y=centre(test.get("utilities-toggle-nightlight"))
   test.move(x,y) test.press(x,y) test.advance(700) test.release(x,y) test.settle(1500)
   test.eq(test.ipc("q_detail"),"nightlight","a long press did not open the page")

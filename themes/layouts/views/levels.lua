@@ -16,6 +16,7 @@ local ui = require("morf.ui")
 local theme = require("theme")
 local kit = require("kit")
 local P = require("themes.layouts.parts")
+local widgets = require("lib.kit.widgets")
 local C = theme.color
 local S = theme.space
 local V = {}
@@ -283,12 +284,17 @@ function V.build(model)
     local wide_face, wide_meter, wide_axis = wide(ctx, tag)
 
     -- A level answers the pointer: a drag along it sets it, a click mutes.
-    local grab
+    -- The bud is an Osd (morf's): it shows for its hold, held while the
+    -- pointer is on it (its area tells it so), and says when it hides.
+    local grab, B, _ = nil, {}, nil
+    local body, osd
     local function along() return place().horizontal and 1 or -1 end
-    local area = kit.action {
+    local area = ui.MouseArea {
       id = "levels-area" .. tag, anchors = { fill = true }, cursor = "pointer",
       visible = level, drag_axis = function() return place().horizontal and "x" or "y" end,
       accessible_name = function() return ctx.title() .. " " .. ctx.digits() .. " percent" end,
+      on_entered = function() osd.send("entered") end,
+      on_exited = function() osd.send("exited") end,
       on_pressed = function(sx, sy) grab = { x = sx, y = sy, value = ctx.value() } end,
       on_dragged = function(sx, sy)
         if not grab then return end
@@ -305,12 +311,13 @@ function V.build(model)
         if not moved and kind() == "volume" then model.toggle_mute() end
       end,
     }
-
     local faces = { tall = tall_face, wide = wide_face, pill = pill(ctx, tag), media = cover(ctx, tag) }
-    local body = ui.Item { id = "levels-bud" .. tag, clip = true,
-      -- Under the faces, so a finger on a pill is on the bud.
-      ui.MouseArea { anchors = { fill = true }, z = -1 },
-      faces.tall, faces.wide, faces.pill, faces.media, area }
+    body, _, osd = widgets.level_osd {
+      id = "levels-bud" .. tag, visible = true,
+      on_hidden = function() if B.on_hidden then B.on_hidden() end end,
+      faces.tall, faces.wide, faces.pill, faces.media, area,
+    }
+    body.clip = true
     local panel = ui.Item { id = "levels-swell" .. tag, visible = function() return not gone() end,
       stretch = STRETCH, body }
 
@@ -432,11 +439,13 @@ function V.build(model)
 
     -- The theme's mark as the bud comes up (theme.motion.lock_on).
     local lock = theme.motion.lock_on and theme.motion.lock_on(body, "levels-bud" .. tag) or function() end
-    local B = { held = function() return area.hovered or area.pressed end }
     function B.showing(wanted) return kind() == wanted and not gone() end
-    function B.show(wanted)
+    --- Shows `wanted` for `hold` ms, held while the pointer is on it.
+    function B.show(wanted, hold)
       if going then going:cancel() going = nil end
       kind_signal:set(wanted)
+      osd.configure("timeout", hold)
+      osd.show(wanted, ctx.value(), muted())
       if phase:get() ~= "gone" then phase:set("out") return end
       -- A turn apart: what is tucked away goes to this kind's edge first.
       if starting then starting:cancel() end
@@ -447,6 +456,8 @@ function V.build(model)
         lock(120)
       end, false)
     end
+    --- Sends it away now; `B.on_hidden` is told.
+    function B.dismiss() osd.hide() end
     function B.hide(done)
       if starting then starting:cancel() starting = nil end
       lock(nil)

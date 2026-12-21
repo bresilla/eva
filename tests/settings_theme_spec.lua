@@ -156,7 +156,7 @@ for _,style in ipairs {"material","tsugumori"} do
     test.eq(command[1],"preview-command")
     test.truthy(command[2]:sub(1,1)=="/" and command[3]:sub(1,1)=="/")
     test.truthy(command[4]:match("^%d%d%d%d%d%d%d%d_"))
-    test.click("utilities-more-bluetooth") test.advance(2500)
+    test.click("utilities-toggle-bluetooth-detail") test.advance(2500)
     test.eq(test.ipc("state").displayed,"bluetooth")
     test.truthy(test.get("fixture-detail-bluetooth").visible)
     test.truthy(test.find{id="quick-more",visible=true},"the page has no More settings")
@@ -248,7 +248,7 @@ for _,style in ipairs {"material","tsugumori"} do
 end
 test.it("Tsugumori Settings keeps the latest detail through interrupted shared-page transitions",function()
   load("tsugumori") open()
-  test.click("utilities-more-wifi") test.advance(100)
+  test.click("utilities-toggle-wifi-detail") test.advance(100)
   test.eq(test.ipc("state").requested,"network")
   test.eq(test.ipc("state").displayed,"network")
   test.ipc("select","sound") test.advance(50)

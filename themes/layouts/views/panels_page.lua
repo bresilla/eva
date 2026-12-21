@@ -90,17 +90,18 @@ function V.build(model, w, h)
     -- Under a finger a page takes a long press to come loose, so a drag over
     -- the rest scrolls.
     local function loose() return not fingers or lifted:get() == key end
-    local area = kit.action { id = "panels-page-" .. key, accessible_name = page.name, anchors = { fill = true },
-      cursor = "pointer", enabled = function() return spare() or not loose() end,
-      on_clicked = function() if spare() then board.add(key) end end,
-      on_long_pressed = function() lifted:set(key) end,
-      kit.icon(page.icon, 22, function() return C.onSurface end, { x = S.l, anchors = { vertical_center = true } }),
-      kit.text { x = S.xxl + S.l, width = SLOT - S.xxl - S.l - S.xl, elide = "right", text = page.name,
-        anchors = { vertical_center = true }, font_size = theme.size.small, font_weight = 500,
-        color = function() return C.onSurface end },
-    }
-    ui.reparent(kit.tile_surface { id = "panels-page-" .. key .. "-shape", area = area,
-      height = TILE_H, tone = "primary", z = -1, width = function() return box().width end }, area)
+    -- A page's tile, never lit: a press adds a spare page back.
+    local area, _, ctl
+    area, _, ctl = require("lib.kit.widgets").quick_tile { id = "panels-page-" .. key, accessible_name = page.name,
+      anchors = { fill = true }, height = TILE_H, icon = page.icon, title = page.name, heading = false,
+      title_width = SLOT - S.xxl - S.l - S.xl, active = false,
+      enabled = function() return spare() or not loose() end,
+      on_toggled = function()
+        ctl.configure("active", false)
+        if spare() then board.add(key) end
+      end,
+      on_long_pressed = function() lifted:set(key) end }
+    area.enabled = function() return spare() or not loose() end
     local body = ui.Item { anchors = { fill = true },
       scale = function() return carried:get() == key and 1.04 or 1 end,
       behavior = { scale = theme.spring.fast },
