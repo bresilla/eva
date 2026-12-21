@@ -9,6 +9,7 @@
 -- on-screen keyboard's key keeps its two registration marks and no scan.
 local ui = require("morf.ui")
 local morf = require("morf")
+local draw = require("lib.kit.draw")
 return function(theme)
   local C = theme.color
   local attached = setmetatable({}, {__mode="k"})
@@ -33,7 +34,7 @@ return function(theme)
   local function pieces(holder, id, size, z, plain)
     z = z or 0
     local key = plain or keyed(id)
-    local wash=ui.Rect { id=id.."-wash",anchors={fill=true},z=z,
+    local wash=draw.flat { id=id.."-wash",anchors={fill=true},z=z,
       color=function() return C.primary end,opacity=0,
       behavior={opacity={duration=140,easing="out_cubic"}} }
     ui.reparent(wash,holder)
@@ -45,9 +46,9 @@ return function(theme)
       fill_color=function() return C.primary end,opacity=0 }
     -- A press sends a bright bar with a short trail across the control.
     local scan = not key and ui.Item { id=id.."-scan",x=-16,width=16,anchors={top=true,bottom=true},opacity=0,
-      ui.Rect { width=13,anchors={top=true,bottom=true},
+      draw.flat { width=13,anchors={top=true,bottom=true},
         gradient=function() return {angle=90,stops={C.primary:alpha(0),C.primary:alpha(.5)}} end },
-      ui.Rect { x=13,width=3,anchors={top=true,bottom=true},color=function() return C.primary end },
+      draw.flat { x=13,width=3,anchors={top=true,bottom=true},color=function() return C.primary end },
     } or nil
     ui.reparent(ui.Item { id=id.."-glint-clip",anchors={fill=true},clip=true,z=z+1,glint,scan },holder)
     -- A key keeps its registration marks on the diagonal; anything else

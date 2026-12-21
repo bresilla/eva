@@ -97,14 +97,14 @@ return function(theme, kit)
   function H.selection(spec)
     local track = spec.track
     local color = spec.color or function() return C.primary:alpha(.1) end
-    local scan = ui.Rect { anchors = { left = true, right = true }, height = 1, z = 2,
+    local scan = kit.draw.flat { anchors = { left = true, right = true }, height = 1, z = 2,
       color = function() return C.primary end, opacity = 0 }
     local strip = ui.Item { anchors = { right = true, top = true, bottom = true, right_margin = 10,
         top_margin = 8, bottom_margin = 8 }, width = 64, z = 1, clip = true,
       stripes.box { width = 64, height = 64, gap = 7, weight = 2.5, color = function() return C.primary:alpha(.5) end } }
     local brackets, marks = H.marked { length = 7, color = line("hot") }
     for _, child in ipairs {
-      ui.Rect { anchors = { left = true, top = true, bottom = true }, width = 3, z = 2,
+      kit.draw.flat { anchors = { left = true, top = true, bottom = true }, width = 3, z = 2,
         color = function() return C.primary end },
       brackets,
       strip,
@@ -155,9 +155,9 @@ return function(theme, kit)
     local function W() return get(spec.width) or math.max(h + 2, (key.layout_width or 0) + 15) end
     key.x = function() return math.floor((W() + 3 - (key.layout_width or 0)) / 2) end
     return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = W, height = h,
-      ui.Rect { anchors = { fill = true }, color = function() return C.primary:alpha(.07) end,
-        border_width = 1, border_color = line("idle") },
-      ui.Rect { x = 2, y = 3, width = 2, height = h - 6, color = function() return C.primary:alpha(.8) end },
+      kit.draw.surface { anchors = { fill = true }, size = "none", fill = function() return C.primary:alpha(.07) end,
+        border = { width = 1, color = line("idle") } },
+      kit.draw.flat { x = 2, y = 3, width = 2, height = h - 6, color = function() return C.primary:alpha(.8) end },
       H.corners { length = math.min(5, math.floor(h / 4)), color = line("hot") },
       key,
     }
