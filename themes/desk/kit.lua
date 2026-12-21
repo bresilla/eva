@@ -12,6 +12,19 @@ function M.shape_path(...) return require("lib.theme.shapes").path(...) end
 
 -- The skin package's drawing helpers (themes.desk.components sets M.draw).
 local function draw() return M.draw or require("lib.kit.draw") end
+-- Material's reading `name` (skins.material.draw.readings): the package's
+-- own when it draws one, else Material's, drawn with the package's helpers.
+local readings, read_for
+local function reading(name)
+  local own = M.skins and M.skins[name]
+  if type(own) == "function" then return own end
+  local made = M.theme and M or require("lib.kit.tokens").kit()
+  if read_for ~= made then
+    readings, read_for = {}, made
+    require("skins.material.draw.readings")(readings, made.theme, made.draw)
+  end
+  return readings[name]
+end
 -- Non-interactive surfaces, kept distinct from semantic cards and controls.
 M.surface = ui.Rect
 
@@ -537,12 +550,6 @@ function M.arc_path(cx, cy, r, from, sweep)
   return table.concat(d, " ")
 end
 
-local function clamp01(x)
-  x = tonumber(x) or 0
-  if x ~= x then return 0 end
-  return math.max(0, math.min(1, x))
-end
-
 --- A Material 3 expressive progress arc: the value's part in `color`, a
 --- gap, then the rest of the track, and a small stop dot at the track's
 --- end. `spec`: `value()` (0..1), `size` (the square it sits in), `stroke`,
@@ -550,77 +557,24 @@ end
 --- `track` (bindings), `gap` (px between the two), `dot` (false for none),
 --- `id`, and children to lay over it.
 function M.gauge(spec)
-  local size, stroke = spec.size, spec.stroke or 6
-  local r = size / 2 - stroke / 2
-  local sweep = spec.sweep or 360
-  local d = M.arc_path(size / 2, size / 2, r, spec.from or 0, sweep)
-  local length = 2 * math.pi * r * sweep / 360
-  -- Round caps reach half a stroke past each end: the gap is between them.
-  local gap = ((spec.gap or 4) + stroke) / length
-  local function v() return clamp01(spec.value()) end
-  local motion = { duration = theme.duration.large, easing = theme.ease.emphasized_decel }
-  local node = {
-    id = spec.id, width = size, height = size, x = spec.x, y = spec.y, anchors = spec.anchors,
-    ui.Path {
-      anchors = { fill = true }, view_box = { 0, 0, size, size }, d = d,
-      fill_color = "transparent", stroke_width = stroke, stroke_cap = "round",
-      stroke_color = spec.track,
-      trim_start = function()
-        local x = v()
-        return x <= 0 and 0 or math.min(1, x + gap)
-      end,
-      behavior = { trim_start = motion },
-    },
-    ui.Path {
-      anchors = { fill = true }, view_box = { 0, 0, size, size }, d = d,
-      fill_color = "transparent", stroke_width = stroke, stroke_cap = "round",
-      stroke_color = spec.color,
-      opacity = function() return v() > 0.002 and 1 or 0 end,
-      trim_end = function() return math.max(0.001, v()) end,
-      behavior = { trim_end = motion },
-    },
-  }
-  if spec.dot ~= false and sweep < 360 then
-    local a = math.rad((spec.from or 0) + sweep)
-    local ex, ey = size / 2 + r * math.sin(a), size / 2 - r * math.cos(a)
-    local dot = math.max(2, stroke * 0.55)
-    node[#node + 1] = ui.Rect {
-      x = ex - dot / 2, y = ey - dot / 2, width = dot, height = dot, radius = dot / 2,
-      color = spec.color,
-    }
-  end
+  local stroke = spec.stroke or 6
+  local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, size = spec.size,
+    thickness = stroke, from = spec.from, sweep = spec.sweep, gap = spec.gap, close_gap = false,
+    value = spec.value, color = spec.color, track = spec.track or "transparent",
+    dot = spec.dot ~= false and math.max(2, stroke * 0.55),
+    motion = { duration = theme.duration.large, easing = theme.ease.emphasized_decel } }
   for _, child in ipairs(spec) do node[#node + 1] = child end
-  return ui.Item(node)
+  return reading("gauge")(node)
 end
 
 --- A straight M3 expressive progress bar: the value in `color`, a gap, the
 --- track, a stop dot at the end. `spec`: `width`, `stroke`, `value()`
 --- (0..1), `color`, `track`, `id`.
 function M.bar(spec)
-  local w, h = spec.width, spec.stroke or 6
-  local GAP = 4
-  local function v() return clamp01(spec.value()) end
-  local motion = spec.motion or { duration = theme.duration.large, easing = theme.ease.emphasized_decel }
-  local function split() return math.min(w, v() * w + GAP + h) end
-  return ui.Item {
-    id = spec.id, width = w, height = h, x = spec.x, y = spec.y, anchors = spec.anchors,
-    ui.Rect {
-      height = h, radius = h / 2, color = spec.track,
-      x = split,
-      width = function() return math.max(0, w - split()) end,
-      behavior = { x = motion, width = motion },
-    },
-    ui.Rect {
-      height = h, radius = h / 2, color = spec.color,
-      width = function() return math.max(h, v() * w) end,
-      opacity = function() return v() > 0 and 1 or 0 end,
-      behavior = { width = motion },
-    },
-    ui.Rect {
-      x = w - h * 0.7, y = h * 0.15, width = h * 0.7, height = h * 0.7, radius = h * 0.35,
-      color = spec.color,
-    },
-  }
+  local h = spec.stroke or 6
+  return reading("meter") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = spec.width,
+    height = h, gap = 4 + h, value = spec.value, color = spec.color, track = spec.track,
+    motion = spec.motion or { duration = theme.duration.large, easing = theme.ease.emphasized_decel } }
 end
 
 -- ============================================================ the kit ==
@@ -874,20 +828,6 @@ local function morphing(props, build, ms)
   return node
 end
 
---- An arc whose radius swings in `waves` even waves of `amp`: M3
---- expressive's wavy progress. The waves are uniform, so a trim of it
---- lands where a trim of the plain arc would.
-local function wavy_arc(cx, cy, r, from, sweep, amp, waves)
-  local n = math.max(48, math.ceil(sweep / 1.5))
-  local d = {}
-  for i = 0, n do
-    local a = math.rad(from + sweep * i / n)
-    local rr = r + amp * math.sin(2 * math.pi * waves * i / n)
-    d[#d + 1] = ("%s%.2f %.2f"):format(i == 0 and "M" or "L", cx + rr * math.sin(a), cy - rr * math.cos(a))
-  end
-  return table.concat(d, " ")
-end
-
 --- A large gauge: a thick round-capped arc (wavy unless `wavy = false`),
 --- a gap, the tonal track and its stop dot, round a tonal disc with the
 --- reading. `size`, `value` (0..1), `color`, `text` (the percentage when
@@ -904,32 +844,9 @@ function M.ring(spec)
   local color = spec.color or M.signal("accent")
   local track = spec.track or function() return get(color):alpha(0.22) end
   local function v() return common.clamp01(get(spec.value)) end
-  local length = 2 * math.pi * r * sweep / 360
-  local gap = (thick + 5) / length
-  local flat = M.arc_path(s / 2, s / 2, r, from, sweep)
-  local active = flat
-  if wavy then active = wavy_arc(s / 2, s / 2, r, from, sweep, amp, math.max(6, math.floor(length / (thick * 3.4)))) end
-  local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s }
-  if spec.disc ~= false then
-    local ri = r - thick / 2 - math.max(5, s * 0.06)
-    node[#node + 1] = ui.Rect { x = s / 2 - ri, y = s / 2 - ri, width = 2 * ri, height = 2 * ri, radius = ri,
-      color = function() return theme.color.surfaceContainerHigh end }
-  end
-  node[#node + 1] = ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s }, d = flat,
-    fill_color = "transparent", stroke_width = thick, stroke_cap = "round", stroke_color = track,
-    trim_start = function() local x = v() return x <= 0 and 0 or math.min(1, x + gap) end,
-    trim_end = function() return (sweep >= 360 and v() > 0) and math.max(0, 1 - gap) or 1 end,
-    behavior = { trim_start = settle(), trim_end = settle() } }
-  node[#node + 1] = ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s }, d = active,
-    fill_color = "transparent", stroke_width = thick, stroke_cap = "round", stroke_join = "round",
-    stroke_color = color, opacity = function() return v() > 0.002 and 1 or 0 end,
-    trim_end = function() return math.max(0.001, v()) end, behavior = { trim_end = settle() } }
-  if sweep < 360 then
-    local a = math.rad(from + sweep)
-    local dot = math.max(3, thick * 0.45)
-    node[#node + 1] = ui.Rect { x = s / 2 + r * math.sin(a) - dot / 2, y = s / 2 - r * math.cos(a) - dot / 2,
-      width = dot, height = dot, radius = dot / 2, color = color }
-  end
+  local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, size = s, thickness = thick,
+    from = from, sweep = sweep, wave = amp, radius = r, gap = 5, value = v, color = color, track = track,
+    disc = spec.disc ~= false and function() return theme.color.surfaceContainerHigh end, motion = settle() }
   local text = spec.text or function() return ("%d%%"):format(math.floor(v() * 100 + 0.5)) end
   node[#node + 1] = ui.Column { anchors = { center_in = true }, gap = 0, align = "center",
     M.text { text = text, font_size = spec.text_size or math.floor(s * 0.2), font_weight = 500,
@@ -937,7 +854,7 @@ function M.ring(spec)
     spec.label and M.label { text = spec.label, horizontal_alignment = "center" } or nil,
   }
   for _, child in ipairs(spec) do node[#node + 1] = child end
-  return ui.Item(node)
+  return reading("gauge")(node)
 end
 
 --- A small circular gauge with its caption under it. `size`, `value`,
@@ -969,12 +886,9 @@ end
 function M.fill(spec)
   local w, h = spec.width, spec.height or 14
   local color = spec.color or M.signal("accent")
-  local function v() return common.clamp01(get(spec.value)) end
-  return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-    ui.Rect { anchors = { fill = true }, radius = h / 2, color = function() return get(color):alpha(0.18) end },
-    ui.Rect { height = h, radius = h / 2, color = color,
-      width = function() return v() <= 0 and 0 or math.max(h, v() * w) end, behavior = { width = settle() } },
-  }
+  return reading("meter") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
+    gap = 0, dot = false, value = function() return get(spec.value) end, color = color,
+    track = function() return get(color):alpha(0.18) end, motion = settle() }
 end
 
 --- A vertical channel: a rounded column filled from the foot, a gap, the
@@ -983,19 +897,9 @@ end
 function M.vmeter(spec)
   local w, h = spec.width or 10, spec.height
   local color = spec.color or M.signal("accent")
-  local GAP = 3
-  local function settle_() return spec.motion or settle() end
-  local function lit()
-    local v = common.clamp01(get(spec.value))
-    return v <= 0 and 0 or math.max(w, v * h)
-  end
-  return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-    ui.Rect { width = w, radius = w / 2, color = function() return get(color):alpha(0.22) end,
-      height = function() local l = lit() return math.max(0, h - l - (l > 0 and GAP or 0)) end,
-      behavior = { height = settle_() } },
-    ui.Rect { width = w, radius = w / 2, color = color,
-      y = function() return h - lit() end, height = lit, behavior = { y = settle_(), height = settle_() } },
-  }
+  return reading("meter") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
+    vertical = true, gap = 3, dot = false, value = function() return get(spec.value) end, color = color,
+    track = function() return get(color):alpha(0.22) end, motion = spec.motion or settle() }
 end
 
 -- A smooth curve through `pts` (Catmull-Rom as cubic Béziers), its
@@ -1054,11 +958,12 @@ function M.chart(spec)
   local grid = {}
   for k = 1, 3 do grid[#grid + 1] = ("M0 %g H%g "):format(math.floor(h * k / 4) + 0.5, w) end
   local box = { id = spec.id, width = w, height = h,
-    ui.Rect { anchors = { fill = true }, radius = 14, color = function() return theme.color.surfaceContainerHigh end },
+    draw().surface { anchors = { fill = true }, radius = 14,
+      fill = function() return theme.color.surfaceContainerHigh end },
     ui.Path { anchors = { fill = true }, view_box = { 0, 0, w, h }, d = table.concat(grid),
       fill_color = "transparent", stroke_color = function() return theme.color.outlineVariant:alpha(0.35) end,
       stroke_width = 1 },
-    ui.Rect { anchors = { fill = true },
+    draw().flat { anchors = { fill = true },
       gradient = function()
         local c = get(color)
         return { angle = 180, stops = { { c:alpha(strong and 0.5 or 0.34), 0 }, { c:alpha(0), 1 } } }
@@ -1078,8 +983,8 @@ function M.chart(spec)
   local function head()
     return ys(first:last() or bottom(), bottom(), top())
   end
-  box[#box + 1] = ui.Rect { x = w - 11, width = 10, height = 10, radius = 5, color = color,
-    border_width = 2, border_color = function() return theme.color.surfaceContainerHigh end,
+  box[#box + 1] = draw().surface { x = w - 11, width = 10, height = 10, size = "full", radius = 5, fill = color,
+    border = { width = 2, color = function() return theme.color.surfaceContainerHigh end },
     y = function() return head() - 5 end, behavior = { y = M.spring(300, 30) } }
   if not spec.caption then
     box.x, box.y, box.anchors = spec.x, spec.y, spec.anchors
@@ -1138,16 +1043,16 @@ function M.radar(spec)
   end
   local function ring(r) return M.arc_path(c, c, r, 0, 360) end
   local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s,
-    ui.Rect { x = c - R, y = c - R, width = 2 * R, height = 2 * R, radius = R,
-      color = function() return theme.color.surfaceContainerHigh end },
+    draw().surface { x = c - R, y = c - R, width = 2 * R, height = 2 * R, size = "full", radius = R,
+      fill = function() return theme.color.surfaceContainerHigh end },
     ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s }, d = ring(R * 2 / 3) .. " " .. ring(R / 3),
       fill_color = "transparent", stroke_color = function() return theme.color.outlineVariant:alpha(0.6) end,
       stroke_width = 1 },
   }
   for k = 0, axes - 1 do
     local p = point(k, R)
-    node[#node + 1] = ui.Rect { x = p[1] - 2, y = p[2] - 2, width = 4, height = 4, radius = 2,
-      color = function() return theme.color.outline end }
+    node[#node + 1] = draw().surface { x = p[1] - 2, y = p[2] - 2, width = 4, height = 4, size = "full", radius = 2,
+      fill = function() return theme.color.outline end }
   end
   node[#node + 1] = morphing({ anchors = { fill = true }, view_box = { 0, 0, s, s },
     fill_color = function() return get(color):alpha(0.32) end, stroke_color = color, stroke_width = 2,
@@ -1162,32 +1067,12 @@ function M.dial(spec)
   local s = spec.size
   local c = s / 2
   local color = spec.color or M.signal("accent")
-  local thick = math.max(4, math.floor(s / 16))
-  local r1 = c - thick / 2 - 6
-  local r2 = r1 - thick / 2 - 6
-  local function v() return common.clamp01(get(spec.value)) end
-  local full = M.arc_path(c, c, r1, 0, 360)
-  local dot = thick * 1.9
-  local core = math.floor(s * 0.24)
-  return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s,
-    ui.Rect { x = 1, y = 1, width = s - 2, height = s - 2, radius = c - 1, color = "transparent",
-      border_width = 1.5, border_color = function() return theme.color.outlineVariant end },
-    ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s }, d = full, fill_color = "transparent",
-      stroke_width = thick, stroke_color = function() return get(color):alpha(0.2) end },
-    ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s }, d = full, fill_color = "transparent",
-      stroke_width = thick, stroke_cap = "round", stroke_color = color,
-      opacity = function() return v() > 0.002 and 1 or 0 end,
-      trim_end = function() return math.max(0.001, v()) end, behavior = { trim_end = settle() } },
-    ui.Rect { x = c - r2, y = c - r2, width = 2 * r2, height = 2 * r2, radius = r2,
-      color = function() return theme.color.surfaceContainerHigh end },
-    M.shape { x = c - core / 2, y = c - core / 2, width = core, height = core, shape = "cookie9",
-      color = function() return get(color):alpha(0.45) end },
-    ui.Item { anchors = { fill = true }, rotation = function() return 360 * v() end,
-      behavior = { rotation = M.spring(200, 15) },
-      ui.Rect { x = c - dot / 2, y = c - r1 - dot / 2, width = dot, height = dot, radius = dot / 2, color = color,
-        border_width = 2, border_color = function() return theme.color.surfaceContainer end },
-    },
-  }
+  return reading("dial") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, size = s,
+    value = function() return get(spec.value) end, color = color,
+    track = function() return get(color):alpha(0.2) end,
+    line = function() return theme.color.outlineVariant end,
+    disc = function() return theme.color.surfaceContainerHigh end,
+    rim = function() return theme.color.surfaceContainer end, motion = settle(), knob_motion = M.spring(200, 15) }
 end
 
 --- A rounded tonal tile with its number, tinted toward its level, and a
@@ -1200,9 +1085,9 @@ function M.cell(spec)
   local text = spec.text or function() return ("%d"):format(math.floor(v() + 0.5)) end
   local fs = math.floor(math.min(h * 0.4, w * 0.3))
   return ui.Item { id = spec.id, x = spec.x, y = spec.y, width = w, height = h,
-    ui.Rect { anchors = { fill = true }, radius = math.min(14, h / 3),
-      color = function() return theme.color.surfaceContainerHigh:mix(get(color), 0.1) end,
-      behavior = { color = { duration = theme.duration.normal } } },
+    draw().surface { anchors = { fill = true }, radius = math.min(14, h / 3),
+      fill = function() return theme.color.surfaceContainerHigh:mix(get(color), 0.1) end,
+      fill_motion = { duration = theme.duration.normal } },
     spec.label and M.label { x = 8, y = 4, text = spec.label, size = 9 } or nil,
     M.text { anchors = { horizontal_center = true }, y = math.floor((h - 8) / 2 - fs * 0.62), text = text,
       font_size = fs, font_weight = 500, color = M.ink("hi") },
@@ -1219,14 +1104,15 @@ function M.stat(spec)
   local w, h = spec.width, spec.height or 58
   local color = spec.color or M.signal("accent")
   local node = { id = spec.id, x = spec.x, y = spec.y, width = w, height = h,
-    ui.Rect { anchors = { fill = true }, radius = 16, color = function() return theme.color.surfaceContainerHigh end },
+    draw().surface { anchors = { fill = true }, radius = 16,
+      fill = function() return theme.color.surfaceContainerHigh end },
     M.label { x = 12, y = 7, text = spec.label, width = w - 40, elide = "right" },
     M.text { x = 12, y = 22, text = spec.value, font_size = theme.size.large - 2, font_weight = 500,
       color = M.ink("hi"), width = w - 24, elide = "right" },
   }
   if spec.mark then
-    node[#node + 1] = ui.Rect { x = w - 20, y = 11, width = 8, height = 8, radius = 4,
-      color = spec.mark == "dashed" and M.signal("extra") or color }
+    node[#node + 1] = draw().surface { x = w - 20, y = 11, width = 8, height = 8, size = "full", radius = 4,
+      fill = spec.mark == "dashed" and M.signal("extra") or color }
   end
   if spec.level then
     node[#node + 1] = M.meter { x = 12, y = h - 11, width = w - 24, height = 4, value = spec.level, color = color }
@@ -1247,7 +1133,8 @@ function M.triplet(spec)
     local value = item[2]
     local function frac() return common.clamp01(value() / math.max(1e-9, get(spec.top) or 1)) end
     node[#node + 1] = ui.Item { x = (i - 1) * (cw + 8), width = cw, height = 74,
-      ui.Rect { anchors = { fill = true }, radius = 16, color = function() return theme.color.surfaceContainerHigh end },
+      draw().surface { anchors = { fill = true }, radius = 16,
+        fill = function() return theme.color.surfaceContainerHigh end },
       M.label { x = 12, y = 8, text = item[1] },
       M.text { x = 12, y = 24, text = function() return spec.format(value()) end,
         font_size = spec.font_size or 19, font_weight = 500, color = M.ink("hi"), width = cw - 24, elide = "right" },
@@ -1272,24 +1159,10 @@ local EMBLEM = {
 --- A status mark: `kind` (alert, warn, ok, info; may be a binding),
 --- `size` (48), `color` (the kind's signal).
 function M.emblem(spec)
-  local s = spec.size or 48
   local function kind() local k = get(spec.kind) return EMBLEM[k] and k or "info" end
-  local color = spec.color or function() return M.signal(kind())() end
-  local turns, last = 0, kind()
-  local function turn()
-    local k = kind()
-    if k ~= last then last, turns = k, turns + 1 end
-    return turns * 360
-  end
-  return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s,
-    ui.Item { anchors = { fill = true }, rotation = turn, behavior = { rotation = spatial(650) },
-      M.shape { anchors = { fill = true }, shape = function() return EMBLEM[kind()].shape end, color = color,
-        behavior = { morph_progress = spatial(450), fill_color = { duration = theme.duration.small } } },
-    },
-    M.icon(function() return EMBLEM[kind()].icon end, math.floor(s * 0.5), function() return theme.color.surface end,
-      { anchors = { horizontal_center = true, vertical_center = true },
-        y = function() return s * (EMBLEM[kind()].lift or 0) end, fill = true }),
-  }
+  return reading("emblem") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, size = spec.size,
+    kind = kind, color = spec.color or function() return M.signal(kind())() end,
+    ink = function() return theme.color.surface end, icon = M.icon, motion = spatial(450), turn_motion = spatial(650) }
 end
 
 -- The status banner both status_line and status draw: a tonal pill the
@@ -1298,23 +1171,11 @@ end
 local function banner(spec, default)
   local w, s = spec.width, spec.size or default
   local function kind() return get(spec.kind) or "info" end
-  local color = spec.color or function() return M.signal(kind())() end
-  local trail = math.min(64, math.floor(w * 0.14))
-  local tw = w - s - trail - 28
-  local fs = math.floor(s * 0.38)
-  local block = fs * 1.3 + (spec.subtitle and 14 or 0)
-  local ty = math.floor((s - block) / 2)
-  local ph = math.max(6, math.floor(s * 0.26))
-  return ui.Item { id = spec.id, x = spec.x, y = spec.y, width = w, height = s,
-    ui.Rect { anchors = { fill = true }, radius = s / 2,
-      color = function() return get(color):alpha(0.14) end, behavior = { color = { duration = theme.duration.normal } } },
-    M.emblem { x = 4, y = 4, size = s - 8, kind = kind, color = color },
-    M.text { x = s + 6, y = ty, text = spec.title, font_size = fs, font_weight = 500, color = M.ink("hi"),
-      width = tw, elide = "right" },
-    spec.subtitle and M.label { x = s + 6, y = ty + fs * 1.3 - 1, height = 14, text = spec.subtitle,
-      color = color, width = tw, elide = "right" } or nil,
-    ui.Rect { x = w - trail - s * 0.3, y = (s - ph) / 2, width = trail, height = ph, radius = ph / 2, color = color },
-  }
+  return reading("status_banner") { id = spec.id, x = spec.x, y = spec.y, width = w, size = s, kind = kind,
+    color = spec.color or function() return M.signal(kind())() end, title = spec.title, subtitle = spec.subtitle,
+    ink = M.ink("hi"), mark_ink = function() return theme.color.surface end,
+    subtitle_size = theme.size.small - 2, text = M.text, icon = M.icon, motion = spatial(450),
+    turn_motion = spatial(650) }
 end
 
 --- Mark + word + trailing emphasis: `kind`, `title`, `subtitle`, `width`,
