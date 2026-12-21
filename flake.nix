@@ -17,8 +17,7 @@
   outputs =
     { self, nixpkgs, flake-utils, rust-overlay, morf, ... }:
     let
-      version = builtins.head (builtins.match ''.*version = "([0-9.]+)".*''
-        (builtins.replaceStrings [ "\n" ] [ " " ] (builtins.readFile ./morf.lua)));
+      version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
     in
     flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (
       system:
