@@ -7,6 +7,7 @@ local morf = require("morf")
 local ui = require("morf.ui")
 local unicase = require("lib.util.unicase")
 local stroke = require("skins.eva-tsugumori.strokes")
+local fx = require("skins.tsugumori.fx")
 
 return function(theme, M, hud)
   local S = {}
@@ -16,8 +17,6 @@ return function(theme, M, hud)
   local function get(v) if type(v) == "function" then return v() end return v end
 
   local quick = { duration = 140, easing = "out_cubic" }
-
-  local MARK = "M0 0 H7 V1.5 H1.5 V7 H0 Z"
 
   -- Decoration made the first time the pointer, a press or the keyboard
   -- reaches the control (lib.kit.skin: a slot given as a function): a shell
@@ -80,9 +79,9 @@ return function(theme, M, hud)
     end
     local function slot() return math.max(1, (span() - gap * (#list - 1)) / math.max(1, #list)) end
     local function left(i) return (i - 1) * (slot() + gap) end
-    local rail = ui.Rect { id = id and id .. "-tab-rail", y = height - 7, height = 1,
+    local rail = M.draw.flat { id = id and id .. "-tab-rail", y = height - 7, height = 1,
       color = function() return stroke(C, "quiet") end }
-    local indicator = ui.Rect { id = id and id .. "-tab-indicator", y = height - 8, height = 2,
+    local indicator = M.draw.flat { id = id and id .. "-tab-indicator", y = height - 8, height = 2,
       color = function() return C.primary end, width = slot,
       x = function() return (growing and 0 or pad) + left(math.max(1, t.current)) end,
       behavior = { x = theme.spring.spatial } }
@@ -123,38 +122,39 @@ return function(theme, M, hud)
           M.menu_label { text = caption, font_size = size, height = 18, width = text_w, elide = "right",
             vertical_alignment = "center", color = ink },
         }
+        -- The chosen tab's accent run, a box its layer of the field follows.
+        local run = ui.Item { x = 0, y = 0, height = 38,
+          width = function() return selected() and math.max(0, width() - 2) or 0 end,
+          behavior = { width = { duration = 220, easing = { x1 = 0.76, y1 = 0, x2 = 0.24, y2 = 1 } } } }
         local look = ui.Item { anchors = { fill = true },
           measure,
-          ui.Rect { anchors = { fill = true }, color = function() return C.surfaceContainer end, border_width = 1,
-            border_color = function()
+          M.draw.surface { anchors = { fill = true }, size = "none", fill = function() return C.surfaceContainer end,
+            border = { width = 1, color = function()
               return selected() and stroke(C, "focus") or s.hovered() and stroke(C, "hover") or stroke(C, "quiet")
-            end,
-            behavior = { border_color = { duration = 180 } } },
-          ui.Item { anchors = { fill = true, margins = 1 }, clip = true,
-            ui.Rect { x = 0, y = 0, height = 38,
-              width = function() return selected() and math.max(0, width() - 2) or 0 end,
-              color = function() return C.primary end,
-              behavior = { width = { duration = 220, easing = { x1 = 0.76, y1 = 0, x2 = 0.24, y2 = 1 } } } } },
+            end },
+            behavior = { stroke_color = { duration = 180 } } },
+          ui.Item { anchors = { fill = true, margins = 1 }, clip = true, run,
+            M.draw.surface { anchors = { fill = true }, size = "none", track = run,
+              fill = function() return C.primary end } },
           -- `icons_only` (a phone's row): the icon alone, centred.
           M.section_label { text = ("%02d"):format(i), x = 9, y = 14, color = ink, visible = not spec.icons_only },
-          ui.Rect { x = 27, y = 10, width = 1, height = 20, color = function() return ink():alpha(0.35) end,
+          M.draw.flat { x = 27, y = 10, width = 1, height = 20, color = function() return ink():alpha(0.35) end,
             visible = not spec.icons_only },
           ui.Item { id = name .. "-label", x = 34, y = 12, height = 18, clip = true,
             width = text_w, visible = function() return not spec.icons_only and text_w() > 0 end, strip },
           hud().reticle({ length = 6, weight = 2, color = function() return C.primary end },
             function() return t.visual_focus and selected() end),
         }
-        -- Registration marks on the chosen tab's diagonal.
-        for k, corner in ipairs { { left = true, top = true }, { right = true, bottom = true } } do
+        -- Registration marks on the chosen tab's diagonal (morf's tsugumori brackets).
+        for k, at in ipairs { 1, 4 } do
           local d = k == 1 and -3 or 3
-          ui.reparent(ui.Path { anchors = corner, width = 7, height = 7, z = 2,
-            view_box = { 0, 0, 7, 7 }, d = MARK, rotation = k == 1 and 0 or 180,
-            fill_color = function() return C.primary end,
+          ui.reparent(ui.Item { anchors = { fill = true }, z = 2,
             translate_x = function() return selected() and d or 0 end,
             translate_y = function() return selected() and d or 0 end,
             opacity = function() return selected() and 1 or 0 end,
             behavior = { translate_x = { duration = 340, easing = "out_cubic" },
-              translate_y = { duration = 340, easing = "out_cubic" }, opacity = { duration = 220 } } }, look)
+              translate_y = { duration = 340, easing = "out_cubic" }, opacity = { duration = 220 } },
+            fx.brackets { leg = 7, weight = 1.5, ink = function() return C.primary end, at = { at } }.node }, look)
         end
         if has_icon then
           local icon_id = name .. "-icon"
