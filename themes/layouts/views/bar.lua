@@ -282,13 +282,9 @@ function V.build(model)
     return kit.icon("apps", 20, ink, { anchors = { center_in = true } })
   end
   local function tray_delegate(row, suffix)
-    local node, item = require("lib.kit.composites.tray_item") {
-      id = "bar-tray-item" .. suffix .. "-" .. tostring(row.address), address = row.address, size = TRAY, icon = " ",
-      title = row.title, on_activated = function() model.tray.activate(row.address) end }
-    ui.reparent(tray_picture(row), node)
-    -- The kit's press takes the left button alone: the right one comes here.
-    ui.reparent(ui.MouseArea { anchors = { fill = true }, accepted_buttons = { "right" },
-      on_pressed = function() item.open_menu() end }, node)
+    local node, item = require("lib.kit.composites").tray_item {
+      id = "bar-tray-item" .. suffix .. "-" .. tostring(row.address), address = row.address, size = TRAY, icon = "",
+      title = row.title, child = tray_picture(row), on_activated = function() model.tray.activate(row.address) end }
     node.on_long_pressed = function() item.open_menu() end
     modules.tip(node, function() return row.title end)
     return node
