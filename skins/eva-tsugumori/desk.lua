@@ -1647,7 +1647,6 @@ return function(theme)
   -- The gauges: the instrument rings (skins/eva-tsugumori/gauges.lua).
   local gauges = require("skins.eva-tsugumori.gauges")(theme, M)
   M.gauge, M.ring, M.mini_ring = gauges.gauge, gauges.ring, gauges.mini_ring
-  M.battery = require("skins.eva-tsugumori.battery")(theme, M)
 
   -- Lists and keys wear the instrument pieces (skins/eva-tsugumori/hud.lua).
   M.selection, M.keycap = hud().selection, hud().keycap

@@ -1,10 +1,13 @@
 -- eva's drawing over a skin package painting in the wallpaper's scheme
 -- (a skins.base.kit `after` file): an avatar on the container pair its
--- name hashes to (`kit.avatar_role`), cut by the package's corners; and
--- what the desktop lays over a drawing (`kit.dress`, by the archetype or
+-- name hashes to (`kit.avatar_role`), cut by the package's corners; the
+-- battery's fill in the theme's signal colours (`kit.signal`); and what
+-- the desktop lays over a drawing (`kit.dress`, by the archetype or
 -- widget it is drawn under).
 local AVATAR = { { "primaryContainer", "onPrimaryContainer" }, { "secondaryContainer", "onSecondaryContainer" },
   { "tertiaryContainer", "onTertiaryContainer" } }
+-- The signal each of the battery's roles takes.
+local SIGNAL = { good = "ok", warn = "warn", bad = "alert", info = "extra" }
 
 return function(theme, kit)
   --- The role of the container pair `name` hashes to: `n` 1 its fill,
@@ -26,6 +29,11 @@ return function(theme, kit)
           return slots
         end
       end
+    end
+    local battery = S.battery
+    if battery and kit.signal then
+      local look = { tone = function(role) return kit.signal(SIGNAL[role]) end }
+      function S.battery(spec, own) return battery(spec, own or look) end
     end
     local made = S.avatar
     if not made then return end

@@ -1507,8 +1507,6 @@ end
 --- A state word in the theme's voice: Material says it plainly.
 function M.term(_, plain) return plain end
 
-M.battery = require("skins.eva-material.battery")(theme, M)
-
 for name, skin in pairs(require("skins.eva-material.skins")(theme, M)) do M.skins[name] = skin end
 
 return M

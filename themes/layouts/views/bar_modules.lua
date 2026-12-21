@@ -5,6 +5,8 @@ local morf = require("morf")
 local ui = require("morf.ui")
 local theme = require("theme")
 local kit = require("kit")
+local widgets = require("lib.kit.widgets")
+local battery_status = require("battery_status_model")
 local popup = require("lib.kit.archetypes.popup")
 local C = theme.color
 local S = theme.space
@@ -265,8 +267,8 @@ function V.context(spec)
 
   local function battery(m, vertical)
     local content = ui.Row { anchors = { center_in = true }, gap = S.xs, align = "center",
-      kit.battery { id = "bar-module-battery-glyph" .. (vertical and "-v" or ""), size = 14,
-        status = function() return model.reading:get().battery end },
+      widgets.battery(battery_status.widget(function() return model.reading:get().battery end,
+        { id = "bar-module-battery-glyph" .. (vertical and "-v" or ""), size = 14 })),
       kit.text { text = function() return model.reading:get().percentage end, font_size = theme.size.small, font_weight = 600,
         visible = function() return not vertical and not small(m.id) end } }
     return { node = chip(m, vertical, content), size = function() return (content.layout_width or 0) + S.s end }

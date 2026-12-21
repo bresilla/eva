@@ -10,6 +10,8 @@ local morf = require("morf")
 local ui = require("morf.ui")
 local theme = require("theme")
 local kit = require("kit")
+local widgets = require("lib.kit.widgets")
+local battery_status = require("battery_status_model")
 local responsive = require("responsive")
 local layout = require("bar_layout")
 local C = theme.color
@@ -234,8 +236,8 @@ function V.build(model)
       -- stays close after it.
       id = "bar-battery-slot" .. v, width = 2 * size + 2 * S.xs, height = ICONS_H,
       visible = function() return reading().battery.present end,
-      kit.battery { id = "bar-battery" .. v, x = S.xs, anchors = { vertical_center = true }, size = size,
-        status = function() return reading().battery end },
+      widgets.battery(battery_status.widget(function() return reading().battery end,
+        { id = "bar-battery" .. v, x = S.xs, anchors = { vertical_center = true }, size = size })),
     }
     if not vertical then
       nodes[#nodes + 1] = slot("bar-percent", function() return plan().percent and reading().battery.present end,

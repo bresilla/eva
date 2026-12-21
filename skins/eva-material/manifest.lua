@@ -1,7 +1,7 @@
 -- eva's Material theme: its skin package (skin.lua, morf's material in the
 -- wallpaper's scheme) with the desktop's own parts: eva's widgets as
--- Material draws them, the shared desktop kit, lock, greeter, battery, rail
--- and frame.
+-- Material draws them, the shared desktop kit, lock, greeter, rail and
+-- frame.
 return {
   api = 1, id = "material", name = "Material", morf = ">=0.3.0",
   skin = "eva-material", own = true,

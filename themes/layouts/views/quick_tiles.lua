@@ -3,6 +3,8 @@
 local ui = require("morf.ui")
 local theme = require("theme")
 local kit = require("kit")
+local widgets = require("lib.kit.widgets")
+local battery_status = require("battery_status_model")
 local rows = require("themes.layouts.rows")
 local shared = require("themes.layouts.board")
 local C = theme.color
@@ -56,7 +58,8 @@ function V.build(model, w, ctx)
         visible = function() return t.glyph().present end,
         x = function() return small() and (tile.half - 28) / 2 or S.m end,
         behavior = { x = TRAVEL },
-        kit.battery { id = "utilities-glyph-" .. id, size = 14, status = t.glyph, color = fg, plain = on } } or ui.Item {},
+        widgets.battery(battery_status.widget(t.glyph,
+          { id = "utilities-glyph-" .. id, size = 14, color = fg, plain = on })) } or ui.Item {},
       ui.Column {
         x = S.xxl + S.l, anchors = { vertical_center = true }, gap = 0,
         opacity = function() return small() and 0 or 1 end, behavior = { opacity = theme.spring.effects },

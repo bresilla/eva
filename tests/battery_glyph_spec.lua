@@ -3,13 +3,18 @@
 local test=morf.test
 local HOST=[[
   local ui=require("morf.ui")
-  local kit=require("kit")
-  local status=morf.signal("glyph.fixture",{level=20,mark="",tone="ink",saver=false})
+  require("kit")
+  local widgets=require("lib.kit.widgets")
+  local battery=require("battery_status_model")
+  local MAINS={bolt=true,shield=true,plug=true}
+  local status=morf.signal("glyph.fixture",{level=20,mark="",charging=false,plugged=false,saver=false})
   local plain=morf.signal("glyph.fixture.plain",false)
   ui.Item {width=200,height=100,
-    kit.battery {id="glyph",size=16,status=function() return status:get() end,plain=function() return plain:get() end}}
+    widgets.battery(battery.widget(function() return status:get() end,
+      {id="glyph",size=16,plain=function() return plain:get() end}))}
   morf.ipc.set=function(level,mark,tone,saver)
-    status:set {level=tonumber(level),mark=mark or "",tone=tone or "ink",saver=saver=="true"}
+    mark=mark or ""
+    status:set {level=tonumber(level),mark=mark,charging=tone=="ok",plugged=MAINS[mark]==true,saver=saver=="true"}
   end
 ]]
 local function load(style)

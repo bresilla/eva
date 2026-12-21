@@ -852,7 +852,8 @@ or device services, issue commands, or start polling timers.
 a status bar with presses `responsive.target()` tall. The model's
 `arrange(room, sizes)` says what fits (`status_model.arrange`) and `reading`
 carries one normalised battery (`battery_status_model.lua`), drawn by
-`kit.battery`, a display function each theme draws itself. `responsive.lanes()`
+morf's `battery` widget (`battery_status_model.widget` gives its settings),
+which each skin draws. `responsive.lanes()`
 gives the row clear of the screen's corners and any cutout. On a desk
 `model.tray` holds the system tray's rows, up only while the bar is.
 
