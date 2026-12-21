@@ -991,6 +991,7 @@ return function(theme)
     look.dim = look.dim or M.ink("lo")
     look.font = theme.mono or theme.font
     look.icons = look.icons or theme.icon_font
+    look.hover = function() return C.primary:alpha(.08) end
     return look
   end
 

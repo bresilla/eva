@@ -252,3 +252,20 @@ test.it("Tsugumori keyboard fits compact outputs in every layout",function()
   test.ipc("show","numbers") test.advance(900)
   test.eq(#test.logs("error"),0) test.eq(#test.logs("warn"),0)
 end)
+test.it("Tsugumori's keys wear the skin's hover under the pointer, Material's none",function()
+  for _,style in ipairs {"material","tsugumori"} do
+    load(style) test.ipc("show","full") test.advance(2400)
+    local q,hover=test.get(key("q")),key("q").."-hover"
+    if style=="material" then
+      test.falsy(test.find(hover),"Material's keys took a hover")
+    else
+      test.falsy(test.get(hover).visible,"a key wore its hover before the pointer came")
+      test.move(q.x+q.width/2,q.y+q.height/2) test.advance(300)
+      test.truthy(test.get(hover).visible,"the key under the pointer wears no hover")
+      shot("tsugumori-keyboard-hover")
+      test.move(2,2) test.advance(900)
+      test.falsy(test.get(hover).visible,"the hover stayed after the pointer left")
+    end
+    test.eq(#test.logs("error"),0) test.eq(#test.logs("warn"),0)
+  end
+end)

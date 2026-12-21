@@ -2,7 +2,9 @@
 -- colours the keyboard's `look` gives (lib.shell.osk's), rounded to
 -- `look.radius` or about a quarter of its height, its legend centred (at
 -- `look.legend` px, a glyph's too, else by its height) and the long press's
--- first offer small in its corner. The board's ground is the host's.
+-- first offer small in its corner. With `look.hover` (a colour), the key
+-- under the pointer wears the skin's hover (`draw.motion.hover`) in it.
+-- The board's ground is the host's.
 local ui = require("morf.ui")
 
 return function(S, theme, draw)
@@ -36,7 +38,7 @@ return function(S, theme, draw)
         legend = draw.text { anchors = { center_in = true }, text = key.label, font_family = look.font, color = ink,
           font_size = (key.kind == "char" or #label <= 2) and size or math.floor(size * .72) }
       end
-      return draw.surface { anchors = { fill = true }, radius = look.radius or math.floor(h * .28),
+      local face = draw.surface { anchors = { fill = true }, radius = look.radius or math.floor(h * .28),
         fill_motion = { duration = 90 },
         fill = function()
           if down() then return color("press", "accent_soft") end
@@ -47,6 +49,13 @@ return function(S, theme, draw)
         legend,
         key.hint and draw.text { x = w - small - 4, y = 3, text = key.hint, font_family = look.font,
           font_size = small, color = function() return color("dim", "ink_dim") end } or ui.Item {} }
+      if look.hover then
+        local over = draw.motion.hover { size = "small", radius = look.radius, color = look.hover,
+          at = function() if face.contains_pointer and not down() then return { 0, 0, get(w), get(h) }, key.id end end }
+        ui.reparent(over, face)
+        over.id, over.z, legend.z = key.id and (key.id .. "-hover") or nil, 0, 1
+      end
+      return face
     end
   end
 end
