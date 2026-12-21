@@ -18,6 +18,7 @@ return function(theme)
   local stripes = require("skins.eva-tsugumori.stripes")
   local registry = require("skins.eva-tsugumori.marks")
   local digits = require("skins.eva-tsugumori.digits")
+  local fx = require("skins.tsugumori.fx")
   local hud_parts
   local function hud() hud_parts = hud_parts or require("skins.eva-tsugumori.hud")(theme, M) return hud_parts end
   local CH, MARK = theme.CHAMFER or 8, theme.MARK or 10
@@ -67,24 +68,12 @@ return function(theme)
     return ("M%g %g H%g V%g H%g Z"):format(i, i, w - i, h - i, i)
   end
   M.frame_path = frame_d
-  --- Registration marks: filled Ls on the top-left and bottom-right corners.
-  local function marks_d(w, h, l, t)
-    t = t or 1
-    local pts = { { 0, 0 }, { l, 0 }, { l, t }, { t, t }, { t, t }, { t, l }, { 0, l }, { 0, 0 } }
-    local a, b = {}, {}
-    for i, p in ipairs(pts) do
-      local cmd = i == 1 and "M" or "L"
-      a[#a + 1] = ("%s%.2f %.2f"):format(cmd, p[1], p[2])
-      b[#b + 1] = ("%s%.2f %.2f"):format(cmd, w - p[1], h - p[2])
-    end
-    return table.concat(a, " ") .. " Z " .. table.concat(b, " ") .. " Z"
-  end
-  local function marks(w, h, l, color, props)
-    props = props or {}
-    props.width, props.height, props.view_box = w, h, { 0, 0, w, h }
-    props.d = marks_d(w, h, l or MARK)
-    props.fill_color = color or function() return stroke(C, "corner") end
-    return ui.Path(props)
+  --- Registration marks on the top-left / bottom-right diagonal of the
+  --- box they fill (morf's tsugumori brackets): `l` px legs, `inset` px
+  --- in from its edges (out, when negative).
+  local function registration(l, color, inset, opacity)
+    return fx.brackets { leg = l or MARK, weight = 1, ink = color or function() return stroke(C, "corner") end,
+      gap = -(inset or 0), at = { 1, 4 }, opacity = opacity }.node
   end
   --- A registration mark in an `l` box: a square L.
   local function mark_d(l, t)
@@ -92,19 +81,6 @@ return function(theme)
     return ("M0 0 H%g V%g H%g V%g H0 Z"):format(l, t, t, l)
   end
   M.mark_path = mark_d
-  --- Anchored registration marks for a box of unknown size, on the
-  --- top-left / bottom-right diagonal only.
-  local function anchored_marks(l, color, inset, opacity)
-    l, inset = l or MARK, inset or 0
-    local d = mark_d(l)
-    local function corner(anchors, rotation)
-      anchors.left_margin, anchors.right_margin, anchors.top_margin, anchors.bottom_margin = inset, inset, inset, inset
-      return ui.Path { anchors = anchors, width = l, height = l, view_box = { 0, 0, l, l }, d = d,
-        rotation = rotation, fill_color = color or function() return stroke(C, "corner") end }
-    end
-    return ui.Item { anchors = { fill = true }, opacity = opacity,
-      corner({ left = true, top = true }, 0), corner({ right = true, bottom = true }, 180) }
-  end
 
   --- SVG path data for an arc of `sweep` degrees, clockwise from `from`
   --- degrees (0 at twelve o'clock), radius `r` about `(cx, cy)`, in pieces
@@ -351,7 +327,7 @@ return function(theme)
     local room = spec.note == nil and 140 or 0
     local function vw() return math.max(0, get(w) - room) end
     local ink = spec.color or M.ink("accent")
-    local plate = ui.Rect { y = 5, width = 5, height = 5, color = ink }
+    local pip = M.draw.flat { y = 5, width = 5, height = 5, color = ink }
     local lead = 11
     local striped = spec.note == nil or spec.note == ""
     local rule = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, vw(), 16 } end,
@@ -361,13 +337,13 @@ return function(theme)
     local hazard = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, vw(), 16 } end,
       d = function() return hazard_d(vw(), striped) end, fill_color = function() return get(ink):alpha(.4) end }
     local node = ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 16,
-      rule, hazard, plate,
+      rule, hazard, pip,
       M.label { text = spec.text, x = lead, y = 0, height = 14, color = ink, elide = "right",
         width = function() return math.max(0, striped and vw() - lead - 52 or get(w) - 90 - lead + 11) end },
       spec.note and M.label { text = spec.note, anchors = { right = true }, y = 0, height = 14,
         horizontal_alignment = "right" } or nil,
     }
-    registry.captions[node] = { plate = plate, rule = rule, hazard = hazard }
+    registry.captions[node] = { plate = pip, rule = rule, hazard = hazard }
     return node
   end
 
@@ -382,7 +358,7 @@ return function(theme)
           elide = "right" },
         M.text { text = row[2], x = label_w, width = function() return math.max(0, get(width) - label_w) end,
           height = row_h - 1, vertical_alignment = "center", elide = "right", font_size = theme.size.small },
-        ui.Rect { y = row_h - 1, width = width, height = 1, color = M.stroke("faint") },
+        M.draw.flat { y = row_h - 1, width = width, height = 1, color = M.stroke("faint") },
       }
     end
     return ui.Column(column)
@@ -390,14 +366,45 @@ return function(theme)
 
   -- ------------------------------------------------------- containers --
 
+  --- A Rect's props (`color`, `border_width`, `border_color`, their
+  --- behaviours) as a surface's: a field of the package (`M.draw.surface`)
+  --- cut as size class `size`.
+  local function plate(props, size)
+    props.size = props.size or size or "none"
+    props.fill, props.color = props.color, nil
+    local b = props.behavior
+    if b then
+      props.fill_motion, b.stroke_color, b.stroke_width = b.color, b.border_color, b.border_width
+      b.color, b.border_color, b.border_width = nil, nil, nil
+    end
+    if props.border_width then props.border = { width = props.border_width, color = props.border_color } end
+    props.border_width, props.border_color = nil, nil
+    return M.draw.surface(props)
+  end
+  local CORNERS = { "top_left_radius", "top_right_radius", "bottom_right_radius", "bottom_left_radius" }
+  --- A ground: shaped (a radius or a border) it is a surface whose
+  --- corners the tokens cut, else a flat fill.
   function M.surface(props)
     if props.border_width then props.border_color=function() return stroke(C,"idle") end end
     local open = (theme.corners or 1) > 1
-    for _, key in ipairs { "radius", "top_left_radius", "top_right_radius", "bottom_left_radius", "bottom_right_radius" } do
-      if props[key] ~= nil and not open then props[key] = 0 end
+    local shaped, four = props.border_width ~= nil, nil
+    for i, key in ipairs(CORNERS) do
+      if props[key] ~= nil then
+        four = four or {}
+        four[i] = open and props[key] or 0
+        props[key] = nil
+      end
       if props.behavior then props.behavior[key] = nil end
     end
-    return ui.Rect(props)
+    if props.radius ~= nil and not open then props.radius = 0 end
+    if props.behavior then props.behavior.radius = nil end
+    shaped = shaped or four ~= nil or props.radius ~= nil
+    if not shaped or props.gradient ~= nil then return M.draw.flat(props) end
+    if four then
+      local r = props.radius or 0
+      props.radius = { four[1] or r, four[2] or r, four[3] or r, four[4] or r }
+    end
+    return plate(props, props.radius ~= nil and "small" or "none")
   end
 
   --- While a collector is set (`M.collect(list)`), a card is an item whose
@@ -481,7 +488,7 @@ return function(theme)
     if props.color == nil then props.color = function() return C.surfaceContainer end end
     if not collector then
       local entry = card_chrome(props)
-      local node = ui.Rect(props)
+      local node = plate(props, "small")
       registry.cards[node] = entry
       return node
     end
@@ -513,20 +520,12 @@ return function(theme)
   --- an optional header strip or a caps title, and children.
   function M.panel(spec)
     local w, h = spec.width, spec.height
-    local wn, hn = get(w), get(h)
-    local fixed = type(wn) == "number" and type(hn) == "number" and type(w) ~= "function" and type(h) ~= "function"
+    local wn = get(w)
     local fill = function() return C.surfaceContainer:alpha(spec.fill or .6) end
     local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h, clip = spec.clip }
-    if fixed then
-      node[#node + 1] = ui.Path { width = w, height = h, view_box = { 0, 0, w, h }, d = frame_d(w, h, CH, .5),
-        fill_color = fill, stroke_color = spec.mark or M.stroke("idle", spec.color), stroke_width = 1,
-        stroke_join = "miter" }
-      node[#node + 1] = marks(w, h, MARK, M.stroke("mark", spec.color), { x = 0, y = 0 })
-    else
-      node[#node + 1] = ui.Rect { anchors = { fill = true }, color = fill, border_width = 1,
-        border_color = spec.mark or M.stroke("idle", spec.color) }
-      node[#node + 1] = anchored_marks(MARK, M.stroke("mark", spec.color))
-    end
+    node[#node + 1] = M.draw.surface { anchors = { fill = true }, size = "none", fill = fill,
+      border = { width = 1, color = spec.mark or M.stroke("idle", spec.color) } }
+    node[#node + 1] = registration(MARK, M.stroke("mark", spec.color))
     ticks(node)
     if spec.header and type(wn) == "number" then
       node[#node + 1] = M.header { x = 12, y = 8, width = wn - 24, key = spec.id or spec.title,
@@ -546,13 +545,13 @@ return function(theme)
     local color = spec.color or M.signal("accent")
     local title = spec.title or spec.key or ""
     return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 22,
-      ui.Rect { y = 6, width = 5, height = 5, color = color },
+      M.draw.flat { y = 6, width = 5, height = 5, color = color },
       M.label { text = title, x = 11, y = 0, height = 16, font_size = theme.typography.caption,
         color = M.ink("hi"), width = function() return math.max(0, get(w) - 100) end, elide = "right" },
       M.label { text = spec.status or M.code(spec.key or title), anchors = { right = true }, y = 1, height = 15,
         font_size = 9, horizontal_alignment = "right", color = spec.status and color or M.ink("lo") },
-      ui.Rect { y = 21, width = w, height = 1, color = M.stroke("quiet", spec.color) },
-      ui.Rect { y = 20, width = 24, height = 2, color = color },
+      M.draw.flat { y = 21, width = w, height = 1, color = M.stroke("quiet", spec.color) },
+      M.draw.flat { y = 20, width = 24, height = 2, color = color },
     }
   end
 
@@ -562,10 +561,8 @@ return function(theme)
     local text = spec.text
     local w = spec.width or math.ceil(12 + 5.6 * utf8.len(tostring(get(text) or "")))
     local filled = spec.filled
-    return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 13,
-      ui.Path { width = w, height = 13, view_box = { 0, 0, w, 13 }, d = frame_d(w, 13, 3, .5),
-        fill_color = function() return filled and get(color) or get(color):alpha(0) end,
-        stroke_color = color, stroke_width = 1, stroke_join = "miter" },
+    return M.draw.surface { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 13,
+      size = "none", fill = filled and color or nil, border = { width = 1, color = color },
       M.label { text = text, x = 5, y = 0, height = 13, font_size = 8, vertical_alignment = "center",
         width = w - 9, elide = "right", letter_spacing = .5,
         color = filled and function() return C.surface end or color },
@@ -678,9 +675,9 @@ return function(theme)
   --- bright with keyboard focus.
   function M.skins.Control(t)
     local plate = ui.Item { anchors = { fill = true },
-      ui.Rect { anchors = { fill = true },
-        color = function() return C.primary:alpha(t.down and .16 or t.hovered and .1 or .05) end,
-        border_width = 1, border_color = function() return C.primary:alpha(.35) end },
+      M.draw.surface { anchors = { fill = true }, size = "none",
+        fill = function() return C.primary:alpha(t.down and .16 or t.hovered and .1 or .05) end,
+        border = { width = 1, color = function() return C.primary:alpha(.35) end } },
       hud().corners { length = 8, color = function() return C.primary:alpha(t.hovered and 1 or .5) end },
       hud().reticle({ length = 10, weight = 2, color = function() return C.primary end },
         function() return t.visual_focus end),
@@ -782,7 +779,7 @@ return function(theme)
     props.active=nil
     props.width,props.height=size,size
     for i=1,4 do
-      props[#props+1]=ui.Rect {x=(i-1)*size/4,width=size/4-3,height=3,y=size/2,
+      props[#props+1]=M.draw.flat {x=(i-1)*size/4,width=size/4-3,height=3,y=size/2,
         color=color,opacity=0.25,
         loop=function()
           if not active() then return nil end
@@ -870,11 +867,11 @@ return function(theme)
   end
 
   function M.hover(area, color)
-    ui.reparent(ui.Rect {
-      anchors = { fill = true }, z = -1, radius = 0, border_width = 1,
-      color = function() return color(area.hovered) end,
-      border_color = function() return area.hovered and stroke(C,"focus") or stroke(C,"idle") end,
-      behavior = { color = { duration = 140 }, border_color = { duration = 140 } },
+    ui.reparent(M.draw.surface {
+      anchors = { fill = true }, z = -1, size = "none",
+      fill = function() return color(area.hovered) end, fill_motion = { duration = 140 },
+      border = { width = 1, color = function() return area.hovered and stroke(C,"focus") or stroke(C,"idle") end },
+      behavior = { stroke_color = { duration = 140 } },
     }, area)
     feedback(area)
     return area
@@ -899,22 +896,6 @@ return function(theme)
     return math.max(0, math.min(theme.ROUNDING or 2, r))
   end
 
-  --- The highlight under a list's chosen row: a square plate in a distance
-  --- field tracking `track` (it slides with the item's springs, no path
-  --- rebuilt per frame), with an accent lead edge and the chamfered
-  --- registration marks riding the item itself.
-  function M.selection(spec)
-    local track = spec.track
-    local color = spec.color or function() return C.primary:alpha(.12) end
-    local ride = ui.Item { anchors = { fill = true }, z = -1,
-      ui.Rect { width = 2, anchors = { top = true, bottom = true, left = true }, color = M.ink("accent") },
-      anchored_marks(7, function() return stroke(C, "focus") end, -2),
-    }
-    ui.reparent(ride, track)
-    return ui.Sdf { id = spec.id, anchors = { fill = true }, z = spec.z or -1,
-      ui.SdfShape { shape = "box", radius = 0, track = track, fill_color = color } }
-  end
-
   --- The ground of a stateful control (a quick-settings tile, a profile
   --- choice). Square plate; hover lifts its hairline, a press sinks the
   --- plate a step inside its frame, and `on` fills it with the tone and
@@ -931,21 +912,21 @@ return function(theme)
       node.width, node.height = spec.width, spec.height
       if not spec.width then node.anchors = { left = true, right = true } end
     else node.anchors = { fill = true } end
-    node[1] = ui.Rect { anchors = { fill = true },
-      color = function() return on() and tone():alpha(.16) or C.surfaceContainerHigh end,
-      border_width = 1,
-      border_color = function()
+    node[1] = M.draw.surface { anchors = { fill = true }, size = "none",
+      fill = function() return on() and tone():alpha(.16) or C.surfaceContainerHigh end,
+      fill_motion = { duration = 160 },
+      border = { width = 1, color = function()
         if on() then return tone():alpha(.6) end
         return over() and stroke(C, "hover") or stroke(C, "idle")
-      end,
-      behavior = { color = { duration = 160 }, border_color = { duration = 140 } } }
+      end },
+      behavior = { stroke_color = { duration = 140 } } }
     -- The press: an inner plate a step in from the frame.
-    node[2] = ui.Rect { anchors = { fill = true, margins = 3 },
-      color = function() return tone():alpha(.14) end,
+    node[2] = M.draw.surface { anchors = { fill = true, margins = 3 }, size = "none",
+      fill = function() return tone():alpha(.14) end,
       opacity = function() return down() and 1 or 0 end, behavior = { opacity = { duration = 90 } } }
-    node[3] = ui.Rect { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone,
+    node[3] = M.draw.flat { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone,
       opacity = function() return on() and 1 or 0 end, behavior = { opacity = { duration = 160 } } }
-    node[4] = anchored_marks(8, tone, 0, function() return on() and 1 or 0 end)
+    node[4] = registration(8, tone, 0, function() return on() and 1 or 0 end)
     return ui.Item(node)
   end
 
@@ -962,25 +943,27 @@ return function(theme)
     local function over() return area and area.hovered end
     local function down() return (area and area.pressed) or (spec.pressed and spec.pressed()) or false end
     local function reach() return spec.width and spec.width() or (area and area.layout_width) or 0 end
+    -- The wash's box, which its layer of the field follows.
+    local wash = ui.Item { id = spec.id and spec.id .. "-wash", anchors = { left = true, top = true, bottom = true },
+      width = function() return on() and reach() or 0 end, behavior = { width = theme.spring.fast } }
     return ui.Item { id = spec.id, z = spec.z or -1, anchors = spec.anchors or { fill = true },
-      ui.Rect { anchors = { fill = true }, color = function() return C.surfaceContainerHigh end,
-        border_width = 1,
-        border_color = function()
+      M.draw.surface { anchors = { fill = true }, size = "none", fill = function() return C.surfaceContainerHigh end,
+        border = { width = 1, color = function()
           if on() then return tone():alpha(.6) end
           return over() and stroke(C, "hover") or stroke(C, "idle")
-        end,
+        end },
         translate_x = function() return down() and 2 or 0 end,
         translate_y = function() return down() and 2 or 0 end,
-        behavior = { border_color = theme.spring.effects, translate_x = theme.spring.press,
+        behavior = { stroke_color = theme.spring.effects, translate_x = theme.spring.press,
           translate_y = theme.spring.press } },
-      ui.Rect { id = spec.id and spec.id .. "-wash", anchors = { left = true, top = true, bottom = true },
-        width = function() return on() and reach() or 0 end,
-        color = function() return tone():alpha(.16) end, behavior = { width = theme.spring.fast } },
-      ui.Rect { anchors = { fill = true, margins = 3 }, color = function() return tone():alpha(.14) end,
+      wash,
+      M.draw.surface { anchors = { fill = true }, size = "none", track = wash,
+        fill = function() return tone():alpha(.16) end },
+      M.draw.surface { anchors = { fill = true, margins = 3 }, size = "none", fill = function() return tone():alpha(.14) end,
         opacity = function() return down() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
-      ui.Rect { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone,
+      M.draw.flat { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone,
         opacity = function() return on() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
-      anchored_marks(8, tone, 0, function() return on() and 1 or 0 end),
+      registration(8, tone, 0, function() return on() and 1 or 0 end),
     }
   end
 
@@ -993,22 +976,6 @@ return function(theme)
       if spec.on and spec.on() == true then return tone() end
       return spec.idle or C.onSurface
     end
-  end
-
-  --- A key hint cap: a chamfered mono key with the caps legend.
-  function M.keycap(spec)
-    local text = tostring(get(spec.text) or "")
-    local h = spec.height or 22
-    local w = spec.width or math.max(26, math.ceil(utf8.len(text) * 7.6 + 14))
-    local c = math.max(3, math.floor(h * .22))
-    return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-      ui.Path { width = w, height = h, view_box = { 0, 0, w, h }, d = frame_d(w, h, c, .5),
-        fill_color = function() return C.surfaceContainerHighest end,
-        stroke_color = function() return stroke(C, "hover") end, stroke_width = 1, stroke_join = "miter" },
-      ui.Rect { x = c + 2, y = h - 3, width = math.max(0, w - 2 * c - 4), height = 1, color = M.stroke("mark") },
-      M.text { anchors = { center_in = true }, text = unicase.caps(text), font_size = theme.size.small - 2,
-        font_weight = 500, letter_spacing = .5, color = M.ink("hi") },
-    }
   end
 
   --- The well a text input sits in: a hairline chamfered frame that lights
@@ -1024,18 +991,10 @@ return function(theme)
     end
     local function lead_color() return bad() and C.error or C.primary end
     local sized = type(w) == "number" and type(h) == "number"
-    local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h }
-    if sized then
-      node[#node + 1] = ui.Path { width = w, height = h, view_box = { 0, 0, w, h },
-        d = frame_d(w, h, math.min(CH, math.floor(h / 3)), .5),
-        fill_color = function() return C.surfaceContainerLow end,
-        stroke_color = edge, stroke_width = 1, stroke_join = "miter",
-        behavior = { stroke_color = { duration = 140 } } }
-    else
-      node[#node + 1] = ui.Rect { anchors = { fill = true }, color = function() return C.surfaceContainerLow end,
-        border_width = 1, border_color = edge, behavior = { border_color = { duration = 140 } } }
-    end
-    node[#node + 1] = ui.Rect { anchors = { left = true, bottom = true }, height = 2,
+    local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
+      M.draw.surface { anchors = { fill = true }, size = "none", fill = function() return C.surfaceContainerLow end,
+        border = { width = 1, color = edge }, behavior = { stroke_color = { duration = 140 } } } }
+    node[#node + 1] = M.draw.flat { anchors = { left = true, bottom = true }, height = 2,
       width = function()
         local full = (get(w) or 0) - (sized and math.min(CH, math.floor(h / 3)) or 0)
         return (focused() or bad()) and math.max(0, full) or math.min(18, math.max(0, full))
@@ -1073,16 +1032,15 @@ return function(theme)
       local function strong() return key.accent or (key.lit and key.lit()) end
       local function down() return key.down and key.down() end
       local function ink() return get_c(strong() and look.on_accent or look.text) end
-      local c = math.max(4, math.floor(math.min(w, h) * .16))
       local label_size = math.floor(h * .42)
       local face = { anchors = { fill = true },
-        ui.Path { width = w, height = h, view_box = { 0, 0, w, h }, d = frame_d(w, h, c),
-          fill_color = function()
+        M.draw.surface { anchors = { fill = true }, size = "none",
+          fill = function()
             if down() then return get_c(look.press) end
             if strong() then return get_c(look.accent) end
             return get_c(key.dim and look.key_dim or look.key)
           end,
-          behavior = { fill_color = { duration = 90 } } },
+          fill_motion = { duration = 90 } },
       }
       if key.icon and look.icons then
         face[#face + 1] = ui.Text { anchors = { center_in = true }, font_family = look.icons,
@@ -1106,92 +1064,6 @@ return function(theme)
   end
 
   -- ---------------------------------------------------------- readings --
-
-  --- A square-capped arc gauge: a hairline track, the value's arc with butt
-  --- ends, registration ticks across both ends of the sweep and a short
-  --- head mark riding the value. `spec`: `value()` (0..1), `size`,
-  --- `stroke`, `from`/`sweep` (degrees from twelve o'clock), `color`,
-  --- `track`, `id`, children laid over it.
-  function M.gauge(spec)
-    local size, thick = spec.size, spec.stroke or 6
-    local r = size / 2 - thick / 2 - 1
-    local from, sweep = spec.from or 0, spec.sweep or 360
-    local color = spec.color or M.signal("accent")
-    local d = M.arc_path(size / 2, size / 2, r, from, sweep)
-    local function v() return clamp01(spec.value()) end
-    -- The track in segments; the value a solid arc over it.
-    local stripe = size >= 40 and { 5, 2.5 } or { 3, 2 }
-    local ends = sweep < 360 and { from, from + sweep } or { 0, 90, 180, 270 }
-    local node = {
-      id = spec.id, width = size, height = size, x = spec.x, y = spec.y, anchors = spec.anchors,
-      ui.Path { anchors = { fill = true }, view_box = { 0, 0, size, size }, d = d,
-        fill_color = "transparent", stroke_width = thick, stroke_cap = "butt", dash = stripe,
-        stroke_color = spec.track or M.stroke("quiet", color) },
-      ui.Path { anchors = { fill = true }, view_box = { 0, 0, size, size },
-        d = radials(size / 2, size / 2, r - thick / 2 - 2, r + thick / 2 + 1, ends),
-        fill_color = "transparent", stroke_width = 1, stroke_color = M.stroke("mark", color) },
-      ui.Path { anchors = { fill = true }, view_box = { 0, 0, size, size }, d = d,
-        fill_color = "transparent", stroke_width = thick, stroke_cap = "butt",
-        stroke_color = color,
-        opacity = function() return v() > 0.002 and 1 or 0 end,
-        trim_end = function() return math.max(0.001, v()) end,
-        behavior = { trim_end = settle() } },
-    }
-    if size >= 40 then
-      node[#node + 1] = ui.Item { anchors = { fill = true },
-        rotation = function() return from + sweep * v() end, behavior = { rotation = settle() },
-        opacity = function() return v() > 0.002 and 1 or 0 end,
-        ui.Rect { x = size / 2 - 1, y = size / 2 - r - thick / 2 - 2, width = 2, height = thick + 4,
-          color = M.ink("hi") } }
-    end
-    for _, child in ipairs(spec) do node[#node + 1] = child end
-    return ui.Item(node)
-  end
-
-  --- The large gauge: the square-capped arc, ticks at the four quadrants
-  --- outside it, registration marks on its box and the reading in mono.
-  function M.ring(spec)
-    local s = spec.size
-    local sweep = spec.sweep or 270
-    local from = -sweep / 2
-    local thick = spec.thickness or math.max(4, math.floor(s / 16))
-    local color = spec.color or M.signal("accent")
-    local function v() return clamp01(get(spec.value)) end
-    local inner = s - 16
-    local arc = M.gauge { x = 8, y = 8, size = inner, stroke = thick, from = from, sweep = sweep,
-      value = v, color = color }
-    local r_out = s / 2 - 1
-    local text = spec.text or function() return ("%d%%"):format(math.floor(v() * 100 + .5)) end
-    local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s,
-      marks(s, s, math.max(8, math.floor(s / 12)), M.stroke("mark", color)),
-      ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s },
-        d = radials(s / 2, s / 2, r_out - 5, r_out, { 0, 90, 180, 270 }),
-        fill_color = "transparent", stroke_width = 1, stroke_color = M.stroke("idle", color) },
-      arc,
-      ui.Column { anchors = { center_in = true }, gap = 0, align = "center",
-        M.text { text = text, font_size = spec.text_size or math.floor(s * .18), font_weight = 500,
-          color = color, horizontal_alignment = "center" },
-        spec.label and M.label { text = spec.label, horizontal_alignment = "center" } or nil,
-      },
-    }
-    for _, child in ipairs(spec) do node[#node + 1] = child end
-    return ui.Item(node)
-  end
-
-  --- A small gauge with its caption under it.
-  function M.mini_ring(spec)
-    local s = spec.size
-    local color = spec.color or M.signal("accent")
-    local function v() return clamp01(get(spec.value)) end
-    return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s + 14,
-      M.gauge { size = s, stroke = math.max(3, math.floor(s / 10)), value = v, color = color,
-        M.text { anchors = { center_in = true }, font_size = math.max(9, math.floor(s * .24)), font_weight = 500,
-          text = spec.text or function() return ("%d"):format(math.floor(v() * 100 + .5)) end,
-          color = M.ink("hi"), horizontal_alignment = "center" } },
-      spec.label and M.label { text = spec.label, y = s + 1, width = s, height = 13, font_size = 9,
-        horizontal_alignment = "center", elide = "right" } or nil,
-    }
-  end
 
   --- A segmented meter: square blocks along the length, faint, lit up to
   --- the level in whole blocks.
@@ -1224,12 +1096,12 @@ return function(theme)
     local color = spec.color or M.signal("accent")
     local function v() return clamp01(get(spec.value)) end
     return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-      ui.Rect { y = h - 1, width = w, height = 1, color = M.stroke("idle", color) },
+      M.draw.flat { y = h - 1, width = w, height = 1, color = M.stroke("idle", color) },
       ui.Item { height = h, clip = true, width = function() return w * v() end, behavior = { width = settle() },
         visible = function() return v() > .002 end,
-        ui.Rect { width = w, height = h, color = function() return get(color):alpha(.18) end },
+        M.draw.flat { width = w, height = h, color = function() return get(color):alpha(.18) end },
         stripes.box { width = w, height = h, gap = 7, weight = 2.5, color = color } },
-      ui.Rect { x = function() return math.max(0, w * v() - 2) end, width = 2, height = h, color = color,
+      M.draw.flat { x = function() return math.max(0, w * v() - 2) end, width = 2, height = h, color = color,
         opacity = function() return v() > 0.002 and 1 or 0 end, behavior = { x = settle() } },
     }
   end
@@ -1301,8 +1173,8 @@ return function(theme)
     local function box() return { 0, 0, get(w), get(h) } end
     local strong = spec.emphasis or spec.hatch
     local plot_box = { width = w, height = h, clip = true,
-      ui.Rect { anchors = { fill = true }, color = function() return get(color):alpha(.035) end,
-        border_width = 1, border_color = M.stroke("idle", color) },
+      M.draw.surface { anchors = { fill = true }, size = "none", fill = function() return get(color):alpha(.035) end,
+        border = { width = 1, color = M.stroke("idle", color) } },
       ui.Path { anchors = { fill = true }, view_box = box, d = grid, fill_color = "transparent",
         stroke_color = M.stroke("faint", color), stroke_width = 1 },
       ui.Path { anchors = { fill = true }, view_box = box, series = first.id, plot = plot("steps_area"),
@@ -1326,7 +1198,7 @@ return function(theme)
         right_margin = 7 }, y = 4, font_size = 9, horizontal_alignment = "right" }
     end
     local node = ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-      ui.Item(plot_box), anchored_marks(8, M.stroke("mark", color), -3) }
+      ui.Item(plot_box), registration(8, M.stroke("mark", color), -3) }
     feed_first(node)
     if feed_second then feed_second(node) end
     return node, top
@@ -1341,7 +1213,7 @@ return function(theme)
     -- Lua per frame), drawn where they are painted: solid and square.
     local bars, feed = channel.from(spec.channel or spec.values, { size = 512 })
     local node = ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-      ui.Rect { y = spec.mirror and math.floor(h / 2) or h - 1, width = w, height = 1, color = M.stroke("idle", color) },
+      M.draw.flat { y = spec.mirror and math.floor(h / 2) or h - 1, width = w, height = 1, color = M.stroke("idle", color) },
       ui.Path { anchors = { fill = true }, view_box = { 0, 0, w, h }, series = bars.id,
         plot = { kind = "bars", width = w, height = h, gap = spec.gap or 1, radius = 0, min_bar = 1,
           mirror = spec.mirror == true },
@@ -1414,8 +1286,7 @@ return function(theme)
     local thick = math.max(3, math.floor(s / 22))
     local function v() return clamp01(get(spec.value)) end
     return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s,
-      ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s }, d = frame_d(s, s, math.max(6, s / 8), .5),
-        fill_color = "transparent", stroke_color = M.stroke("idle", color), stroke_width = 1, stroke_join = "miter" },
+      M.draw.surface { anchors = { fill = true }, size = "none", border = { width = 1, color = M.stroke("idle", color) } },
       ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s }, d = M.arc_path(c, c, r, 0, 360),
         fill_color = "transparent", stroke_color = M.stroke("quiet", color), stroke_width = 1 },
       ui.Path { anchors = { fill = true }, view_box = { 0, 0, s, s },
@@ -1427,8 +1298,8 @@ return function(theme)
         trim_end = function() return math.max(.001, v()) end, behavior = { trim_end = settle() } },
       ui.Item { anchors = { fill = true }, rotation = function() return 360 * v() end,
         behavior = { rotation = settle() },
-        ui.Rect { x = c - .5, y = c - r + thick, width = 1, height = r - thick, color = M.ink("hi") } },
-      ui.Rect { x = c - 3, y = c - 3, width = 6, height = 6, color = color },
+        M.draw.flat { x = c - .5, y = c - r + thick, width = 1, height = r - thick, color = M.ink("hi") } },
+      M.draw.flat { x = c - 3, y = c - 3, width = 6, height = 6, color = color },
     }
   end
 
@@ -1440,17 +1311,16 @@ return function(theme)
     local tone = spec.color or M.level(value)
     local rail_h = h - 16
     return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-      ui.Path { width = w, height = h, view_box = { 0, 0, w, h }, d = frame_d(w, h, math.min(CH, h / 4), .5),
-        fill_color = function() return C.surfaceContainer:alpha(.5) end,
-        stroke_color = M.stroke("idle"), stroke_width = 1, stroke_join = "miter" },
+      M.draw.surface { anchors = { fill = true }, size = "none", fill = function() return C.surfaceContainer:alpha(.5) end,
+        border = { width = 1, color = M.stroke("idle") } },
       spec.label and M.label { text = spec.label, x = 9, y = 5, width = w - 24, height = 13, font_size = 9,
         elide = "right" } or nil,
       M.text { text = spec.text or function() return ("%d"):format(math.floor(value() + .5)) end,
         x = 9, anchors = { bottom = true, bottom_margin = 4 }, width = w - 24,
         font_size = math.max(11, math.min(theme.typography.hero, math.floor(h * .36))), font_weight = 500,
         color = tone, elide = "right" },
-      ui.Rect { x = w - 8, y = 8, width = 3, height = rail_h, color = M.stroke("quiet") },
-      ui.Rect { x = w - 8, width = 3, color = tone,
+      M.draw.flat { x = w - 8, y = 8, width = 3, height = rail_h, color = M.stroke("quiet") },
+      M.draw.flat { x = w - 8, width = 3, color = tone,
         y = function() return 8 + rail_h * (1 - clamp01(value() / 100)) end,
         height = function() return rail_h * clamp01(value() / 100) end,
         behavior = { y = settle(), height = settle() } },
@@ -1463,8 +1333,8 @@ return function(theme)
     local w, h = spec.width, spec.height
     local color = spec.color or M.signal("accent")
     local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-      ui.Rect { anchors = { fill = true }, color = function() return get(color):alpha(.05) end },
-      marks(w, h, 8, M.stroke("mark", color)),
+      M.draw.surface { anchors = { fill = true }, size = "none", fill = function() return get(color):alpha(.05) end },
+      registration(8, M.stroke("mark", color)),
       M.label { text = spec.label, x = 10, y = 7, width = w - 20, height = 13, font_size = 9, elide = "right" },
       M.text { text = spec.value, x = 10, y = 22, width = w - 20,
         font_size = math.max(11, math.min(theme.typography.hero, math.floor((h - 34) * .9))), font_weight = 500,
@@ -1498,7 +1368,7 @@ return function(theme)
     local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 34 }
     for k, name in ipairs { "Now", "Avg", "Peak" } do
       local x = (k - 1) * cw
-      if k > 1 then node[#node + 1] = ui.Rect { x = x, y = 3, width = 1, height = 28, color = M.stroke("idle", color) } end
+      if k > 1 then node[#node + 1] = M.draw.flat { x = x, y = 3, width = 1, height = 28, color = M.stroke("idle", color) } end
       node[#node + 1] = M.label { text = ("%02d %s"):format(k, name), x = x + 8, y = 0, height = 13, font_size = 9 }
       node[#node + 1] = M.text { text = pick(k), x = x + 8, y = 14, width = cw - 12, height = 20,
         font_size = 15, font_weight = 500, elide = "right", color = k == 1 and color or M.ink("hi") }
@@ -1514,16 +1384,16 @@ return function(theme)
     ok = "M20 50 L30 40 L43 53 L70 26 L80 36 L43 73 Z",
     info = "M44 20 H56 V32 H44 Z M44 40 H56 V80 H44 Z",
   }
-  local PLATE = "M22 2 H98 V78 L78 98 H2 V22 Z"
-  --- A status mark: a chamfered plate with the kind's glyph.
+  --- A status mark: a plate chamfered on its diagonal with the kind's glyph.
   function M.emblem(spec)
     local s = spec.size or 40
     local function kind() local k = get(spec.kind) return GLYPHS[k] and k or "info" end
     local color = spec.color or function() return M.signal(kind())() end
+    local cut = math.floor(s * .21 + .5)
     return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s,
-      ui.Path { anchors = { fill = true }, view_box = { 0, 0, 100, 100 }, d = PLATE,
-        fill_color = function() return get(color):alpha(.14) end, stroke_color = color, stroke_width = 3,
-        stroke_join = "miter" },
+      M.draw.surface { anchors = { fill = true }, size = "small", radius = { cut, 0, cut, 0 },
+        fill = function() return get(color):alpha(.14) end,
+        border = { width = math.max(1, s * .03), color = color } },
       ui.Path { anchors = { fill = true }, view_box = { 0, 0, 100, 100 },
         d = function() return GLYPHS[kind()] end, fill_color = color },
     }
@@ -1548,10 +1418,9 @@ return function(theme)
       spec.subtitle and M.label { x = size + 14, y = size - 13, text = spec.subtitle, font_size = 9,
         width = title_w, elide = "right" } or nil,
       rule_w > 24 and ui.Item { x = rule_x, y = mid - 4, width = rule_w, height = 8,
-        ui.Rect { y = 4, width = rule_w - 10, height = 1, color = M.stroke("mark", color) },
-        ui.Rect { y = 3, width = 18, height = 3, color = color },
-        ui.Path { x = rule_w - 8, width = 8, height = 8, view_box = { 0, 0, 8, 8 }, d = frame_d(8, 8, 2),
-          fill_color = color },
+        M.draw.flat { y = 4, width = rule_w - 10, height = 1, color = M.stroke("mark", color) },
+        M.draw.flat { y = 3, width = 18, height = 3, color = color },
+        M.draw.flat { x = rule_w - 8, width = 8, height = 8, color = color },
       } or nil,
     }
   end
@@ -1563,7 +1432,7 @@ return function(theme)
     local h = spec.height or 40
     local color = function() return M.signal(get(spec.kind))() end
     return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-      ui.Rect { width = 3, height = h, color = color, behavior = { color = { duration = 180 } } },
+      M.draw.flat { width = 3, height = h, color = color, behavior = { color = { duration = 180 } } },
       M.emblem { x = 12, y = math.floor((h - 22) / 2), size = 22, kind = spec.kind, color = color },
       M.text { x = 44, y = math.floor(h / 2) - 17, height = 18, font_size = theme.typography.section, font_weight = 500,
         text = function() return unicase.caps(tostring(get(spec.title) or "")) end, color = M.ink("hi"),
@@ -1571,7 +1440,7 @@ return function(theme)
       spec.subtitle and M.text { x = 44, y = math.floor(h / 2) + 2, height = 15, font_size = theme.typography.caption,
         text = function() return tostring(get(spec.subtitle) or "") end, color = M.ink("lo"),
         width = function() return math.max(0, get(w) - 52) end, elide = "right" } or nil,
-      ui.Rect { y = h - 1, width = w, height = 1, color = M.stroke("faint") },
+      M.draw.flat { y = h - 1, width = w, height = 1, color = M.stroke("faint") },
     }
   end
 
