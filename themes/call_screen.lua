@@ -12,6 +12,7 @@
 -- the orb and runs into the target it reaches.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local unicase = require("lib.util.unicase")
 local S = require("themes.spacing")
 
@@ -61,8 +62,8 @@ local function round_button(look, spec)
   local press = look.action {
     id = spec.id, accessible_name = spec.name, width = size, height = size, cursor = "pointer",
     enabled = spec.enabled, on_clicked = spec.on_clicked,
-    ui.Rect { anchors = { fill = true }, radius = look.round(size / 2), color = face,
-      behavior = { color = { duration = 150 } } },
+    draw.surface { anchors = { fill = true }, size = "full", radius = look.round(size / 2), fill = face,
+      fill_motion = { duration = 150 } },
     look.icon(spec.icon, size // 2 - S.xs, ink, { anchors = { center_in = true } }),
   }
   local column = { gap = S.s, align = "center", press }
@@ -101,8 +102,8 @@ local function rail(look, phone, width)
       end
       settle()
     end,
-    ui.Rect { anchors = { fill = true }, radius = look.round(ORB / 2),
-      color = function() return C.primary end,
+    draw.surface { anchors = { fill = true }, size = "full", radius = look.round(ORB / 2),
+      fill = function() return C.primary end,
       scale = function() return held:get() and 0.92 or 1 end,
       behavior = { scale = { duration = 120 } } },
     look.icon("call", ORB // 2 - S.xs, function() return C.onPrimary end, { anchors = { center_in = true } }),
@@ -145,8 +146,8 @@ local function waiting_card(look, phone, width)
   return ui.Item {
     id = "call-waiting", width = width, height = S.TOUCH * 2,
     visible = function() return row() ~= nil end,
-    ui.Rect { anchors = { fill = true }, radius = look.round(S.l),
-      color = function() return C.surfaceContainerHigh end },
+    draw.surface { anchors = { fill = true }, size = "large", radius = look.round(S.l),
+      fill = function() return C.surfaceContainerHigh end },
     ui.Column { anchors = { left = true, vertical_center = true, left_margin = S.l }, gap = S.xxs,
       look.text { text = "Call waiting", font_size = S.m + S.xxs,
         color = function() return C.onSurfaceVariant end },
@@ -192,7 +193,8 @@ function M.chip(spec)
   return look.action {
     id = "call-chip", accessible_name = "Back to the call", width = M.CHIP_W, height = M.CHIP_H, cursor = "pointer",
     on_clicked = function() phone.minimised:set(false) end,
-    ui.Rect { anchors = { fill = true }, radius = look.round(M.CHIP_H / 2), color = function() return C.primary end },
+    draw.surface { anchors = { fill = true }, size = "full", radius = look.round(M.CHIP_H / 2),
+      fill = function() return C.primary end },
     ui.Row { anchors = { center_in = true }, gap = S.s, align = "center",
       look.icon("call", S.l + S.xs, function() return C.onPrimary end),
       look.text { id = "call-chip-text", font_size = S.m + S.xs, color = function() return C.onPrimary end,
@@ -268,10 +270,10 @@ function M.build(spec)
   local waiting = waiting_card(look, phone, inner)
   if compact then
     local body = ui.Column { id = "call-body", x = S.xl, y = S.xl, gap = S.l, head, waiting, foot }
-    return ui.Rect {
+    return draw.surface {
       id = "call-screen", width = width, height = function() return (body.layout_height or 0) + 2 * S.xl end,
-      radius = look.round(S.xl), color = function() return C.surface end,
-      border_width = 1, border_color = function() return C.outlineVariant end,
+      size = "large", radius = look.round(S.xl), fill = function() return C.surface end,
+      border = { width = 1, color = function() return C.outlineVariant end },
       body,
     }
   end
@@ -281,7 +283,7 @@ function M.build(spec)
     visible = function() local s = stage() return s == "talking" or s == "dialing" end,
     look.icon("expand_more", S.xl + S.xs, function() return C.onSurface end, { anchors = { center_in = true } }),
   } or nil
-  return ui.Rect {
+  return draw.flat {
     id = "call-screen", width = width, height = height, color = function() return C.surface end,
     leave,
     ui.Item { width = width, y = function() return math.floor(height() * 0.14) end, height = 1,
