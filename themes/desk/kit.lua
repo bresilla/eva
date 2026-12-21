@@ -15,6 +15,49 @@ local function draw() return M.draw or require("lib.kit.draw") end
 -- Non-interactive surfaces, kept distinct from semantic cards and controls.
 M.surface = ui.Rect
 
+-- A Rect's own corner radii, from the top left.
+local CORNERS = { "top_left_radius", "top_right_radius", "bottom_right_radius", "bottom_left_radius" }
+
+--- A plate: a `ui.Rect`'s props (`radius` or its corners, `color`,
+--- `border_width`, `border_color`, `behavior`, children) drawn as the
+--- package's field (`size`, a size class, picks how its corners are cut).
+function M.plate(props)
+  local d = draw()
+  local corners
+  for i, key in ipairs(CORNERS) do
+    if props[key] ~= nil then
+      local r = props.radius or 0
+      corners = corners or { r, r, r, r }
+      corners[i], props[key] = props[key], nil
+    end
+  end
+  props.radius = corners or props.radius or 0
+  props.fill, props.color = props.color or "#ffffff", nil
+  if props.border_width ~= nil then props.border = { width = props.border_width, color = props.border_color } end
+  props.border_width, props.border_color = nil, nil
+  local motion, eased = props.behavior, nil
+  if motion then
+    props.behavior = {}
+    for key, value in pairs(motion) do
+      if key == "color" then props.fill_motion = value
+      elseif key == "radius" then eased = value
+      elseif key == "border_color" then props.behavior.stroke_color = value
+      elseif key == "border_width" then props.behavior.stroke_width = value
+      else props.behavior[key] = value end
+    end
+    if next(props.behavior) == nil then props.behavior = nil end
+  end
+  -- A radius that moves: the plate's corners claimed on its motion.
+  local radius = props.radius
+  local claimed = eased ~= nil and type(radius) == "function"
+  if claimed then props.radius = radius() end
+  local node = d.surface(props)
+  if claimed then
+    ui.claims(d.surface_of(node).layers.plate, { rest = { motion = eased, set = { radius = radius } } })
+  end
+  return node
+end
+
 local function C() return theme.color end
 
 -- The ring of each focusable area, so a hover that rounds the area's
@@ -150,7 +193,10 @@ function M.collect(list) collector = list end
 function M.card(props)
   props.radius = props.radius or theme.ROUNDING
   if props.color == nil then props.color = function() return theme.color.surfaceContainer end end
-  if not collector then return ui.Rect(props) end
+  if not collector then
+    props.size = props.size or "large"
+    return M.plate(props)
+  end
   local radius, color = props.radius, props.color
   props.radius, props.color = nil, nil
   -- Cards grow in place, evenly about their centres (the default
@@ -699,7 +745,7 @@ end
 function M.caption(spec)
   local w = spec.width
   return ui.Item { id = spec.id, x = spec.x, y = spec.y, width = w, height = 14,
-    ui.Rect { y = 2, width = 8, height = 8, radius = 4, color = spec.color or M.signal("accent") },
+    draw().surface { y = 2, width = 8, height = 8, size = "full", radius = 4, fill = spec.color or M.signal("accent") },
     M.label { x = 14, y = -2, height = 18, text = spec.text, size = theme.size.small - 1,
       color = M.ink("hi"), width = w - 140, elide = "right" },
     spec.note and M.label { anchors = { right = true }, y = -2, height = 18, text = spec.note,
@@ -718,8 +764,8 @@ function M.facts(rows, width, row_h, label_w)
   for k, r in ipairs(rows) do
     local y = (k - 1) * row_h
     if k % 2 == 1 then
-      node[#node + 1] = ui.Rect { y = y, width = width, height = row_h, radius = row_h / 2,
-        color = function() return theme.color.surfaceContainerHighest:alpha(0.55) end }
+      node[#node + 1] = draw().surface { y = y, width = width, height = row_h, size = "full", radius = row_h / 2,
+        fill = function() return theme.color.surfaceContainerHighest:alpha(0.55) end }
     end
     node[#node + 1] = M.text { x = 8, y = y + ty, text = (tostring(get(r[1]) or ""):gsub(":$", "")),
       font_size = fs, color = M.ink("lo"), width = label_w - 8, elide = "right" }
@@ -748,8 +794,8 @@ function M.header(spec)
     local fs = theme.size.small - 2
     node[#node + 1] = ui.Row { anchors = { right = true, vertical_center = true, right_margin = 2 },
       gap = 6, align = "center",
-      ui.Rect { width = 6, height = 6, radius = 3, color = color,
-        behavior = { color = { duration = theme.duration.small } } },
+      draw().surface { width = 6, height = 6, size = "full", radius = 3, fill = color,
+        fill_motion = { duration = theme.duration.small } },
       M.text { text = function() return sentence(get(spec.status)) end, font_size = fs, font_weight = 500,
         color = M.ink("lo") },
     }
@@ -764,8 +810,8 @@ function M.panel(spec)
   local w, h = spec.width, spec.height
   local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
     clip = spec.clip, visible = spec.visible,
-    ui.Rect { anchors = { fill = true }, radius = spec.radius or 20,
-      color = function() return theme.color.surfaceContainer end },
+    draw().surface { anchors = { fill = true }, size = "large", radius = spec.radius or 20,
+      fill = function() return theme.color.surfaceContainer end },
   }
   local wn = get(w)
   if spec.header and type(wn) == "number" then
@@ -790,8 +836,8 @@ function M.chip(spec)
     else w = 12 + math.ceil(#word() * 5.2) end
   end
   return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 13,
-    ui.Rect { anchors = { fill = true }, radius = 6.5,
-      color = function() return spec.filled and get(color) or get(color):alpha(0.18) end },
+    draw().surface { anchors = { fill = true }, size = "full", radius = 6.5,
+      fill = function() return spec.filled and get(color) or get(color):alpha(0.18) end },
     M.text { anchors = { center_in = true }, text = word, font_size = 9, font_weight = 600,
       color = spec.filled and function() return theme.color.surface end or color },
   }
