@@ -7,5 +7,5 @@ return {
   about = "Tsugumori in the wallpaper's colours, with eva's desktop",
   palette = "skins.eva-tsugumori.palette",
   motion = "skins.eva-tsugumori.verbs",
-  draw = { "skins.eva-tsugumori.draw.rail" },
+  draw = { "skins.eva-tsugumori.draw.rail", "skins.eva-tsugumori.draw.bar" },
 }

@@ -554,7 +554,10 @@ checks do not establish completion of the other theme boundaries above.
   `/tmp/morf-side-panels-films/` and `/tmp/morf-side-panels-baseline-films/`.
 - Bar: `bar_model.lua` owns cached window/status/clock readings and validated
   actions; `bar.lua` owns preference policy and desktop reservations using the
-  selected view's dimensions. Material and Tsugumori have independent builders.
+  selected view's dimensions. Its view arranges a `widgets.panel` per orientation
+  (`placed` sections for the zones, `ground = false`) with the windows a
+  `widgets.taskbar`; each dress draws the panel's content, the taskbar and the
+  presses' washes (`skins/eva-*/draw/bar.lua`: `look = "bar"`, widget `bar_button`).
   All four Material edge captures match their pre-extraction PNGs byte-for-byte.
   Tsugumori uses framed controls, bounded scrollable window lanes, automatic
   reveal of the focused window and compact clock/status layouts. Its shared
