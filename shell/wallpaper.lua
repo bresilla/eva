@@ -8,7 +8,6 @@
 -- layer at all, and whatever already paints the desk shows through.
 
 local morf = require("morf")
-local ui = require("morf.ui")
 local config = require("config")
 local theme = require("theme")
 
@@ -89,17 +88,10 @@ function M.layer()
     -- nothing of its own under it -- one full-screen layer fewer to blend
     -- on every redraw of whatever sits over it.
     opaque = true,
-    root = ui.Item {
-      anchors = { fill = true },
-      ui.Rect { anchors = { fill = true }, color = function() return theme.color.surface end },
-      ui.Image {
-        id = "wallpaper",
-        anchors = { fill = true },
-        fill_mode = "preserve_aspect_crop",
-        source = function() return M.current:get() end,
-        visible = function() return M.current:get() ~= "" end,
-      },
-    },
+    root = (require("lib.kit.widgets").wallpaper {
+      id = "wallpaper", fit = "fill", color = function() return theme.color.surface end,
+      source = function() return M.current:get() end,
+    }),
   }
 end
 
