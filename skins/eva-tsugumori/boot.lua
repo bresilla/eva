@@ -9,6 +9,7 @@
 -- stops, so a host at rest holds nothing that moves.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local registry = require("skins.eva-tsugumori.marks")
 
 local OUTWARD = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }
@@ -238,11 +239,11 @@ return function(theme)
         end
       end
       if want("scan") then
-        local trail = ui.Rect { anchors = { left = true, right = true }, y = 0, height = TRAIL,
+        local trail = draw.flat { anchors = { left = true, right = true }, y = 0, height = TRAIL,
           gradient = function() return { angle = 180, stops = { C.primary:alpha(0), C.primary:alpha(.3) } } end }
-        local line = ui.Rect { anchors = { left = true, right = true }, y = TRAIL, height = 2,
+        local line = draw.flat { anchors = { left = true, right = true }, y = TRAIL, height = 2,
           color = function() return C.primary end }
-        local glow = ui.Rect { anchors = { left = true, right = true }, y = TRAIL + 2, height = 6,
+        local glow = draw.flat { anchors = { left = true, right = true }, y = TRAIL + 2, height = 6,
           gradient = function() return { angle = 180, stops = { C.primary:alpha(.4), C.primary:alpha(0) } } end }
         nodes.mover = ui.Item { anchors = { left = true, right = true }, height = TRAIL + 8, trail, line, glow }
         nodes.scan = ui.Item { id = id .. "-boot-scan", z = z, anchors = { fill = true }, clip = true,
@@ -256,7 +257,7 @@ return function(theme)
         nodes.typed = ui.Item { width = .001, height = 12, clip = true,
           ui.Text { width = W, height = 12, text = words, font_family = theme.font, font_size = 9,
             letter_spacing = 1.2, vertical_alignment = "center", color = function() return C.primary end } }
-        nodes.cursor = ui.Rect { y = 2, width = 5, height = 8, color = function() return C.primary end }
+        nodes.cursor = draw.flat { y = 2, width = 5, height = 8, color = function() return C.primary end }
         local place = opts.place or { right = true, bottom = true, right_margin = 14, bottom_margin = 2 }
         nodes.W = W
         nodes.register = ui.Item { id = id .. "-boot-register", z = z + 2, anchors = place, width = W + 6,
