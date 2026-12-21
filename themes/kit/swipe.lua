@@ -6,22 +6,21 @@
 --       ways = { left = true, right = true }, on_dismiss = function(way) close() end })
 --
 -- It moves the node's `translate_x` and `translate_y` through claims of
--- its own (lib.kit.gesture's `axis`, on `spec.spring`), which yield to the
+-- its own (lib.kit.gesture's `axis`, on the shell's spatial spring), which yield to the
 -- surface's claims; the surface keeps its opacity. The node takes the pans
 -- itself unless `spec.routed`, when its holder hands them to
 -- `swipe.on_panned`.
 local morf = require("morf")
 local gesture = require("lib.kit.gesture")
-local motion = require("lib.kit.motion")
 
 local M = {}
 
 local count = 0
 
--- The shell's spatial spring; the lock and the greeter have none.
-local function spring()
+-- The shell's spatial spring; the lock and the greeter take the kit's.
+local function settle()
   local theme = package.loaded.theme
-  return theme and theme.spring.spatial or motion.spring { stiffness = 320, damping_ratio = 1 }
+  return theme and theme.settle and theme.settle.spatial or nil
 end
 
 local function buzz(kind)
@@ -38,7 +37,7 @@ local function axes(node, name, spec)
     if on[axis] then return on[axis], jumping end
     local rest = morf.signal(name .. "." .. axis, 0)
     on[axis] = { rest = rest, hand = gesture.axis {
-      node = node, property = "translate_" .. axis, spring = spec.spring or spring(),
+      node = node, property = "translate_" .. axis, motion = settle(),
       instant = function() return jumping:get() end,
       out = function() return false end,
       away = function() return rest:get() end,

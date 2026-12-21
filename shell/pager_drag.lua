@@ -8,8 +8,9 @@
 --     node.on_panned = pager.on_panned
 --
 -- The track's `translate_x` is the pager's: a view leaves it unset. `shown`
--- (a signal, `tab` by default) is the page it rests on, `spring` how it gets
--- there on its own, `instant` (fn) when it jumps instead, `prepare` runs as a
+-- (a signal, `tab` by default) is the page it rests on, `motion` how it gets
+-- there on its own (an axis's `drawer` verb, `theme.settle.spatial` unless
+-- given), `instant` (fn) when it jumps instead, `prepare` runs as a
 -- drag starts, `peeking(on)` as neighbours come on show and go.
 local morf=require("morf")
 local theme=require("theme")
@@ -23,7 +24,7 @@ function M.new(spec)
   local function peek(on) if spec.peeking then spec.peeking(on) end end
   local axis=gesture.axis {
     node=spec.track,property="translate_x",
-    spring=spec.spring or theme.spring.spatial,instant=spec.instant,
+    motion=spec.motion or theme.settle.spatial,instant=spec.instant,
     out=function() return false end,
     away=function() return -spec.offset(shown:get()) end,
     landed=function() end,

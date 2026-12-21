@@ -120,7 +120,7 @@ function M.new(spec)
   local pager=require("pager_drag").new {
     id=spec.id,track=track,tab=tab,shown=display,count=#tabs,
     offset=function(i) return (i-1)*(page_w()+2*PAD) end,
-    spring=phone and theme.spring.spatial or SWITCH,
+    motion=phone and theme.settle.spatial or { drawer = function() return SWITCH end },
     -- A wipe swaps the pages under its cover, the track jumping there.
     instant=page_wipe and function() return not peeking:get() end or nil,
     peeking=function(on) peeking:set(on) end,

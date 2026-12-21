@@ -260,7 +260,7 @@ return function(theme)
     local arrive
     local axis = require("lib.kit.gesture").axis {
       node = panel, property = ctx.floating and "translate_x" or ctx.axis,
-      spring = theme.spring.drawer, away = tucked,
+      motion = theme.settle.drawer, away = tucked,
       out = function() return out:get() end,
       landed = function()
         local go = arrive

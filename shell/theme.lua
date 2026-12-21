@@ -33,12 +33,16 @@ local motion = require("lib.kit.motion")
 if motion.style().reduced then
   for name in pairs(M.stretch or {}) do M.stretch[name] = false end
 end
--- Each named spring two ways, bent by the motion style: `theme.spring.spatial`
--- for a behavior, `theme.bounce.spatial` as a `duration` and `easing`.
+-- Each named spring three ways, bent by the motion style: `theme.spring.spatial`
+-- for a behavior, `theme.bounce.spatial` as a `duration` and `easing`, and
+-- `theme.settle.spatial` as the `drawer` verb a lib.kit.gesture axis
+-- settles on (the axis bends it itself).
 do
-  M.spring, M.bounce = {}, {}
+  M.spring, M.bounce, M.settle = {}, {}, {}
   for name, raw in pairs(M.springs or {}) do
     local spring = motion.spring { stiffness = raw.stiffness, damping_ratio = raw.ratio }
+    local unbent = { kind = "spring", stiffness = raw.stiffness, damping_ratio = raw.ratio }
+    M.settle[name] = { drawer = function() return unbent end }
     M.spring[name], M.bounce[name] = spring, { duration = 1 }
     if spring.kind == "spring" then
       local path = { spring = { mass = spring.mass, stiffness = spring.stiffness, damping = spring.damping,

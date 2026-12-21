@@ -17,7 +17,7 @@ return function(theme)
     local axis
     axis = require("lib.kit.gesture").axis {
       node = panel, property = ctx.axis,
-      spring = theme.spring.drawer, away = ctx.tucked,
+      motion = theme.settle.drawer, away = ctx.tucked,
       out = function() return d.open:get() end,
       landed = function() panel.visible = d.open:get() end,
     }

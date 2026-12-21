@@ -285,7 +285,7 @@ local page_wipe = not PHONE and theme.motion.page_wipe and theme.motion.page_wip
 local peeking = morf.signal("eva.dashboard.peeking", false)
 local pager=require("pager_drag").new {
   id="dashboard",track=track,tab=M.tab,shown=displayed,count=#TABS,offset=offset,
-  spring=PHONE and theme.spring.spatial or SWITCH,
+  motion=PHONE and theme.settle.spatial or { drawer = function() return SWITCH end },
   -- A wipe swaps the pages under its cover, the track jumping there.
   instant=page_wipe and function() return not peeking:get() end or nil,
   peeking=function(on) peeking:set(on) end,
