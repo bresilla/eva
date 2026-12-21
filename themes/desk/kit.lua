@@ -9,6 +9,9 @@ return function(theme)
 
 local M = {}
 function M.shape_path(...) return require("lib.theme.shapes").path(...) end
+
+-- The skin package's drawing helpers (themes.desk.components sets M.draw).
+local function draw() return M.draw or require("lib.kit.draw") end
 -- Non-interactive surfaces, kept distinct from semantic cards and controls.
 M.surface = ui.Rect
 
@@ -24,14 +27,15 @@ local rings = setmetatable({}, { __mode = "k" })
 --- search field keeps typing. Returns `area`.
 function M.focusable(area, radius)
   area.focus_policy = "tab"
-  local ring = ui.Rect {
-    anchors = { fill = true, margins = 1 }, z = 50, color = "transparent",
+  local d = draw()
+  local ring = d.surface {
+    anchors = { fill = true, margins = 1 }, z = 50,
     radius = radius or function() return math.min(16, (tonumber(area.height) or 0) / 2) end,
-    border_width = 2, border_color = function() return C().secondary end,
+    border = { width = 2, color = function() return C().secondary end },
     visible = function() return area.visual_focus end,
   }
   ui.reparent(ring, area)
-  rings[area] = ring
+  rings[area] = d.surface_of(ring).layers.plate
   return area
 end
 
@@ -42,16 +46,16 @@ M.skins = {}
 --- A bare Control: a rounded surface with Material's state layer.
 function M.skins.Control(t)
   return {
-    background = ui.Rect { anchors = { fill = true }, radius = 12,
-      color = function()
+    background = draw().surface { anchors = { fill = true }, radius = 12,
+      fill = function()
         local base = C().surfaceContainer
         if t.down then return base:mix(C().onSurface, 0.12) end
         if t.hovered then return base:mix(C().onSurface, 0.08) end
         return base
       end,
-      border_width = function() return t.visual_focus and 2 or 0 end,
-      border_color = function() return C().secondary end,
-      behavior = { color = { duration = theme.duration.small } } },
+      focus = function() return t.visual_focus == true end, focus_width = 2,
+      focus_color = function() return C().secondary end,
+      fill_motion = { duration = theme.duration.small } },
   }
 end
 
@@ -175,21 +179,20 @@ end
 --- `color(hovered)`. (Built after the area, so the binding can read it.)
 function M.hover(area, color, radius)
   radius = radius or 0
-  local bg = ui.Rect {
-    anchors = { fill = true }, z = -1,
-    -- M3 expressive: pressed, a round button squares up, and springs back.
-    radius = function() return area.pressed and radius * 0.45 or radius end,
+  local d = draw()
+  local bg = d.surface {
+    anchors = { fill = true }, z = -1, radius = radius,
     -- Pressed, the layer deepens.
-    color = function()
+    fill = function()
       if not area.pressed then return color(area.hovered) end
       local c = color(true)
       return c:alpha(math.min(1, c.a + 0.06))
     end,
-    behavior = {
-      color = { duration = theme.duration.small, easing = theme.ease.standard },
-      radius = theme.spring.press,
-    },
+    fill_motion = { duration = theme.duration.small, easing = theme.ease.standard },
   }
+  -- M3 expressive: pressed, a round button squares up, and springs back.
+  ui.claims(d.surface_of(bg).layers.plate, { rest = { motion = theme.spring.press,
+    set = { radius = function() return area.pressed and radius * 0.45 or radius end } } })
   ui.reparent(bg, area)
   if rings[area] then rings[area].radius = math.max(0, radius - 1) end
   return area
@@ -1326,10 +1329,10 @@ function M.state_surface(spec)
     local a = area()
     return (a and a.pressed) or (spec.pressed and spec.pressed()) or false
   end
-  local node = ui.Rect {
+  local node = draw().surface {
     id = spec.id, z = -1, anchors = spec.anchors or { fill = true },
     radius = radius,
-    color = function()
+    fill = function()
       local c = theme.color
       local base, ink = c.surfaceContainerHighest, c.onSurface
       if on() then base, ink = c[tone[1]], c[tone[2]] end
@@ -1338,9 +1341,7 @@ function M.state_surface(spec)
       if a and a.hovered then return base:mix(ink, 0.08) end
       return base
     end,
-    behavior = {
-      color = { duration = theme.duration.small, easing = theme.ease.standard },
-    },
+    fill_motion = { duration = theme.duration.small, easing = theme.ease.standard },
   }
   if is_node then ui.reparent(node, spec.area) end
   return node
@@ -1360,9 +1361,10 @@ function M.tile_surface(spec)
     local a = spec.area
     return (a and a.pressed) or (spec.pressed and spec.pressed()) or false
   end
-  local node = ui.Rect {
-    id = spec.id, z = spec.z or -1, anchors = spec.anchors or { fill = true },
-    color = function()
+  local d = draw()
+  local node = d.surface {
+    id = spec.id, z = spec.z or -1, anchors = spec.anchors or { fill = true }, radius = OFF,
+    fill = function()
       local c = theme.color
       local base, ink = c.surfaceContainerHighest, c.onSurface
       if on() then base, ink = c[tone[1]], c[tone[2]] end
@@ -1371,9 +1373,9 @@ function M.tile_surface(spec)
       if a and a.hovered then return base:mix(ink, 0.08) end
       return base
     end,
-    behavior = { color = theme.spring.effects },
+    fill_motion = theme.spring.effects,
   }
-  ui.claims(node, {
+  ui.claims(d.surface_of(node).layers.plate, {
     -- (Claims of one class go in byte order: the press first.)
     a_pressed = { when = pressed, motion = theme.spring.fast,
       set = { radius = function() return on() and math.floor(LIT * 0.6) or math.floor(OFF * 0.6) end } },
@@ -1396,8 +1398,8 @@ function M.keycap(spec)
   local function fit() return math.max(h + 4, glyphs(legend()) * 8 + 14) end
   local w = spec.width or (type(spec.text) == "function" and fit or fit())
   return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-    ui.Rect { anchors = { fill = true }, radius = math.floor(h * 0.36),
-      color = function() return theme.color.surfaceContainerHighest end },
+    draw().surface { anchors = { fill = true }, radius = math.floor(h * 0.36),
+      fill = function() return theme.color.surfaceContainerHighest end },
     M.text { anchors = { center_in = true }, text = legend, font_size = theme.size.small - 1, font_weight = 600,
       color = M.ink("lo") },
   }
@@ -1415,24 +1417,25 @@ function M.field(spec)
   local err = spec.error or function() return false end
   local r = math.min(12, math.floor(h / 4))
   local grow = M.spring(460, 30)
+  local d = draw()
   local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
     visible = spec.visible,
-    ui.Rect { anchors = { fill = true }, top_left_radius = r, top_right_radius = r,
-      color = function()
+    d.surface { anchors = { fill = true }, radius = { r, r, 0, 0 },
+      fill = function()
         local c = theme.color
         if err() then return c.surfaceContainerHighest:mix(c.error, 0.06) end
         return c.surfaceContainerHighest
       end,
-      behavior = { color = { duration = theme.duration.small } } },
+      fill_motion = { duration = theme.duration.small } },
   }
   for _, child in ipairs(spec) do node[#node + 1] = child end
-  node[#node + 1] = ui.Rect { anchors = { left = true, right = true, bottom = true }, height = 1,
+  node[#node + 1] = d.flat { anchors = { left = true, right = true, bottom = true }, height = 1,
     color = function()
       local c = theme.color
       return err() and c.error or c.onSurfaceVariant:alpha(0.75)
     end,
     behavior = { color = { duration = theme.duration.small } } }
-  node[#node + 1] = ui.Rect { anchors = { bottom = true }, height = 2,
+  node[#node + 1] = d.flat { anchors = { bottom = true }, height = 2,
     x = function() return focused() and 0 or get(w) / 2 end,
     width = function() return focused() and get(w) or 0 end,
     color = function() return err() and theme.color.error or theme.color.primary end,
@@ -1464,13 +1467,13 @@ function M.keyboard_look(look)
     local function strong() return key.accent or (key.lit and key.lit()) end
     local function ink() return (strong() and look.on_accent or look.text)() end
     local face = { anchors = { fill = true },
-      ui.Rect { anchors = { fill = true }, radius = look.radius or math.floor(h * .28),
-        color = function()
+      draw().surface { anchors = { fill = true }, radius = look.radius or math.floor(h * .28),
+        fill = function()
           if down() then return look.press() end
           if strong() then return look.accent() end
           return (key.dim and look.key_dim or look.key)()
         end,
-        behavior = { color = { duration = 90 } } },
+        fill_motion = { duration = 90 } },
     }
     if key.icon and look.icons then
       face[#face + 1] = ui.Text { anchors = { center_in = true }, font_family = look.icons,
