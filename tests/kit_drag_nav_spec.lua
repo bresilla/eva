@@ -9,11 +9,11 @@ local test = morf.test
 local SOURCE = [[
   local ui = require("morf.ui")
   require("kit")
-  local drag = require("themes.kit.drag")
+  local drag = require("lib.kit.archetypes.drag")
   local navigation = require("lib.kit.archetypes.navigation")
   local disclosure = require("lib.kit.archetypes.disclosure")
-  local split, ratio = drag.split { id = "split", x = 10, y = 10, width = 400, height = 120,
-    first = ui.Rect { width = 400, height = 120 }, second = ui.Rect { width = 400, height = 120 } }
+  local split, _, _, ratio = drag.make("paned", { id = "split", x = 10, y = 10, width = 400, height = 120,
+    start_child = ui.Rect { width = 400, height = 120 }, end_child = ui.Rect { width = 400, height = 120 } })
   local nav_node, nav = navigation.make("navigation_view", { id = "nav", x = 10, y = 150, width = 300, height = 160,
     current = "home",
     pages = { home = function() return ui.Rect { id = "page-home", width = 300, height = 160 } end,

@@ -321,8 +321,9 @@ what Lua can reach today.
   a terminal selects as it moves, held first or not, and `:scroll` has no way
   in from a pan because a terminal keeps every drag. A `touch_selects = false`,
   with selection beginning from `on_long_pressed`, would let one finger scroll.
-- A node's parent from Lua. `themes/kit/scroll.lua` finds an enclosing list and
-  the panel under a finger by comparing rectangles, for want of `node.parent`.
+- A node's parent from Lua. morf's `lib.kit.gesture` overscroll finds an
+  enclosing list by comparing rectangles, and `shell/phone_gestures.lua` the
+  panel under a finger, for want of `node.parent`.
 
 ## Global touch: open
 

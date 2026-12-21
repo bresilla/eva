@@ -159,6 +159,7 @@ function M.pulls_shut(direction, x, y)
   local drawer = over_panel(x, y)
   return drawer ~= nil and drawer.pulled == direction
 end
+require("lib.kit.gesture").yield_to(M.pulls_shut)
 
 -- Each recognizer owns one contact; its begin can decline to a parent. A
 -- page beside the one on show takes a sideways drag first; past the last, or

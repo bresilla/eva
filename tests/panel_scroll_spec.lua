@@ -1,6 +1,6 @@
 local test=morf.test
 local SOURCE=[[
-  local scroll=require("themes.kit.scroll")
+  local scroll=require("lib.kit.archetypes.scroll")
   local make=scroll.make
   local views={}
   scroll.make=function(widget,spec)

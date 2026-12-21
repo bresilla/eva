@@ -263,8 +263,8 @@ function V.chips(M, width)
   local flick = ui.Flickable { id = "launcher-chips", width = width, height = V.CHIPS_H, clip = true, row }
   -- Pulled past either end the chips run on elastically.
   return ui.Item { width = width, height = V.CHIPS_H, flick,
-    on_panned = require("themes.kit.scroll").overscroll { flick = flick, sideways = true,
-      room = function() return (row.layout_width or 0) - (flick.layout_width or 0) end } }
+    on_panned = require("lib.kit.gesture").overscroll({}, { flick = flick, sideways = true,
+      room = function() return (row.layout_width or 0) - (flick.layout_width or 0) end }).on_panned }
 end
 
 --- The alphabet down the grid's side: a press or a drag goes to a letter.

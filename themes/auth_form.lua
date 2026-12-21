@@ -76,7 +76,7 @@ function M.sheet(ctx)
     nodes[#nodes+1]=ui.Item {width=inner,height=ctx.keyboard.inline_height,
       visible=ctx.keyboard.active,ctx.keyboard.node}
   end
-  local scroll,viewport=require("themes.kit.scroll").make("scroll_view",{
+  local scroll,viewport=require("lib.kit.archetypes.scroll").make("scroll_view",{
     id=ctx.prefix.."-sheet-scroll",width=W,height=height,clip=true,ui.Column(nodes)})
   morf.effect(ctx.prefix..".sheet-scroll."..ctx.output,function()
     if not ctx.active() then viewport.content_y=0 return end

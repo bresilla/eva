@@ -677,10 +677,13 @@ end
 
 -- ------------------------------------------------------------------ page --
 
---- `run` as a scroll's `on_refresh`: the indicator holds a moment and goes.
+--- `run` as a scroll's `on_refresh`: felt, then the indicator holds a
+--- moment and goes.
 function P.refreshing(run)
   if not run then return nil end
   return function(done)
+    local haptics = package.loaded.haptics
+    if haptics then haptics.fire("commit") end
     run()
     morf.time.timer(theme.duration.large * 2, done, false)
   end

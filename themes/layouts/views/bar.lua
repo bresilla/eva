@@ -130,9 +130,11 @@ function V.build(model)
   -- scroll along it, a wheel notch a window at a time.
   local function windows(_, vertical, length)
     local list = ui.Repeater { as = vertical and "column" or "row", gap = 8, model = model.rows, delegate = window_delegate }
-    local lane = require("themes.kit.scroll").make(vertical and "scroll_view" or "shelf", {
+    local lane = require("lib.kit.archetypes.scroll").make("scroll_view", {
       id = "bar-windows" .. (vertical and "-v" or ""),
       width = vertical and ITEM or length, height = vertical and length or ITEM, clip = true,
+      sideways = not vertical, scroll_policy_x = not vertical and "never" or nil,
+      scroll_policy_y = not vertical and "never" or nil,
       snap = "none", item_size = function() return (titles() and ITEM + 8 + TITLE_W or ITEM + 6) + 6 end, list })
     return { node = lane, flex = true,
       size = function() return (vertical and list.layout_height or list.layout_width) or 0 end }

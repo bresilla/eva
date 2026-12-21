@@ -2,8 +2,7 @@
 -- is found under (`widgets.pill { ... }`, `widgets.seek_bar { ... }`). Each
 -- is a kit archetype (lib.kit.archetypes) with the settings that make it
 -- what it is, the role a screen reader is told, and the theme's skin for
--- its name. Popups, scrolled views and drags are eva's own glue
--- (themes.kit.popup, themes.kit.scroll, themes.kit.drag); the rest is the
+-- its name. Popups are eva's own glue (themes.kit.popup); the rest is the
 -- kit's.
 local control = require("lib.kit.control")
 
@@ -33,14 +32,13 @@ M.NAMES = {
     "snackbar", "banner", "notification_popup", "lightbox", "tour_step" },
   TextField = { "entry", "password", "search", "text_area", "url", "email", "numeric_entry", "otp", "tag_input",
     "mentions", "inline_rename", "entry_row", "filter_field", "code_input" },
-  Scroll = { "scroll_view", "scroll_area", "pager", "shelf", "infinite_scroll" },
+  Scroll = { "scroll_view", "scroll_area" },
   Collection = { "list", "boxed_list", "list_box", "virtual_list", "grid_view", "flow_box", "data_table", "tree_view",
     "tree_table", "file_list", "timeline", "feed", "chat_log", "kanban_column", "transfer_list" },
   Disclosure = { "expander", "expander_row", "accordion", "collapsible_header", "collapsible_section", "details",
     "tree_node", "show_more", "collapsible_card", "fold_out" },
   Drag = { "split_pane", "resizable_panel", "resize_grip", "reorderable_rows", "reorderable_tabs",
-    "sortable_grid", "swipe_dismiss", "swipe_actions", "pull_to_refresh", "sheet_handle", "window_move",
-    "drag_source", "drop_zone", "slide_to_confirm" },
+    "sortable_grid", "sheet_handle", "window_move", "drag_source" },
   Navigation = { "navigation_view", "view_stack", "tab_pages", "carousel", "onboarding", "wizard",
     "settings_subpages", "master_detail" },
   Shell = { "window_layout", "header_bar", "toolbar_view", "split_view", "overlay_split_view",
@@ -137,6 +135,17 @@ local DEFAULTS = {
     feed = { row_height = 92 },
     kanban_column = { row_height = 64 },
     chat_log = { row_height = 48, size_field = "height" },
+  },
+  -- (Carried, `follow`: in a holder of its own, under the finger.)
+  Drag = {
+    split_pane = { mode = "split", axis = "x", cursor = "col_resize" },
+    resizable_panel = { mode = "resize", axis = "x", cursor = "col_resize" },
+    resize_grip = { mode = "resize", axis = "both", cursor = "nwse_resize" },
+    reorderable_rows = { mode = "reorder", axis = "y", cursor = "grab", follow = true },
+    reorderable_tabs = { mode = "reorder", axis = "x", cursor = "grab", follow = true },
+    sortable_grid = { mode = "move", axis = "both", cursor = "grab", follow = true },
+    sheet_handle = { mode = "move", axis = "y", cursor = "row_resize" },
+    window_move = { mode = "move", axis = "both", cursor = "move" },
   },
   -- (A navigation's mode is the engine's own default, a stack, unless named.)
   Navigation = {
@@ -280,7 +289,7 @@ local MAKE = {
     if input then require("themes.kit.text_touch").attach(input) end
     return root, input, t, ctl
   end,
-  Scroll = function(w, spec) return require("themes.kit.scroll").make(w, spec) end,
+  Scroll = function(w, spec) return archetype("scroll").make(w, spec) end,
   Collection = function(w, spec)
     local merged = with_defaults("Collection", w, spec)
     if w == "file_list" then file_columns(merged) end
@@ -288,7 +297,7 @@ local MAKE = {
     return archetype("collection").make(w, merged)
   end,
   Disclosure = function(w, spec) return archetype("disclosure").make(w, with_defaults("Disclosure", w, spec)) end,
-  Drag = function(w, spec) return require("themes.kit.drag").make(w, with_defaults("Drag", w, spec)) end,
+  Drag = function(w, spec) return archetype("drag").make(w, with_defaults("Drag", w, spec)) end,
   Navigation = function(w, spec) return archetype("navigation").make(w, with_defaults("Navigation", w, spec)) end,
   Shell = function(w, spec) return archetype("shell").make(w, with_defaults("Shell", w, spec)) end,
 }

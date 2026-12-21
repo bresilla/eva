@@ -30,7 +30,7 @@ local control = require("lib.kit.control")
 local popup = require("themes.kit.popup")
 local selection = require("lib.kit.archetypes.selection")
 local collection = require("lib.kit.archetypes.collection")
-local scroll = require("themes.kit.scroll")
+local scroll = require("lib.kit.archetypes.scroll")
 
 local M = {}
 
