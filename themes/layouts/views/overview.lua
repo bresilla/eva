@@ -181,27 +181,38 @@ function V.build(model)
 
   -- ------------------------------------------------------------- the strip --
   local function desk_box(id) return model.strip:get()[tostring(id)] or { x = 0, y = 0, width = 0, height = 0 } end
-  local function desk_delegate(row)
-    local id = math.tointeger(math.floor(row.id))
-    local name = morf.signal("eva.overview.desk.name." .. id, row.name)
-    local function viewing() return model.viewing:get() == id end
-    local function over() return model.drag.over == id or model.desk_drag.over == id end
+  local function desk_at(i)
+    local row = model.desks:get(i)
+    return row and math.tointeger(math.floor(row.id)) or 0
+  end
+  local function index_of(id)
+    for i = 1, model.desks:len() do if desk_at(i) == id then return i end end
+    return 0
+  end
+  local function name_of(i)
+    local row = model.desks:get(i)
+    return row and tostring(row.name) or ""
+  end
+  -- Each desk's live window map and its name, over the dress's desk.
+  local function desk_map(i)
+    local function id() return desk_at(i) end
     local minis = morf.list_model({})
-    morf.effect("eva.overview.desk." .. id, function()
+    local holder = ui.Item { anchors = { fill = true } }
+    morf.effect("eva.overview.desk." .. i, function()
       model.strip:get()
-      local rows = {}
+      local rows, now = {}, id()
       for _, d in ipairs(model.desk_rows or {}) do
-        if d.id == id then
-          for i, c in ipairs(d.windows) do
-            rows[i] = { address = c.address, class = c.class, initial_class = c.initial_class }
+        if d.id == now then
+          for k, c in ipairs(d.windows) do
+            rows[k] = { address = c.address, class = c.class, initial_class = c.initial_class }
           end
         end
       end
       minis:replace(rows, "address")
-    end)
+    end, { owner = holder })
     local function mini(m)
       local function rect()
-        local b, r = desk_box(id), model.rect(m.address)
+        local b, r = desk_box(id()), model.rect(m.address)
         local w, h = model.size()
         local fx, fy = b.width / math.max(1, w), b.height / math.max(1, h)
         return { x = r.x * fx, y = r.y * fy, width = math.max(4, r.width * fx), height = math.max(4, r.height * fy) }
@@ -212,43 +223,35 @@ function V.build(model)
           class = function() return m.class end, initial = function() return m.initial_class end,
           title = function() return "" end } }
     end
-    local pressed_at
-    local area = ui.MouseArea { id = "overview-desk-area-" .. id, anchors = { fill = true }, cursor = "pointer",
-      accepted_buttons = { "left", "right" }, drag_axis = "both",
-      accessible_role = "button", accessible_name = function() return "Workspace " .. name:get() end,
-      on_pressed = function(x, y) pressed_at = { x = x, y = y } end,
-      on_clicked = function(_, _, _, _, button)
-        if button == "right" then model.desk_menu:set(id)
-        elseif viewing() then model.enter(id) else model.view(id) end
-      end,
-      on_double_clicked = function() model.rename(id) end,
-      on_drag_started = function(x, y)
-        local from = pressed_at or { x = x, y = y }
-        model.desk_drag_start(id, from.x, from.y)
-      end,
-      on_dragged = function(x, y) model.desk_drag_move(x, y) end,
-      on_released = function() model.desk_drag_end() end }
-    return kit.surface { id = "overview-desk-" .. id,
-      x = function() return desk_box(id).x end, y = function() return desk_box(id).y end,
-      width = function() return desk_box(id).width end, height = function() return desk_box(id).height end,
-      behavior = { x = spatial, y = spatial, width = spatial, height = spatial },
-      radius = radius() / 2,
-      color = function() return viewing() and C.surfaceContainerHighest or C.surfaceContainer end,
-      border_width = function() return (over() or viewing()) and 2 or 0 end,
-      border_color = kit.stroke("hot"),
-      scale = function() return over() and 1.05 or 1 end, behavior_scale = nil,
-      ui.Item { anchors = { fill = true }, clip = true,
-        ui.Repeater { model = minis, delegate = mini } },
-      kit.surface { anchors = { left = true, bottom = true, left_margin = S.xs, bottom_margin = S.xs }, z = 2,
-        height = L.lh(L.SIZE.label), radius = S.xs,
-        width = function() return math.min(desk_box(id).width - 2 * S.xs, S.s * 2 + 8 * #name:get()) end,
-        color = function() return C.surface:alpha(.8) end,
-        L.label { anchors = { fill = true, left_margin = S.xs, right_margin = S.xs }, elide = "right",
-          text = function() return name:get() end, color = kit.ink("hi") } },
-      area,
-    }, function(next_row) name:set(next_row.name) end
+    ui.reparent(ui.Item { anchors = { fill = true }, clip = true,
+      ui.Repeater { model = minis, delegate = mini } }, holder)
+    ui.reparent(kit.surface { anchors = { left = true, bottom = true, left_margin = S.xs, bottom_margin = S.xs }, z = 2,
+      height = L.lh(L.SIZE.label), radius = S.xs,
+      width = function() return math.min(desk_box(id()).width - 2 * S.xs, S.s * 2 + 8 * #name_of(i)) end,
+      color = function() return C.surface:alpha(.8) end,
+      L.label { anchors = { fill = true, left_margin = S.xs, right_margin = S.xs }, elide = "right",
+        text = function() return name_of(i) end, color = kit.ink("hi") } }, holder)
+    return holder
   end
-  local strip = ui.Repeater { id = "overview-strip", model = model.desks, delegate = desk_delegate }
+  local strip = require("lib.kit.widgets").workspace_indicator {
+    id = "overview-desk", look = "desks", focus_policy = "none", wheel = false, hit = "shape",
+    width = function() return (model.size()) end, height = S.xl + model.STRIP_H,
+    count = function() return model.desks:len() end,
+    current = function() return index_of(model.viewing:get()) end,
+    target = function() return index_of(model.drag.over) end,
+    names = function(i) return "Workspace " .. name_of(i) end,
+    place = function(i)
+      local function box() return desk_box(desk_at(i)) end
+      return function() return box().x end, function() return box().y end,
+        function() return box().width end, function() return box().height end
+    end,
+    item_content = desk_map,
+    on_activated = function(i) model.view(desk_at(i)) end,
+    on_reactivated = function(i) model.enter(desk_at(i)) end,
+    on_secondary_pressed = function(i) model.desk_menu:set(desk_at(i)) end,
+    on_rename_requested = function(i) model.rename(desk_at(i)) end,
+    on_reorder_requested = function(from, to) model.desk_reorder(desk_at(from), desk_at(to)) end,
+  }
 
   -- ------------------------------------------------------------ the search --
   local field_w = 420

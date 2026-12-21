@@ -381,9 +381,8 @@ function M.clear_all()
   end
 end
 
--- The desk whose menu is up, 0 for none, and the desk being dragged.
+-- The desk whose menu is up, 0 for none.
 M.desk_menu = morf.signal("eva.overview.desk_menu", 0)
-M.desk_drag = morf.state { id = 0, over = 0, x = 0, y = 0 }
 
 --- The desk `id`'s row.
 local function desk_row(id)
@@ -418,24 +417,9 @@ function M.desk_actions(id)
   return items
 end
 
-function M.desk_drag_start(id, x, y)
-  local d = M.desk_drag
-  d.id, d.over, d.x, d.y = id, 0, x, y
-end
-
-function M.desk_drag_move(x, y)
-  local d = M.desk_drag
-  if d.id == 0 then return end
-  d.x, d.y = x, y
-  d.over = tonumber(model.hit(M.strip:get(), x, y) or 0)
-end
-
---- Where a desk lands: on its own screen it takes that place, on another
---- screen's desk it moves there.
-function M.desk_drag_end()
-  local d = M.desk_drag
-  local from, to = d.id, d.over
-  d.id, d.over = 0, 0
+--- Where desk `from` lands dropped on desk `to`: on its own screen it takes
+--- that place, on another screen's desk it moves there.
+function M.desk_reorder(from, to)
   if from == 0 or to == 0 or from == to then return false end
   local spaces = require("workspaces_model")
   local first, second = desk_row(from), desk_row(to)

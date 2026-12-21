@@ -109,7 +109,7 @@ end)
 test.it("the strip walks the workspaces", function()
   load()
   test.ipc("overview", "open") test.settle(3000)
-  test.click("overview-desk-area-2") test.advance(100)
+  test.click("overview-desk-2") test.advance(100)
   test.eq(test.get("overview-card-title-1") ~= nil, true)
   test.contains(test.text_of(test.get("overview-track")), "btop")
   test.key("Page_Down") test.advance(100)
@@ -129,7 +129,12 @@ test.it("a second monitor's workspaces, with sparse ids, join the strip", functi
   test.eq(test.ipc("overview", "open"), true)
   test.settle(3000)
   test.truthy(test.get("overview-desk-1").visible)
-  test.truthy(test.get("overview-desk-11").visible, "the second monitor's workspace is missing")
+  local sparse = false
+  for i = 2, 12 do
+    local desk = test.find("overview-desk-" .. i)
+    if desk and desk.visible and test.text_of(desk):find("11", 1, true) then sparse = true end
+  end
+  test.truthy(sparse, "the second monitor's workspace is missing")
   test.eq(#test.logs("warn"), 0)
 end)
 

@@ -30,12 +30,7 @@ local HOST = [[
     end
     return false
   end
-  morf.ipc.drag = function(from, to)
-    local box = overview.strip:get()[to]
-    overview.desk_drag_start(tonumber(from), 0, 0)
-    overview.desk_drag_move(box.x + 2, box.y + 2)
-    return overview.desk_drag_end()
-  end
+  morf.ipc.drag = function(from, to) return overview.desk_reorder(tonumber(from), tonumber(to)) end
   morf.ipc.menu = function(id) overview.desk_menu:set(tonumber(id)) return true end
 ]]
 

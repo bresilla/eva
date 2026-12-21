@@ -34,7 +34,7 @@ end)
 test.it("a double press on a desk asks for a name", function()
   load()
   test.ipc("overview", "open") test.settle(3000)
-  local desk = test.get("overview-desk-area-2")
+  local desk = test.get("overview-desk-2")
   local x, y = desk.x + desk.width / 2, desk.y + desk.height / 2
   test.click(x, y) test.click(x, y) test.advance(50)
   test.truthy(test.get("overview-naming").visible, "no field")
@@ -76,7 +76,7 @@ test.it("a card dragged onto a desk or a scratchpad moves its window there", fun
   load()
   test.ipc("overview", "open") test.settle(3000)
   local card = test.get("overview-card-area-1")
-  local desk = test.get("overview-desk-area-2")
+  local desk = test.get("overview-desk-2")
   test.drag({ card.x + 80, card.y + 80 }, { desk.x + 40, desk.y + 40 }, { steps = 8 })
   test.advance(100)
   local one
