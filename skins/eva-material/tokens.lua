@@ -77,8 +77,9 @@ M.stagger = { delay = 40, step = 26 }
 M.blend = { rail = 14 }
 
 -- What a press gives: how far a surface sinks under the finger, how much tighter
--- its corners close, and how much wider a range's handle grows while held.
-M.give = { scale = 0.97, corner = 0.7, handle = 1.8 }
+-- its corners close, how much wider a range's handle grows while held, and how
+-- much longer a scale's grip stands while held.
+M.give = { scale = 0.97, corner = 0.7, handle = 1.8, grip = 1.1 }
 
 -- Durations and curves fitted to films of the reference in the sandbox
 -- (tools/sandbox/eva-motion.steps): a drawer opens on the spatial
