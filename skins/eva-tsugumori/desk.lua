@@ -23,6 +23,9 @@ return function(theme)
   local CH, MARK = theme.CHAMFER or 8, theme.MARK or 10
   local function settle() return { duration = theme.duration.large, easing = "out_cubic" } end
 
+  --- The frame's ruler `own` paced by the rail (views/frame.lua).
+  function M.frame_ruler(own) return require("skins.eva-tsugumori.views.frame").ruler(own) end
+
   -- ------------------------------------------------------------ colour --
 
   -- Status signals follow the desk's terminal palette (green, yellow, red,

@@ -1,9 +1,7 @@
--- The Tsugumori desktop frame: a square opening with ruler ticks along
--- its inner lip. The workspace rail and level pills sit in the side bands.
--- Rulers are cached paths, static while the desktop geometry is unchanged.
-local ui = require("morf.ui")
+-- The Tsugumori desktop frame: the skin's square opening ruled along its
+-- lip, the side rulers paced by the workspace rail, the rail's lip
+-- swelling the frame. The rail and level pills sit in the side bands.
 local theme = require("theme")
-local C = theme.color
 local V = {}
 
 function V.insets(bar)
@@ -12,94 +10,30 @@ function V.insets(bar)
     right = theme.BORDER + bar.right, bottom = theme.BORDER + bar.bottom }
 end
 
-local PITCH, MAJOR = 8, 10        -- side rulers: a tick every PITCH px, every MAJORth long
-local EDGE_PAD = 4                -- keep ticks clear of the opening ends
-local STEP, LONG = 10, 100        -- top and bottom: a tick every STEP px, a long one every LONG
+local PITCH = 8
 
--- A ruler along one edge of the opening: ticks rise out of the band from
--- the opening's lip, continuing evenly behind the pills. Along the top and
--- bottom a long tick stands every hundred screen pixels, a middle one every
--- fifty and a short one every ten. `edge` is top/bottom/left/right.
-local function ruler(model, edge)
-  local B, L = theme.BORDER, theme.LEFT
-  local function size() local _, _, w, h = model.desk() return w, h end
-  local horizontal = edge == "top" or edge == "bottom"
-  local function d(major)
-    local w, h = size()
-    local a0, a1 = horizontal and L + EDGE_PAD or B + EDGE_PAD,
-      horizontal and w - B - EDGE_PAD or h - B - EDGE_PAD
-    local out = {}
-    if horizontal then
-      for at = math.ceil(a0 / STEP) * STEP, a1, STEP do
-        local long = at % LONG == 0
-        if long == major then
-          local s = long and 7 or (at % 50 == 0 and 4 or 2)
-          local p = at + .5
-          if edge == "top" then out[#out + 1] = ("M%g %g V%g "):format(p, B, B - s)
-          else out[#out + 1] = ("M%g %g V%g "):format(p, h - B, h - B + s) end
-        end
-      end
-      return #out > 0 and table.concat(out) or "M0 0"
-    end
+--- The skin's ruler `own` with its sides paced by the rail: a tick every
+--- PITCH px from half a gap above the first workspace, a long one between
+--- every three workspaces.
+function V.ruler(own)
+  return function(edge, from, to)
+    if edge ~= "left" and edge ~= "right" then return own(edge, from, to) end
     local rail = require("rail").geometry()
-    -- Three evenly spaced workspaces between consecutive major ticks.
-    local origin = rail.top - rail.gap / 2
+    local _, y = require("bar").desk()
+    local origin = y + rail.top - rail.gap / 2
     local every = 3 * (rail.item + rail.gap) / PITCH
-    for k = math.ceil((a0 - origin) / PITCH), math.floor((a1 - origin) / PITCH) do
-      local at = origin + k * PITCH
-      if (k % every == 0) == major then
-        local s = major and 5 or 2
-        local p = math.floor(at) + .5
-        if edge == "left" then out[#out + 1] = ("M%g %g H%g "):format(L, p, L - s)
-        else out[#out + 1] = ("M%g %g H%g "):format(w - B, p, w - B + s) end
-      end
+    local out = {}
+    for k = math.ceil((from - origin) / PITCH), math.floor((to - origin) / PITCH) do
+      local major = k % every == 0
+      out[#out + 1] = { at = origin + k * PITCH, length = major and 5 or 2, major = major }
     end
-    return #out > 0 and table.concat(out) or "M0 0"
+    return out
   end
-  return ui.Item { id = "tsugumori-frame-ruler-" .. edge, anchors = { fill = true },
-    ui.Path { id = "tsugumori-frame-ruler-" .. edge .. "-minor", anchors = { fill = true }, d = function() return d(false) end,
-      fill_color = "transparent", stroke_color = function() return C.primary:alpha(.4) end, stroke_width = 1 },
-    ui.Path { id = "tsugumori-frame-ruler-" .. edge .. "-major", anchors = { fill = true }, d = function() return d(true) end,
-      fill_color = "transparent", stroke_color = function() return C.primary:alpha(.72) end, stroke_width = 1 },
-  }
-end
-
-local function decorations(model)
-  return ui.Item { id = "tsugumori-frame-marks", anchors = { fill = true },
-    ruler(model, "top"),
-    ruler(model, "bottom"),
-    ruler(model, "left"),
-    ruler(model, "right"),
-  }
-end
-
---- The frame's paint on `props`, for any field that joins it.
-function V.paint(props)
-  props.fill_color, props.blend = function() return C.surface end, 0
-  return props
 end
 
 function V.build(model)
-  local reveal = require("themes.reveal")
-  local hidden, rest = reveal.opening(model.desk, theme.LEFT, theme.BORDER, 2 * theme.ROUNDING)
-  local opening = reveal.part(ui.SdfShape, { id = "frame-opening", shape = "box", operation = "subtract", radius = require("kit").round(25),
-    x = function() local x = model.desk() return x + theme.LEFT end,
-    y = function() local _, y = model.desk() return y + theme.BORDER end,
-    width = function() local _, _, w = model.desk() return w - theme.LEFT - theme.BORDER end,
-    height = function() local _, _, _, h = model.desk() return h - 2 * theme.BORDER end }, 0, hidden, rest)
-  local transition = require("themes.session").transition
-  require("themes.switcher").morph(opening, "radius", 0, transition and transition.frame_rounding)
-  local field = V.paint { id = "frame", anchors = { fill = true },
-    ui.SdfShape { shape = "box", anchors = { fill = true } },
-    opening,
-  }
-  for _, drawer in ipairs(model.drawers) do field[#field + 1] = drawer.shape end
-  field[#field + 1] = model.rail.shape
-  -- The rail's lip swells the frame at the workspace on show.
   local rail = require("skins.eva-tsugumori.views.rail")
-  for _, shape in ipairs(rail.extra_shapes or {}) do field[#field + 1] = shape end
-  field[#field + 1] = model.levels.shape
-  if model.island then field[#field + 1] = model.island.shape end
-  return require("themes.frame_host")(model, ui.Sdf(field), V.insets(), decorations(model))
+  return require("themes.frame_host")(model, V.insets(), { rounding = require("kit").round(25),
+    shapes = rail.extra_shapes })
 end
 return V

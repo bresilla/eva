@@ -1,6 +1,6 @@
 -- Where the panel and the editor stand: this tool's own surface over the desk.
 -- The panel is an ordinary drawer. Its background joins the screen's frame in
--- a field of its own, drawn with the theme's frame paint: over the shell's
+-- a frame of its own, drawn as the skin draws the shell's: over the shell's
 -- frame it is held inside the opening, so the bar, the rail and the rulers
 -- stay the shell's; with no shell it flares into the edge of the screen.
 local morf = require("morf")
@@ -52,24 +52,25 @@ function M.posture(name)
   surface.width, surface.height, surface.exclusive_zone = 0, 0, -1
 end
 
--- The field: a base the width of the join, its top on the frame's inner edge,
--- and the drawer's own background joining it.
+-- The frame: no ground (its opening runs past it), a base the width of the
+-- join, its top on the frame's inner edge, and the drawer's own background
+-- joining it.
 local function join(drawer, width, opening)
-  local frame = require("themes").view("frame")
   local function left() local x, _, w = opening() return x + (w - width) / 2 - theme.SEAM - OVERLAP end
   local function edge()
     if not M.framed:get() then local _, h = screen() return h end
     local _, y, _, h = opening()
     return y + h
   end
-  local field = frame.paint { id = "capture-frame", width = function() return (screen()) end,
-    height = function() local _, h = screen() return h end,
-    x = function() local x = opening() return M.framed:get() and -x or 0 end,
-    y = function() local _, y = opening() return M.framed:get() and -y or 0 end,
-    ui.SdfShape { id = "capture-frame-edge", shape = "box", x = left, y = edge,
-      width = width + 2 * (theme.SEAM + OVERLAP), height = theme.ROUNDING + theme.BORDER },
-    drawer.shape,
-  }
+  local field = require("lib.kit.widgets").panel { id = "capture-frame-panel", anchors = { fill = true },
+    exclusive = false, accessible_hidden = true, frame = { id = "capture-frame",
+      box = { width = function() return (screen()) end, height = function() local _, h = screen() return h end,
+        x = function() local x = opening() return M.framed:get() and -x or 0 end,
+        y = function() local _, y = opening() return M.framed:get() and -y or 0 end },
+      opening = { anchors = { fill = true, margins = -1 }, radius = 0 },
+      shapes = { ui.SdfShape { id = "capture-frame-edge", shape = "box", x = left, y = edge,
+        width = width + 2 * (theme.SEAM + OVERLAP), height = theme.ROUNDING + theme.BORDER }, drawer.shape },
+      on_drawn = function(frame) frame.blend = theme.SEAM end } }
   -- Over the shell, nothing past the opening: that is the shell's frame. It
   -- stands and goes with the panel.
   return ui.Item { id = "capture-frame-clip", clip = true,
@@ -87,7 +88,7 @@ local function join(drawer, width, opening)
       local _, full = screen()
       return full
     end,
-    ui.Sdf(field) }
+    field }
 end
 
 --- The surface's root: the join, the panel, the pill and the editor.

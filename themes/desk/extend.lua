@@ -3,7 +3,8 @@
 -- name hashes to (`kit.avatar_role`), cut by the package's corners; the
 -- battery's fill in the theme's signal colours (`kit.signal`); and what
 -- the desktop lays over a drawing (`kit.dress`, by the archetype or
--- widget it is drawn under).
+-- widget it is drawn under); the theme's pace for the frame's rulers
+-- (`kit.frame_ruler`, over the skin's `S.frame_ruler`).
 local AVATAR = { { "primaryContainer", "onPrimaryContainer" }, { "secondaryContainer", "onSecondaryContainer" },
   { "tertiaryContainer", "onTertiaryContainer" } }
 -- The signal each of the battery's roles takes.
@@ -30,6 +31,7 @@ return function(theme, kit)
         end
       end
     end
+    if kit.frame_ruler and S.frame_ruler then S.frame_ruler = kit.frame_ruler(S.frame_ruler) end
     local battery = S.battery
     if battery and kit.signal then
       local look = { tone = function(role) return kit.signal(SIGNAL[role]) end }

@@ -41,7 +41,7 @@ local HOST=[[
   morf.ipc.enabled=function(on) enabled:set(on=="yes") end
   morf.ipc.left=function(on) left.set(on=="yes") end
   morf.ipc.top=function(height) top:set(tonumber(height)) end
-  morf.ipc.ruler=function(edge,kind) return paths["tsugumori-frame-ruler-"..edge.."-"..kind].d end
+  morf.ipc.ruler=function(edge,kind) return paths["frame-ruler-"..edge.."-"..kind].d end
   morf.ipc.state=function() return {workspace=active:get(),open=left.open:get(),clicks=clicks,triggers=triggers,
     geometry=rail.geometry(),insets=frame.insets {left=0,top=top:get(),right=0,bottom=0}} end
 ]]
