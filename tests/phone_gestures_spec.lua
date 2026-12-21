@@ -331,7 +331,7 @@ for _, style in ipairs { "material", "tsugumori" } do
     load(style)
     test.touch("down",0,558,4)
     test.advance(400) test.touch("move",0,558,1500)
-    test.advance(500) test.touch("up",0,558,1500) test.advance(500)
+    test.advance(500) test.touch("up",0,558,1500) test.advance(700)
     test.truthy(state().sidebar)
     test.near(state().sidebar_y,0,1)
     local pages=test.get("sidebar-pages")

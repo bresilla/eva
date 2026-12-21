@@ -49,17 +49,26 @@ local function sample(frames, into)
 end
 
 -- Where a spring from `position` at `speed` px/s towards `target` is, a frame
--- at a time, stepped as the engine steps one: two semi-implicit steps a frame.
+-- at a time, solved in closed form as the engine solves one.
 local function spring_path(spring, position, speed, target, frames)
-  local damping = 2 * spring.ratio * math.sqrt(spring.stiffness)
-  local step = FRAME / 2000
+  local natural = math.sqrt(spring.stiffness)
+  local decay, gap = spring.ratio * natural, position - target
+  local lean = decay * gap + speed
   local out = {}
   for frame = 1, frames do
-    for _ = 1, 2 do
-      speed = speed + (spring.stiffness * (target - position) - damping * speed) * step
-      position = position + speed * step
+    local t = frame * FRAME / 1000
+    local offset
+    if spring.ratio < 1 then
+      local ringing = natural * math.sqrt(1 - spring.ratio ^ 2)
+      offset = gap * math.cos(ringing * t) + lean / ringing * math.sin(ringing * t)
+    elseif spring.ratio == 1 then
+      offset = gap + lean * t
+    else
+      local spread = natural * math.sqrt(spring.ratio ^ 2 - 1)
+      local grow = math.exp(spread * t)
+      offset = gap * (grow + 1 / grow) / 2 + lean / spread * (grow - 1 / grow) / 2
     end
-    out[frame] = position
+    out[frame] = target + math.exp(-decay * t) * offset
   end
   return out
 end

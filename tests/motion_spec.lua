@@ -108,10 +108,16 @@ test.describe("theme motion", function()
       EVA_SETTINGS = morf.env("XDG_CACHE_HOME") .. "/motion-settings.json",
     } })
     test.ipc("open", true)
-    test.advance(200)
-    test.near(test.get("drawer-sample-curtain").width, 320, 0.01)
-    test.advance(80)
-    test.near(test.ipc("pose").y, 0, 2)
+    -- The whole cover rides the spring's travel and starts back only once
+    -- the panel has arrived.
+    test.advance(16)
+    test.truthy(test.ipc("pose").y < -2, "it did not travel")
+    local frames = 1
+    while test.get("drawer-sample-curtain").width >= 320 - 0.01 and frames < 60 do
+      test.advance(16) frames = frames + 1
+    end
+    test.truthy(frames < 60, "cover never retracted")
+    test.near(test.ipc("pose").y, 0, 2, "it uncovered before it arrived")
     test.advance(70)
     local cover = test.get("drawer-sample-curtain")
     test.truthy(cover.width > 0 and cover.width < 320, "cover never retracted")
