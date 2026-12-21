@@ -2,6 +2,7 @@
 -- joined ones to the finger. Drags go to `spec.trace` (models/pattern_trace),
 -- a release hands its digits to `spec.on_done`.
 local base_ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local trace_model = require("models.pattern_trace")
 
 local M = {}
@@ -34,16 +35,17 @@ function M.build(spec)
   for n = 1, 9 do
     local x, y = trace_model.centre(n, size)
     local function on() return trace.lit(n) end
-    nodes[#nodes + 1] = ui.Rect { id = spec.id .. "-ring-" .. n, x = x - ring, y = y - ring,
-      width = 2 * ring, height = 2 * ring, radius = look.round(ring), border_width = 2,
-      color = function() return on() and (bad() and look.error() or look.lit()):alpha(.16) or look.ring():alpha(0) end,
-      border_color = function() return on() and (bad() and look.error() or look.lit()) or look.ring() end,
-      behavior = { color = { duration = 140 }, border_color = { duration = 140 } } }
-    nodes[#nodes + 1] = ui.Rect { id = spec.id .. "-dot-" .. n, x = x - dot, y = y - dot,
-      width = 2 * dot, height = 2 * dot, radius = look.round(dot),
+    nodes[#nodes + 1] = draw.surface { id = spec.id .. "-ring-" .. n, x = x - ring, y = y - ring,
+      width = 2 * ring, height = 2 * ring, size = "full", radius = look.round(ring),
+      fill = function() return on() and (bad() and look.error() or look.lit()):alpha(.16) or look.ring():alpha(0) end,
+      border = { width = 2,
+        color = function() return on() and (bad() and look.error() or look.lit()) or look.ring() end },
+      fill_motion = { duration = 140 }, behavior = { stroke_color = { duration = 140 } } }
+    nodes[#nodes + 1] = draw.surface { id = spec.id .. "-dot-" .. n, x = x - dot, y = y - dot,
+      width = 2 * dot, height = 2 * dot, size = "full", radius = look.round(dot),
       scale = function() return on() and 1.6 or 1 end,
-      behavior = { scale = { duration = 160, easing = "out_back" }, color = { duration = 140 } },
-      color = function() return on() and (bad() and look.error() or look.lit()) or look.dot() end }
+      behavior = { scale = { duration = 160, easing = "out_back" } }, fill_motion = { duration = 140 },
+      fill = function() return on() and (bad() and look.error() or look.lit()) or look.dot() end }
   end
   local from, held
   local function follow(x, y)
