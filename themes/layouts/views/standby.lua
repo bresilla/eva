@@ -3,6 +3,7 @@
 -- ink is a dim red, and everything drifts a little so nothing burns in.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local kit = require("kit")
 local theme = require("theme")
 local config = require("config")
@@ -57,7 +58,8 @@ function V.build(model)
     visible = function() return model.view:get() == "photos" end,
     ui.Image { id = "standby-photo", anchors = { fill = true }, fill_mode = "preserve_aspect_crop",
       source = function() return photo:get() end },
-    ui.Rect { anchors = { fill = true }, color = function() return model.night() and morf.color("#2a0000"):alpha(0.7) or "transparent" end },
+    draw.flat { anchors = { fill = true },
+      color = function() return model.night() and morf.color("#2a0000"):alpha(0.7) or "transparent" end },
   }
 
   -- -------------------------------------------------------------- widgets --
@@ -165,7 +167,7 @@ function V.build(model)
       swipe.arrive(way)
     end })
   local moved = false
-  local root = ui.Rect { id = "standby", anchors = { fill = true }, color = "#000000",
+  local root = draw.flat { id = "standby", anchors = { fill = true }, color = "#000000",
     views,
     ui.MouseArea { anchors = { fill = true }, z = 1,
       on_panned = swipe.on_panned,

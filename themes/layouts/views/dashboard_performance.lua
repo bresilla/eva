@@ -18,6 +18,7 @@
 
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local theme = require("theme")
 local kit = require("kit")
 local L = require("themes.layouts.parts")
@@ -305,7 +306,7 @@ function M.build(model)
   local swap_chart_h = mem_charts - mem_chart_h
   local function legend(label, color)
     return ui.Row { gap = 8, align = "center",
-      ui.Rect { width = 10, height = 8, color = color },
+      draw.flat { width = 10, height = 8, color = color },
       L.label { text = label },
     }
   end
@@ -635,7 +636,7 @@ function M.build(model)
       on_clicked = function() selected:set(row.key) end,
       -- The picked row: its bar swells out of the left edge and the
       -- theme's corner marks close in on it.
-      ui.Rect { height = ROW_H, color = accent,
+      draw.flat { height = ROW_H, color = accent,
         width = function() return picked() and 4 or 0 end, behavior = { width = settle } },
       L.item { width = W, height = ROW_H, opacity = function() return picked() and 1 or 0 end,
         scale = function() return picked() and 1 or 1.06 end,

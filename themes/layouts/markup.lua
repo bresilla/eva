@@ -6,6 +6,7 @@
 --       on_link = open, on_copy = function(id, text) end }
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local theme = require("theme")
 local kit = require("kit")
 local L = require("themes.layouts.parts")
@@ -66,7 +67,7 @@ local function block_node(block, spec, id)
     return text, function(next) text.text = next.text end
   end
   if block.kind == "rule" then
-    return ui.Rect { width = width, height = 1, color = function() return C.outlineVariant end }
+    return draw.flat { width = width, height = 1, color = function() return C.outlineVariant end }
   end
   local node
   if block.kind == "heading" then
@@ -87,7 +88,8 @@ local function block_node(block, spec, id)
     local inner = words(block, function() return get(width) - S.m end, theme.size.normal, 400, spec.on_link)
     inner.x = S.m
     local box = ui.Item { width = width, height = function() return inner.layout_height or 0 end,
-      ui.Rect { width = 2, height = function() return inner.layout_height or 0 end, color = function() return C.primary end },
+      draw.flat { width = 2, height = function() return inner.layout_height or 0 end,
+        color = function() return C.primary end },
       inner }
     return box, function(next) inner.spans = function() return M.runs(next.spans) end end
   else
