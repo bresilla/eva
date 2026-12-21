@@ -69,8 +69,8 @@ function V.build(model)
   -- (widgets.taskbar) whose dress draws a button a window, its icon and its
   -- title (when `bar.titles` is on and the bar lies along), a pill behind
   -- the focused one and a mark on the bar's inner edge. A click focuses a
-  -- window, a right or long press opens its menu. More than fit scroll
-  -- along the lane, a wheel notch a window at a time.
+  -- window, a right or long press opens its menu, a rest names it. More
+  -- than fit scroll along the lane, a wheel notch a window at a time.
   local titles = model.titles
   local TITLE_W = 140
   -- What the buttons show but the focus: the taskbar makes them again
@@ -104,7 +104,12 @@ function V.build(model)
     local function wide() return titles() and ITEM + 8 + TITLE_W or ITEM + 6 end
     local list = widgets.taskbar {
       id = "bar-windows-list" .. (vertical and "-v" or ""), look = "bar", side = model.side, titles = titles,
-      edge = vertical and "left" or "top", magnify = 1, item_size = ITEM, spacing = 8, padding = 0,
+      edge = function()
+        local side = model.side()
+        if vertical then return side == "right" and "right" or "left" end
+        return side == "bottom" and "bottom" or "top"
+      end,
+      magnify = 1, item_size = ITEM, spacing = 8, padding = 0,
       visible = function() return model.rows:len() > 0 end,
       item_width = wide,
       items = entries,
@@ -113,6 +118,10 @@ function V.build(model)
         return 0
       end,
       item_id = function(_, entry) return "bar-window-" .. tostring(entry.address) end,
+      item_tooltip = function(_, entry)
+        return { text = entry.title, when = function() return model.on() and true or false end }
+      end,
+      tooltip_delay = 500,
       on_activated = function(i) local at = address(i) if at then model.focus(at) end end,
       on_context = function(i) local at = address(i) if at then model.window_menu(at) end end,
     }
