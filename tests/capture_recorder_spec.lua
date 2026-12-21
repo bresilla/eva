@@ -148,8 +148,12 @@ test.it("tells the shell a pause, the clock with it", function()
   test.ipc("record", "pause")
   test.advance(100)
   test.ipc("capture", "open") test.settle(300)
-  local state = morf.json.decode(morf.fs.read(path))
-  test.eq(state.paused, true)
+  local state
+  test.wait(function()
+    local ok, text = pcall(morf.fs.read, path)
+    state = ok and text and morf.json.decode(text) or nil
+    return state and state.paused == true or nil
+  end, 3000, "the shell was not told of the pause")
   test.truthy(state.elapsed ~= nil)
   finish()
   morf.fs.remove(path)
