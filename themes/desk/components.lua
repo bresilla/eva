@@ -26,6 +26,6 @@ return function(theme)
   theme.appearance.drawn = made.skins
   vocabulary.glue(M.skins)(made.skins)
   M.skins, M.skin_motion, M.theme, M.tokens, M.package = made.skins, made.package.motion, made.theme, made.tokens, made
-  M.motion = made.motion
+  M.motion, M.draw = made.motion, made.draw
   return M
 end
