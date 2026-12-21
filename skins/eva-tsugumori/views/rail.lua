@@ -1,8 +1,11 @@
--- Simple workspace markers matching the right-edge level pills.
--- The active marker slides between slots; a switch reveals the HUD card.
--- Geometry keeps the level pills on the right edge aligned. Upright (a
--- phone, `model.bottom`) the markers run along the bottom edge and the card
--- rises out of it.
+-- Tsugumori's workspace rail: its geometry, and the look "rail" a workspace
+-- indicator takes (draw/rail.lua; its motion, verbs.lua). A marker a
+-- workspace, matching the right edge's level pills; the active one slides
+-- hard between slots with a tick landing after it, and a switch traces the
+-- lip and stands a HUD card out of the frame. The geometry keeps the level
+-- pills on the right edge aligned. Upright (a phone, `model.bottom`) the
+-- markers run along the bottom edge and the card rises out of it. The
+-- accent is drawn in the desk's space, round the indicator's span.
 local morf = require("morf")
 local ui = require("morf.ui")
 local theme = require("theme")
@@ -38,6 +41,11 @@ function P.hatch(spec)
     gap = spec.spacing or 6, weight = spec.weight or 1.5, color = spec.color }
 end
 local V = {}
+-- How long a switch's motion is the tweens': the tick lands within it.
+local SETTLE = theme.duration.large + 200
+-- Each indicator's rail: by its live state while it is drawn, and by its
+-- mark for the `workspace` verb.
+local rails, marks = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
 
 function V.geometry(model)
   local w, h = model.desk_size()
@@ -51,7 +59,57 @@ function V.geometry(model)
     pill_x = theme.LEFT / 2 - 3, bud_x = theme.LEFT + 8 }
 end
 
-function V.build(model)
+-- The desk's box in the indicator's space, whose span starts half a gap
+-- before the first marker; `thick()` is the indicator's thickness.
+local function canvas(model, thick, props)
+  local function g() return V.geometry(model) end
+  props = props or {}
+  props.width = function() return g().w end
+  props.height = function() return g().h end
+  if model.bottom then
+    props.x = function() local G = g() return G.gap / 2 - G.top end
+    props.y = function() return thick() - model.edge() end
+  else
+    props.x = 0
+    props.y = function() local G = g() return G.gap / 2 - G.top end
+  end
+  return ui.Item(props)
+end
+
+--- The rail of indicator `t` (`spec.rail`, the rail's model) has no
+--- ground of its own: the frame's band is it.
+function V.background(t, spec)
+  rails[t] = { model = spec.rail }
+  return ui.Item {}
+end
+
+--- Workspace `i`'s marker (`s`: its item's state): across its edge 6
+--- wide, along it `item` long, in the middle of its slot.
+function V.item(t, i, s, thick)
+  local model = rails[t].model
+  local function id() return model.base(model.active()) + i - 1 end
+  local function g() return V.geometry(model) end
+  local props = { id = "rail-pill-" .. i,
+    color = function() return C.primary end,
+    opacity = function()
+      if s.hovered() then return 1 end
+      return model.occupied(id()) and .65 or .28
+    end,
+    behavior = { opacity = { duration = 180 } } }
+  if model.bottom then
+    props.x, props.width, props.height = function() return g().gap / 2 end, function() return g().item end, 6
+    props.y = function() return thick() - theme.BORDER / 2 - 3 end
+  else
+    props.x, props.width, props.height = function() return g().pill_x end, 6, function() return g().item end
+    props.y = function() return g().gap / 2 end
+  end
+  return ui.Rect(props)
+end
+
+--- The accent of indicator `t`: the selector, its tick, the trace and
+--- the card.
+function V.indicator(t, spec, thick)
+  local model = rails[t].model
   local W, H = 176, 92
   local function geometry() return V.geometry(model) end
   local function center(id)
@@ -59,10 +117,8 @@ function V.build(model)
     return g.top + (id - model.base(id)) * (g.item + g.gap) + g.item / 2
   end
   local shown = morf.signal("tsugumori.rail.shown", false)
-  local root = ui.Item { id = "rail", accessible_role = "navigation", accessible_name = "Workspaces",
-    anchors = { fill = true }, visible = model.enabled }
+  local box = canvas(model, thick, { z = 1 })
 
-  -- Slots.
   -- A marker: across its edge 6 wide, along it `item` long, at `centre`.
   local B = model.bottom
   local function marker(props, centre)
@@ -70,37 +126,47 @@ function V.build(model)
       props.y = function() return model.edge() - theme.BORDER / 2 - 3 end
       props.height = 6
       props.width = function() return geometry().item end
-      props.x = function() return centre() - geometry().item / 2 end
     else
       props.x = function() return geometry().pill_x end
       props.width = 6
       props.height = function() return geometry().item end
-      props.y = function() return centre() - geometry().item / 2 end
     end
-    return ui.Rect(props)
-  end
-  for i = 1, model.count do
-    local function id() return model.base(model.active()) + i - 1 end
-    ui.reparent(marker({ id = "rail-pill-" .. i,
-      color = function() return C.primary end,
-      opacity = function()
-        if model.hovered and model.hovered(i) then return 1 end
-        return model.occupied(id()) and .65 or .28
-      end,
-      behavior = { opacity = { duration = 180 } } }, function() return center(id()) end), root)
+    local node = ui.Rect(props)
+    return node, function() return centre() - geometry().item / 2 end
   end
 
   -- The active marker has the same shape as every workspace slot and slides
-  -- hard; a thin tick follows it on a longer tween and lands under it.
+  -- hard; a thin tick follows it on a longer tween and lands under it. Their
+  -- place is their slot's (`at`, which a switch moves): at once when the
+  -- rail is resized, on the tweens while a switch moves it.
+  local at = morf.signal("tsugumori.rail.at", t.current)
+  local moving = morf.signal("tsugumori.rail.moving", false)
+  local function slot_centre()
+    local g = geometry()
+    return g.top + (at:get() - 1) * (g.item + g.gap) + g.item / 2
+  end
   local hard = { duration = theme.duration.normal, easing = theme.ease.emphasized }
   local late = { duration = theme.duration.large, easing = theme.ease.emphasized }
-  ui.reparent(marker({ id = "rail-tick", opacity = .45,
-    color = function() return C.primary end,
-    behavior = { x = late, y = late } }, function() return center(model.active()) end), root)
-  ui.reparent(marker({ id = "rail-selector",
-    color = function() return C.primary end,
-    behavior = { x = hard, y = hard } },
-    function() return center(model.active()) end), root)
+  local AX = B and "x" or "y"
+  for _, mark in ipairs { { "rail-tick", .45, late }, { "rail-selector", 1, hard } } do
+    local node, start = marker({ id = mark[1], opacity = mark[2], color = function() return C.primary end },
+      slot_centre)
+    ui.claims(node, {
+      a_switch = { when = moving, motion = mark[3], set = { [AX] = start } },
+      rest = { set = { [AX] = start } },
+    })
+    ui.reparent(node, box)
+  end
+  local settled
+  local function slide_to(to)
+    moving:set(true)
+    at:set(to)
+    if settled then settled:cancel() end
+    settled = morf.time.timer(SETTLE, function()
+      settled = nil
+      moving:set(false)
+    end, false)
+  end
 
   -- A switch sends a bright segment along the opening's lip from the old
   -- slot to the new, its head leading a glowing tail, and it fades there.
@@ -120,7 +186,7 @@ function V.build(model)
   else
     trace.x, trace.width, trace.height = theme.LEFT - 5, 8, SEG
   end
-  ui.reparent(trace, root)
+  ui.reparent(trace, box)
   local tracing
   local function untrace()
     if tracing then tracing:stop() tracing = nil end
@@ -205,13 +271,8 @@ function V.build(model)
   if B then card.x, card.y = beside, hidden() else card.x, card.y = hidden(), beside end
   local shape = ui.SdfShape { id = "rail-swell-background", shape = "box", radius = 0,
     operation = "smooth_union", blend = 6, track = card, opacity = 0 }
-  ui.reparent(card, root)
-  -- The left panel opening carries a left-edge rail out with it.
-  if not B then
-    kit.ride("rail", root, model.leftbar.drawer,
-      function() return theme.SIDE_W + theme.STRIP / 2 + theme.LEFT / 2 end)
-  end
-
+  model.shape = shape
+  ui.reparent(card, box)
   local motion, hide
   -- The card boots as it stands out: its outline traces in, a scan crosses it.
   local boot = require("skins.eva-tsugumori.boot")(theme).new(card, "rail-card",
@@ -257,7 +318,17 @@ function V.build(model)
       pop()
       if not require("themes.session").restoring then trace_to(before, id) end
     end
-  end, { owner = root })
-  return { node = root, shape = shape }
+  end, { owner = box })
+  -- A switch's `workspace` verb slides the selector and its tick to the new
+  -- slot; landed, they are there.
+  rails[t].switch = function(o)
+    if (o.progress or 0) < 1 then slide_to(o.to) else at:set(o.to) end
+  end
+  marks[box] = rails[t]
+  return box
 end
+
+--- The rail whose accent is `mark` (a `workspace` verb's target), or nil.
+function V.of(mark) return marks[mark] end
+
 return V

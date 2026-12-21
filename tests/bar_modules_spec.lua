@@ -270,6 +270,8 @@ test.describe("a press",function()
         started=morf.time.now_ms()-75000},{parents=true})
       require('capture').record=function() rawset(_G,'asked_to_stop',true) end
       return true]])
+    test.wait(function() return test.ipc("q_run",[[return require('capture').recording:get()]]) end,3000,
+      "the shell does not hear the tool's file")
     test.settle(900)
     test.truthy(up("bar-module-recording"))
     test.truthy(module("recording").text:match("^1:1%d$"),"the tool's clock does not reach the bar")

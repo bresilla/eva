@@ -18,5 +18,7 @@ return {
     "skins.eva-material.draw.greeter",
     "skins.eva-tsugumori.draw.greeter",
     "skins.eva-tsugumori.draw.parts",
+    "skins.eva-tsugumori.draw.rail",
+    "skins.eva-tsugumori.draw.bar",
   },
 }

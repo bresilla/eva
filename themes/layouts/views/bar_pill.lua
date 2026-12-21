@@ -184,8 +184,7 @@ function V.build(ctx)
       local now = current()
       return now and now.controls()[index] or nil
     end
-    local area
-    area = kit.action { id = "bar-live-control-" .. index, cursor = "pointer", width = S.TARGET, height = S.TARGET,
+    return ctx.press({ id = "bar-live-control-" .. index, cursor = "pointer", width = S.TARGET, height = S.TARGET,
       visible = function() return row() ~= nil end,
       accessible_name = function() return (row() or {}).name or "" end,
       on_clicked = function()
@@ -195,8 +194,7 @@ function V.build(ctx)
       kit.icon(function() return (row() or {}).icon or "" end, S.xl, function()
         local now = row()
         return now and now.tone and kit.signal(now.tone)() or C.onSurface
-      end, { anchors = { center_in = true }, fill = true }) }
-    return kit.hover(area, function(hovered) return hovered and C.onSurface:alpha(0.1) or C.onSurface:alpha(0) end, S.TARGET / 2)
+      end, { anchors = { center_in = true }, fill = true }) }, S.TARGET / 2)
   end
   local function inner() return math.max(1, open_w() - 2 * S.l) end
   detail = ui.Column { x = S.l, y = S.m, gap = S.xs,

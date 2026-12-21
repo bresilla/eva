@@ -5,6 +5,8 @@ local morf = require("morf")
 local ui = require("morf.ui")
 local theme = require("theme")
 local kit = require("kit")
+local widgets = require("lib.kit.widgets")
+local battery_status = require("battery_status_model")
 local popup = require("lib.kit.archetypes.popup")
 local C = theme.color
 local S = theme.space
@@ -19,11 +21,19 @@ local function get(v)
 end
 
 --- What the modules share: `spec` has `model`, `ITEM`, `ICONS_H`, `GLYPH`, `DESK`,
---- `small(id)` and `ink()`. Returns `{ part, dress, tip, open_more, open_menu }`.
+--- `small(id)` and `ink()`. Returns `{ part, press, dress, tip, open_more, open_menu }`.
 function V.context(spec)
   local model, ITEM, ICONS_H, GLYPH = spec.model, spec.ITEM, spec.ICONS_H, spec.GLYPH
   local small, ink = spec.small, spec.ink
   local M = { model = model, ITEM = ITEM, ICONS_H = ICONS_H, GLYPH = GLYPH }
+
+  --- A press of the bar's from MouseArea-style `props`: a kit Press whose
+  --- dress (widget `bar_button`) washes it `radius` round under the pointer
+  --- and while `lit()`; with no `radius`, a bare pressable area.
+  function M.press(props, radius, lit)
+    if not radius then return kit.action(props) end
+    return kit.press_area("bar_button", props, { radius = radius, lit = lit })
+  end
 
   --- A tooltip on `target`, under a bar along an edge and beside a side one.
   --- `vertical` is the strip it stands on, nil for either.
@@ -155,7 +165,7 @@ function V.context(spec)
   local function chip(m, vertical, content)
     local suffix = vertical and "-v" or ""
     local area
-    area = kit.action { id = "bar-module-" .. m.id .. suffix, cursor = "pointer", anchors = { fill = true },
+    area = M.press({ id = "bar-module-" .. m.id .. suffix, cursor = "pointer", anchors = { fill = true },
       accessible_name = function()
         local text = m.text and m.text() or ""
         return text ~= "" and (m.name .. " " .. text) or m.name
@@ -169,8 +179,7 @@ function V.context(spec)
         on_wheel = function(_, _, _, pixels, _, steps)
           m.wheel((steps and steps ~= 0) and steps or (pixels or 0) / NOTCH_PX)
         end } or ui.Item {},
-      content }
-    kit.hover(area, function(hovered) return hovered and C.onSurface:alpha(0.07) or C.onSurface:alpha(0) end, S.s)
+      content }, S.s)
     M.dress(area, m, vertical)
     return area
   end
@@ -265,8 +274,8 @@ function V.context(spec)
 
   local function battery(m, vertical)
     local content = ui.Row { anchors = { center_in = true }, gap = S.xs, align = "center",
-      kit.battery { id = "bar-module-battery-glyph" .. (vertical and "-v" or ""), size = 14,
-        status = function() return model.reading:get().battery end },
+      widgets.battery(battery_status.widget(function() return model.reading:get().battery end,
+        { id = "bar-module-battery-glyph" .. (vertical and "-v" or ""), size = 14 })),
       kit.text { text = function() return model.reading:get().percentage end, font_size = theme.size.small, font_weight = 600,
         visible = function() return not vertical and not small(m.id) end } }
     return { node = chip(m, vertical, content), size = function() return (content.layout_width or 0) + S.s end }

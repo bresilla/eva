@@ -56,6 +56,21 @@ function M.part(make,props,order,hidden,rest)
   return node
 end
 
+--- `node`, made elsewhere, as the `order`th part to arrive, from
+--- `hidden()` to `rest()` on the timing `part` gives.
+function M.adopt(node,order,hidden,rest)
+  parts[#parts+1]={node=node,order=order,hidden=hidden,rest=rest}
+  if not M.arriving() then return node end
+  local timing,to,steps=timed(order,{}),rest(),{}
+  for property,value in pairs(hidden()) do
+    node[property]=value
+    steps[#steps+1]={node=node,property=property,from=value,to=to[property],duration=timing.duration,
+      easing=timing.easing,delay=timing.delay}
+  end
+  morf.animation.play {{parallel=steps}}
+  return node
+end
+
 --- `hidden` and `rest` for the frame's opening: past the screen's edges by
 --- `reach`, then the desk less the frame.
 function M.opening(desk,left,border,reach)

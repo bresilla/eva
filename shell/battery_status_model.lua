@@ -117,6 +117,21 @@ function M.describe(s)
   return table.concat(words, ", ")
 end
 
+--- morf's battery widget's settings (lib.kit.widgets) for `read`, a binding of
+--- the status, with `props` (its id, size and place) over them.
+function M.widget(read, props)
+  local spec = {
+    charge = function() return read().level / 100 end,
+    charging = function() return read().charging end,
+    plugged = function() return read().plugged end,
+    saver = function() return read().saver end,
+    mark = function() return read().mark end,
+    accessible_hidden = true,
+  }
+  for k, v in pairs(props or {}) do spec[k] = v end
+  return spec
+end
+
 -- ---------------------------------------------------------- the stand-in --
 
 local function fake_values(spec)

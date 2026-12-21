@@ -24,6 +24,9 @@ return function(theme)
   local CH, MARK = theme.CHAMFER or 8, theme.MARK or 10
   local function settle() return { duration = theme.duration.large, easing = "out_cubic" } end
 
+  --- The frame's ruler `own` paced by the rail (views/frame.lua).
+  function M.frame_ruler(own) return require("skins.eva-tsugumori.views.frame").ruler(own) end
+
   -- ------------------------------------------------------------ colour --
 
   -- Status signals follow the desk's terminal palette (green, yellow, red,
@@ -1444,7 +1447,6 @@ return function(theme)
   -- The gauges: the instrument rings (skins/eva-tsugumori/gauges.lua).
   local gauges = require("skins.eva-tsugumori.gauges")(theme, M)
   M.gauge, M.ring, M.mini_ring = gauges.gauge, gauges.ring, gauges.mini_ring
-  M.battery = require("skins.eva-tsugumori.battery")(theme, M)
 
   -- Lists and keys wear the instrument pieces (skins/eva-tsugumori/hud.lua).
   M.selection, M.keycap = hud().selection, hud().keycap

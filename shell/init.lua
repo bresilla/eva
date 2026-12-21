@@ -288,8 +288,6 @@ local triggers=require("responsive").touch() and {} or require("responsive").she
     setting = "leftbar.hover",
   },
 }
--- The rail's targets, over the panels.
-if rail.hits then triggers[#triggers+1]=rail.hits end
 local frame_view=require("themes").view("frame")
 -- Over the panels and the bar, under the on-screen keyboard: the Settings and
 -- Tools windows.

@@ -37,7 +37,8 @@ function M.slots(t, spec)
     ui.reparent(ui.Item { anchors = { vertical_center = true }, width = 28, height = 14,
       visible = function() return glyph().present end,
       x = function() return small() and (half - 28) / 2 or S.m end, behavior = { x = travel },
-      kit.battery { id = spec.glyph_id, size = 14, status = glyph, color = fg, plain = on } }, icon)
+      require("lib.kit.widgets").battery(require("battery_status_model").widget(glyph,
+        { id = spec.glyph_id, size = 14, color = fg, plain = on })) }, icon)
   end
   local title
   if spec.heading == false and spec.lines then

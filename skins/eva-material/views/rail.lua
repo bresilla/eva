@@ -1,8 +1,13 @@
--- Material workspace rail geometry and liquid indicator motion. Down the
--- left edge on a desk; upright (a phone, `model.bottom`) along the bottom
--- one. The motion is written along and across its edge: `along` is y down
--- the left edge or x across the bottom; `across` is how far out of the edge,
--- x from the left or up from the bottom.
+-- Material workspace rail: its geometry, and the look "rail" a workspace
+-- indicator takes (draw/rail.lua; its motion, verbs.lua). Each workspace is
+-- a pill in one field with the accent's blob, which rests apart from them
+-- and flows along a spring with the seam open on a switch; the switch
+-- carries the old pill out into a swell of the frame as a disc with the
+-- number, down to the new one. Down the left edge on a desk; upright (a
+-- phone, `model.bottom`) along the bottom one. The motion is written along
+-- and across its edge: `along` is y down the left edge or x across the
+-- bottom; `across` is how far out of the edge, x from the left or up from
+-- the bottom. It is drawn in the desk's space, round the indicator's span.
 local morf=require("morf")
 local ui=require("morf.ui")
 local theme=require("theme")
@@ -10,7 +15,13 @@ local kit=require("kit")
 local C=theme.color
 local V={}
 local PILL_W=6
+-- How long a switch's motion is the spring's: the blob settles within it.
+local SETTLE=1500
+-- Each indicator's rail: by its live state while it is drawn, and by its
+-- mark for the `workspace` verb.
+local rails,marks=setmetatable({},{__mode="k"}),setmetatable({},{__mode="k"})
 local function slot_y(g,id,base) return g.top+(id-base(id))*(g.item+g.gap) end
+local function slot_at(g,k) return g.top+(k-1)*(g.item+g.gap) end
 function V.geometry(model)
   local w, h = model.desk_size()
   local scale = math.min(w, h) / 2160
@@ -29,11 +40,72 @@ function V.geometry(model)
   }
 end
 
+-- The desk's box in the indicator's space, whose span starts half a gap
+-- before the first pill; `thick()` is the indicator's thickness.
+local function canvas(model,thick,props)
+  local function g() return V.geometry(model) end
+  props=props or {}
+  props.width=function() return g().w end
+  props.height=function() return g().h end
+  if model.bottom then
+    props.x=function() local G=g() return G.gap/2-G.top end
+    props.y=function() return thick()-model.edge() end
+  else
+    props.x=0
+    props.y=function() local G=g() return G.gap/2-G.top end
+  end
+  return ui.Item(props)
+end
 
-function V.build(model)
-  local enabled = model.enabled
+--- The rail of indicator `t` (`spec.rail`, the rail's model) starts with
+--- its ground: the pills' field, lit by `lit`.
+function V.background(t,spec,thick)
+  local model=spec.rail
+  local r={model=model,lit=morf.signal("eva.rail.lit",model.active()),
+    field=ui.Sdf {id="rail-pills",anchors={fill=true}}}
+  rails[t]=r
+  local box=canvas(model,thick)
+  ui.reparent(r.field,box)
+  return box
+end
+
+--- Workspace `i`'s pill (`s`: its item's state), in the pills' field
+--- under the blob, gone with the item.
+function V.item(t,i,s)
+  local r=rails[t]
+  local model,lit=r.model,r.lit
+  local function id() return model.base(model.active())+i-1 end
+  local pill=kit.surface {
+    id="rail-pill-"..i,
+    radius=PILL_W/2,
+    color=function()
+      if lit:get()==id() then return C.primary end
+      if s.hovered() then return C.onSurface end
+      return (model.occupied(id()) and C.onSurfaceVariant or C.outlineVariant):alpha(0.6)
+    end,
+    -- No easing: the accent does not fade from pill to pill, it moves
+    -- (the blob and the bud), and hands over in a frame where the two are
+    -- the same shape.
+  }
+  local function at() return slot_at(V.geometry(model),i) end
+  local function item() return V.geometry(model).item end
+  if model.bottom then
+    pill.x,pill.width,pill.height=at,item,PILL_W
+    pill.y=function() return model.edge()-(theme.LEFT+PILL_W)/2 end
+  else
+    pill.x,pill.width,pill.y,pill.height=(theme.LEFT-PILL_W)/2,PILL_W,at,item
+  end
+  ui.reparent(pill,r.field)
+  if r.blob then ui.reparent(r.blob,r.field) end
+  return ui.Item {on_destroyed=function() pcall(ui.destroy,pill) end}
+end
+
+--- The accent of indicator `t`: the blob, the swell and the bud.
+function V.indicator(t,spec,thick)
+  local r=rails[t]
+  local model,lit=r.model,r.lit
+  local enabled=model.enabled
   local base=model.base
-  local lit
   local B = model.bottom
   -- A node's place along and across its edge, read and written.
   local function across_of(node) return B and (model.edge() - node.y - node.height) or node.x end
@@ -46,67 +118,52 @@ function V.build(model)
   end
   local AX, AL = B and "x" or "y", B and "width" or "height"
 
-  -- The pill lit as the active one: none while the accent is out as the
-  -- bud, the new one's once the bud has closed into it.
-  lit = morf.signal("eva.rail.lit", model.active())
-  local pills = {}
-  for i = 1, model.count do
-    local function id() return base(model.active()) + i - 1 end
-    local pill = kit.surface {
-      id = "rail-pill-" .. i,
-      radius = PILL_W / 2,
-      color = function()
-        if lit:get() == id() then return C.primary end
-        if model.hovered and model.hovered(i) then return C.onSurface end
-        return (model.occupied(id()) and C.onSurfaceVariant or C.outlineVariant):alpha(0.6)
-      end,
-      -- No easing: the accent does not fade from pill to pill, it moves
-      -- (the blob and the bud below), and hands over in a frame where the
-      -- two are the same shape.
-    }
-    -- To look at: the presses are the rail's targets (themes/layouts/rail_hits.lua).
-    local function at() local g = V.geometry(model) return g.top + (i - 1) * (g.item + g.gap) end
-    local function item() return V.geometry(model).item end
-    if B then
-      pill.x, pill.width, pill.height = at, item, PILL_W
-      pill.y = function() return model.edge() - (theme.LEFT + PILL_W) / 2 end
-    else
-      pill.x, pill.width, pill.y, pill.height = (theme.LEFT - PILL_W) / 2, PILL_W, at, item
-    end
-    pills[i] = pill
-  end
-
   -- The blob: the active pill, a spring along the rail that stretches with
   -- its speed. It is the pills' field's last layer, joined to them by a seam
-  -- that opens while it travels and closes when it rests.
-  local function stop_at() return slot_y(V.geometry(model), model.active(), base) end
+  -- that opens while it travels and closes when it rests. Its place is its
+  -- slot's (`at`, which a switch moves): at once when the rail is resized,
+  -- on the spring while a switch moves it.
+  local at=morf.signal("eva.rail.at",t.current)
+  local moving=morf.signal("eva.rail.moving",false)
+  local function stop_at() return slot_at(V.geometry(model), at:get()) end
   local function slot_length() return V.geometry(model).item end
-  local head = ui.Item { id = "rail-head", stretch = theme.stretch.blob,
-    behavior = { [AX] = theme.spring.spatial } }
+  local head = ui.Item { id = "rail-head", stretch = theme.stretch.blob }
   if B then
-    head.x, head.width, head.height = stop_at, slot_length, PILL_W
+    head.width, head.height = slot_length, PILL_W
     head.y = function() return model.edge() - (theme.LEFT + PILL_W) / 2 end
   else
-    head.x, head.width, head.y, head.height = (theme.LEFT - PILL_W) / 2, PILL_W, stop_at, slot_length
+    head.x, head.width, head.height = (theme.LEFT - PILL_W) / 2, PILL_W, slot_length
   end
+  ui.claims(head, {
+    a_switch = { when = moving, motion = theme.spring.spatial, set = { [AX] = stop_at } },
+    rest = { set = { [AX] = stop_at } },
+  })
   local travelling = morf.signal("eva.rail.travelling", false)
   local blob = ui.SdfShape { id = "rail-blob", shape = "box", radius = PILL_W / 2, track = head,
     operation = "smooth_union", fill_color = function() return C.primary end,
     blend = function() return travelling:get() and theme.blend.rail or 0 end,
     behavior = { blend = theme.spring.effects } }
-  pills[#pills + 1] = blob
-  local resting
-  local function flow()
+  r.blob = blob
+  ui.reparent(blob, r.field)
+  local resting, settled
+  local function flow(to)
     travelling:set(true)
+    moving:set(true)
+    at:set(to)
     if resting then resting:cancel() end
     resting = morf.time.timer(theme.bounce.spatial.duration, function()
       resting = nil
       travelling:set(false)
     end, false)
+    if settled then settled:cancel() end
+    settled = morf.time.timer(SETTLE, function()
+      settled = nil
+      moving:set(false)
+    end, false)
   end
 
-  -- The swell: a box in the frame's own field (`M.shape`, which init.lua
-  -- adds to it), joined with the frame's seam as a drawer is -- the frame
+  -- The swell: a box in the frame's own field (`model.shape`, which the
+  -- frame joins), joined with the frame's seam as a drawer is -- the frame
   -- bulging out beside a pill, the pill's height and a margin. It carries
   -- the bud: the lit pill, which rides out in it and opens into a disc
   -- with the number. Tucked, the swell is past the screen's edge.
@@ -149,6 +206,7 @@ function V.build(model)
     top_left_radius = B and 9999 or 0, bottom_left_radius = 0,
     top_right_radius = 9999, bottom_right_radius = B and 0 or 9999,
   }
+  model.shape = shape
 
   local shown = morf.signal("eva.rail.shown", false)
   local field = ui.Sdf {
@@ -251,7 +309,7 @@ function V.build(model)
   local function whole(id) return ("%d"):format(math.floor(id + 0.5)) end
 
   -- The number comes up into the bud, or goes down out of it; between
--- workspaces its digits morph (kit.morph_number).
+  -- workspaces its digits morph (kit.morph_number).
   local function number_in(from_below, delay)
     stop(words)
     local rise = V.geometry(model).item * 0.3
@@ -375,28 +433,21 @@ function V.build(model)
       return
     end
     if id == last then return end
-    flow()
     pop(id)
-  end)
+  end, { owner = field })
 
-  local root = ui.Item {
-    id = "rail", accessible_role = "navigation", accessible_name = "Workspaces",
-    anchors = { fill = true },
-    visible = enabled,
-    ui.Sdf { id = "rail-pills", anchors = { fill = true }, table.unpack(pills) },
-    head,
-    swell,
-    field,
-    bud,
-  }
-  -- The left panel opening carries the rail out with it, to the strip on
-  -- its far side: between the panel and the desk.
-  if not B then
-    local leftbar = model.leftbar
-    kit.ride("rail", root, leftbar.drawer,
-      function() return theme.SIDE_W + theme.STRIP / 2 + theme.LEFT / 2 end)
+  local box = canvas(model, thick, { z = 1 })
+  for _, node in ipairs { head, swell, field, bud } do ui.reparent(node, box) end
+  -- A switch's `workspace` verb flows the blob to the new slot; landed,
+  -- it is there.
+  r.switch = function(o)
+    if (o.progress or 0) < 1 then flow(o.to) else at:set(o.to) end
   end
-  return {node=root,shape=shape}
+  marks[box] = r
+  return box
 end
+
+--- The rail whose accent is `mark` (a `workspace` verb's target), or nil.
+function V.of(mark) return marks[mark] end
 
 return V
