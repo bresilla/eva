@@ -444,10 +444,10 @@ function V.build(M)
           and M.acting:get() == "") and 1 or 0
       end,
       behavior = { opacity = { duration = theme.duration.normal } },
-      ui.Rect {
+      require("lib.kit.draw").surface {
         anchors = { fill = true }, radius = INSTRUMENT and 0 or 14,
-        color = function() return C.surface:alpha(0.92) end,
-        border_width = 1, border_color = kit.stroke("quiet"),
+        fill = function() return C.surface:alpha(0.92) end,
+        border = { width = 1, color = kit.stroke("quiet") },
       },
       kit.decor("corners", { length = 7 }) or ui.Item {},
       ui.Column {

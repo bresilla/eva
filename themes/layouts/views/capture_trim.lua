@@ -2,6 +2,7 @@
 -- one distance field, and what can be saved. Mouse and finger alike.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local kit = require("kit")
 local theme = require("theme")
 local P = require("themes.layouts.page")
@@ -74,11 +75,11 @@ function V.build(M)
       text = function()
         return ("%s to %s of %s"):format(M.clock(M.from:get()), M.clock(M.to:get()), M.clock(M.duration:get()))
       end },
-    ui.Rect { x = S.l, y = S.xxl + S.s, width = inner, height = picture_h, radius = kit.round(S.m), clip = true,
-      color = function() return C.surfaceContainerHighest end,
+    draw.clip({ x = S.l, y = S.xxl + S.s, width = inner, height = picture_h,
+      draw.flat { anchors = { fill = true }, color = function() return C.surfaceContainerHighest end },
       ui.Image { id = "capture-trim-frame", anchors = { fill = true }, fill_mode = "preserve_aspect_fit",
         source = function() return M.frame:get() end },
-    },
+    }, "small", kit.round(S.m)),
     track, buttons,
     kit.text { id = "capture-trim-note", x = S.l, y = function() return card_h() - S.l - S.xs end, width = inner, height = 16,
       elide = "right", font_size = 11, color = function() return C.onSurfaceVariant end,

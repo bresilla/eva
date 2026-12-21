@@ -5,6 +5,7 @@
 -- the window moves or changes size. Only kit calls and theme tokens draw.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local unicase = require("lib.util.unicase")
 local theme = require("theme")
 local kit = require("kit")
@@ -217,7 +218,7 @@ function V.build(model)
   end, { owner = outline })
   local frame = ui.Item { id = "window-menu-frame",
     opacity = function() return opened:get() and 1 or 0 end, behavior = { opacity = FADE },
-    ui.ClipRect { anchors = { fill = true }, radius = model.rounding, color = "transparent", tape },
+    draw.clip({ anchors = { fill = true }, tape }, "small", model.rounding),
     outline,
     L.decor_box("corners", { length = 18, weight = 2, inset = -6, color = kit.stroke("hot") }),
   }

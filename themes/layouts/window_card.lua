@@ -1,6 +1,7 @@
 -- What a window looks like in a list of windows: its latest picture, or its
 -- icon and name until there is one. The overview and the switcher draw this.
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local theme = require("theme")
 local kit = require("kit")
 local L = require("themes.layouts.parts")
@@ -26,13 +27,13 @@ end
 function M.picture(spec)
   local glyph = spec.glyph or 40
   local function has() return shots.source(spec.address()) ~= "" end
-  return ui.ClipRect { id = spec.id, anchors = { fill = true }, radius = spec.radius,
-    color = function() return C.surfaceContainerHigh end,
+  return draw.clip({ id = spec.id, anchors = { fill = true },
+    draw.flat { anchors = { fill = true }, color = function() return C.surfaceContainerHigh end },
     ui.Item { anchors = { center_in = true }, width = glyph, height = glyph, visible = function() return not has() end,
       M.icon(spec.class(), spec.initial and spec.initial(), glyph) },
     ui.Image { anchors = { fill = true }, fill_mode = "stretch", visible = has,
       source = function() return shots.source(spec.address()) end },
-  }
+  }, "small", spec.radius)
 end
 
 --- A title pill: the icon, and the window's name.

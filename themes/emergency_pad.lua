@@ -3,6 +3,7 @@
 -- be seen. `look` as themes/call_screen.lua takes.
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local S = require("themes.spacing")
 
 local M = {}
@@ -32,7 +33,7 @@ function M.build(spec)
     end
   end
   local person = spec.book and spec.book.emergency() or nil
-  return ui.Rect {
+  return draw.flat {
     id = "emergency-pad", width = width, height = height, color = function() return C.surface end,
     ui.Column {
       gap = S.l, align = "center", anchors = { horizontal_center = true },
@@ -58,8 +59,8 @@ function M.build(spec)
           look.icon("close", S.xl, function() return C.onSurface end, { anchors = { center_in = true } }) },
         look.action { id = "emergency-call", accessible_name = "Call", width = S.TOUCH + S.xl,
           height = S.TOUCH + S.xl, cursor = "pointer", on_clicked = call,
-          ui.Rect { anchors = { fill = true }, radius = look.round((S.TOUCH + S.xl) / 2),
-            color = function() return C.error end },
+          draw.surface { anchors = { fill = true }, size = draw.pill(), radius = look.round((S.TOUCH + S.xl) / 2),
+            fill = function() return C.error end },
           look.icon("call", S.xl + S.xs, function() return C.onError end, { anchors = { center_in = true } }) },
         look.action { id = "emergency-back", accessible_name = "Delete", width = S.TOUCH + S.m,
           height = S.TOUCH + S.m, cursor = "pointer",

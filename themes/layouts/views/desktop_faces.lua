@@ -50,7 +50,7 @@ end
 local function hand(ctx, length, thick, turn, color)
   return ui.Item { anchors = { center_in = true }, width = thick, height = 2 * length,
     rotation = turn, behavior = { rotation = theme.spring.spatial },
-    ui.Rect { width = thick, height = length, radius = thick / 2, color = color } }
+    kit.surface { width = thick, height = length, radius = thick / 2, color = color } }
 end
 
 function F.clock(ctx, model)
@@ -151,8 +151,8 @@ function F.media(ctx)
   local art = function() return require("lib.util.remote").file(media.active().art_url) end
   local side = function() return ctx.small() and ctx.w() or ctx.h() end
   return ui.Item { anchors = { fill = true },
-    ui.ClipRect { width = side, height = function() return ctx.small() and ctx.h() - S.TARGET - S.xs or ctx.h() end, radius = kit.round(S.m),
-      color = function() return C.surfaceContainerHigh end,
+    kit.surface { width = side, height = function() return ctx.small() and ctx.h() - S.TARGET - S.xs or ctx.h() end, radius = kit.round(S.m),
+      clip = true, color = function() return C.surfaceContainerHigh end,
       ui.Image { id = "desktop-media-art", anchors = { fill = true }, fill_mode = "preserve_aspect_crop", source = art,
         visible = function() return art() ~= "" end },
       kit.icon("music_note", 40, kit.ink("lo"), { anchors = { center_in = true }, visible = function() return art() == "" end }),

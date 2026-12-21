@@ -5,6 +5,7 @@ local ui=require("morf.ui")
 local services=require("services")
 local hypr=require("lib.compositor.hyprland")
 local gesture=require("lib.kit.gesture")
+local draw=require("lib.kit.draw")
 local M={}
 function M.new(root)
   local state=morf.state {active=false,offset=0,from=1,target=1}
@@ -113,17 +114,18 @@ function M.new(root)
         local cw,ch=math.max(1,c.width*ratio),math.max(1,c.height*ratio)
         local card=ui.Item {id="phone-workspace-window-"..position.."-"..i,z=1,
           width=cw,height=ch,x=(c.x-mx)*ratio-dx,y=(c.y-my)*ratio-dy,
-          ui.Rect {id="phone-workspace-border-"..position.."-"..i,
+          draw.surface {id="phone-workspace-border-"..position.."-"..i,
             x=function() return -border() end,y=function() return -border() end,
             width=function() return cw+2*border() end,height=function() return ch+2*border() end,
             radius=function() return rounding()+border() end,
-            color=function() return c.active and style.active or style.inactive end},
-          ui.ClipRect {anchors={fill=true},radius=rounding,color=function() return C.surfaceContainer end,
+            fill=function() return c.active and style.active or style.inactive end},
+          draw.clip({anchors={fill=true},
+            draw.flat {anchors={fill=true},color=function() return C.surfaceContainer end},
             ui.Text {anchors={center_in=true},width=math.max(1,cw-24),
               text=c.title~="" and c.title or c.class,elide="right",horizontal_alignment="center",
               font_family=require("theme").font,color=function() return C.onSurface end},
             ui.Image {anchors={fill=true},fill_mode="stretch",source=function() return source:get() end},
-          },
+          },"small",rounding),
         }
         ui.reparent(card,node)
         local identifier=capture.toplevel(c)

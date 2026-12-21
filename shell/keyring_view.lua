@@ -7,7 +7,7 @@ local M = {}
 function M.build(model)
   local W, PAD = 480, 24
   local inner = W - PAD * 2
-  local surface = kit.surface or ui.Rect
+  local surface = kit.surface
   local function heading(props)
     if kit.heading then return kit.heading(props) end
     props.active=nil

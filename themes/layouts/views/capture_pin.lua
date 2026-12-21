@@ -1,6 +1,7 @@
 -- A pinned shot: the picture on its card, a press to close it and a drag to move
 -- it, with the mouse or a finger.
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local kit = require("kit")
 local theme = require("theme")
 local C, S = theme.color, theme.space
@@ -22,10 +23,10 @@ function V.build(M, one)
   end
   return ui.Item { id = "capture-pin-" .. index, width = one.width, height = one.height,
     kit.card { anchors = { fill = true }, radius = kit.round(S.m), color = function() return C.surfaceContainerHigh end },
-    ui.Rect { anchors = { fill = true, margins = S.xxs }, radius = kit.round(S.s), clip = true, color = "transparent",
+    draw.clip({ anchors = { fill = true, margins = S.xxs },
       ui.Image { id = "capture-pin-image-" .. index, anchors = { fill = true }, fill_mode = "preserve_aspect_fit",
         source = function() return one.source:get() end },
-    },
+    }, "small", kit.round(S.s)),
     ui.MouseArea { id = "capture-pin-press-" .. index, anchors = { fill = true }, cursor = "move",
       on_pressed = function(sx, sy) start, moved, last = { x = sx, y = sy }, false, nil end,
       on_position_changed = report,

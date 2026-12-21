@@ -9,6 +9,7 @@ local M = {}
 
 local function calendar(view)
   local ui, s, C, text = view.ui, view.s, view.C, view.text
+  local draw = require("lib.kit.draw")
   local today = morf.time.date()
   local CELL = s(26)
   local head = { gap = s(2) }
@@ -21,8 +22,8 @@ local function calendar(view)
     local cells = { gap = s(2) }
     for _, day in ipairs(week) do
       local shown, lit = day.current, day.current and day.day == today.day
-      cells[#cells + 1] = ui.Rect { width = CELL, height = CELL, radius = CELL / 2,
-        color = lit and C.primary or C.primary:alpha(0),
+      cells[#cells + 1] = draw.surface { width = CELL, height = CELL, size = draw.pill(), radius = CELL / 2,
+        fill = lit and C.primary or C.primary:alpha(0),
         text { anchors = { center_in = true }, text = shown and tostring(day.day) or "", font_size = s(13),
           color = lit and C.onPrimary or C.onSurface } }
     end

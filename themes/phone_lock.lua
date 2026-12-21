@@ -13,6 +13,7 @@
 -- itself is in the one file the shell leaves it (shell/lock_bridge.lua).
 local morf = require("morf")
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local S = require("themes.spacing")
 
 local M = { open_emergency = morf.signal("eva.lock.emergency", false) }
@@ -71,8 +72,8 @@ function M.host(scene, spec)
         visible = function() return not calling() and not sim.asking() end,
         look.action { id = "lock-emergency-dial", accessible_name = "Emergency call", anchors = { fill = true },
           cursor = "pointer", on_clicked = function() M.open_emergency:set(true) end,
-          ui.Rect { anchors = { fill = true }, radius = look.round(S.TOUCH / 2),
-            color = function() return spec.C.surface:alpha(0.56) end },
+          draw.surface { anchors = { fill = true }, size = draw.pill(), radius = look.round(S.TOUCH / 2),
+            fill = function() return spec.C.surface:alpha(0.56) end },
           ui.Row { anchors = { center_in = true }, gap = S.xs, align = "center",
             look.icon("emergency", S.l + S.xxs, function() return spec.C.error end),
             look.text { text = "Emergency", font_size = S.m + S.xxs,

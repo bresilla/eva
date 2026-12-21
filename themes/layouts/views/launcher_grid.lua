@@ -70,7 +70,7 @@ function V.row(M, entry, columns, ctx)
       font_size = theme.size.small, color = function() return C.onSurface end, text = "",
     }
     local pin = kit.icon("keep", 14, function() return C.primary end, { x = cell_w - S.l - S.s, y = S.xs, visible = false })
-    local fresh = ui.Rect { x = cell_w - S.l - S.xs, y = S.s, width = S.s, height = S.s, radius = S.xs, visible = false,
+    local fresh = kit.surface { x = cell_w - S.l - S.xs, y = S.s, width = S.s, height = S.s, radius = S.xs, visible = false,
       color = function() return C.primary end }
     local node = ui.Item { x = (i - 1) * cell_w, width = cell_w, height = V.CELL_H, visible = false,
       accessible_role = "button", box, label, pin, fresh }

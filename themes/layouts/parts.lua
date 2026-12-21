@@ -106,7 +106,7 @@ function L.rule(props)
   props.height = props.height or 1
   props.color = props.color or kit.stroke(props.strength or "quiet")
   props.strength = nil
-  return ui.Rect(props)
+  return require("lib.kit.draw").flat(props)
 end
 
 --- A heading of the shared title size in its reserved box.

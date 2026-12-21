@@ -4,6 +4,7 @@
 local morf = require("morf")
 local ui = require("morf.ui")
 local theme = require("theme")
+local kit = require("kit")
 local L = require("themes.layouts.parts")
 local P = require("themes.layouts.page")
 local F = require("themes.layouts.form")
@@ -29,7 +30,7 @@ local function progress(model, names, w)
   local seg = (get(w) - GAP * (#names - 1)) / math.max(1, #names)
   local row = { id = "welcome-progress", y = math.floor((RAIL - 4) / 2), gap = GAP }
   for i in ipairs(names) do
-    row[i] = ui.Rect { width = seg, height = 4, radius = 2,
+    row[i] = kit.surface { width = seg, height = 4, radius = 2,
       color = function() return i <= model.step:get() and C.primary or C.secondaryContainer end,
       behavior = { color = { duration = theme.duration.small } } }
   end

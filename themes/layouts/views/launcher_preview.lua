@@ -156,7 +156,7 @@ function V.large(M, width, height)
   return ui.Item {
     id = "launcher-large", width = width, height = height, visible = function() return M.large_type:get() ~= "" end,
     z = 10,
-    ui.Rect { anchors = { fill = true }, radius = kit.round(16), color = function() return C.surfaceContainerHighest end },
+    kit.surface { anchors = { fill = true }, radius = kit.round(16), color = function() return C.surfaceContainerHighest end },
     ui.MouseArea { anchors = { fill = true }, on_clicked = function() M.large_type:set("") end },
     kit.text {
       id = "launcher-large-text", anchors = { center_in = true }, width = function() return width() - 2 * S.xl end,

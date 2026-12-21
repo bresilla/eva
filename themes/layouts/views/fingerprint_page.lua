@@ -72,7 +72,7 @@ function V.build(model, active, w, h)
   -- One mark for each reading the reader wants, lit as it gets them.
   local marks = { id = "fingerprint-marks", gap = S.s, align = "center" }
   for index = 1, 12 do
-    marks[#marks + 1] = ui.Rect { width = S.m, height = S.m, radius = kit.round(S.m / 2),
+    marks[#marks + 1] = kit.surface { width = S.m, height = S.m, radius = kit.round(S.m / 2),
       visible = function() return index <= (state().stages or 0) end,
       color = function()
         local now = enrolling()

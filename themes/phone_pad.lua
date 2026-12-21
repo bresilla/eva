@@ -5,6 +5,7 @@
 --     on_key = function(key) end }
 --   pad.width, pad.height
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
 local S = require("themes.spacing")
 
 local M = {}
@@ -26,8 +27,8 @@ function M.build(spec)
       accessible_role = "button", accessible_name = key, enabled = spec.enabled,
       on_clicked = function() spec.on_key(key) end,
       on_long_pressed = spec.on_long and function() spec.on_long(key) end or nil,
-      ui.Rect { anchors = { fill = true }, radius = look.round(M.CELL / 2),
-        color = function() return C.surfaceContainerHigh end },
+      draw.surface { anchors = { fill = true }, size = draw.pill(), radius = look.round(M.CELL / 2),
+        fill = function() return C.surfaceContainerHigh end },
       ui.Column { anchors = { center_in = true }, gap = 0, align = "center",
         look.text { text = key, font_size = S.xl + S.xs },
         look.text { text = LETTERS[key] or " ", font_size = S.m - S.xxs,

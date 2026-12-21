@@ -23,7 +23,7 @@ function M.build(view, spec)
         return model ~= nil and model.items()[index] ~= nil
       end }
   end
-  return ui.Rect {
+  return require("lib.kit.draw").flat {
     id = "lock-ambient", anchors = { fill = true }, color = "#000000", z = 9000, visible = spec.shown,
     ui.Column {
       anchors = { horizontal_center = true }, gap = s(6), align = "center",
