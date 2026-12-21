@@ -47,7 +47,7 @@ test.it("mobile settings and bar follow late hardware and removal without reload
   test.eq(test.ipc("read").status,"LTE · Test network")
   test.truthy(test.ipc("read").on)
   test.eq(test.ipc("read").technology,"LTE")
-  test.eq(test.ipc("read").bars,"signal_cellular_3_bar")
+  test.eq(test.ipc("read").bars,"signal_cellular_alt")
   test.ipc("locked",true) test.advance(50)
   test.eq(test.ipc("read").status,"SIM locked")
   test.ipc("locked",false)

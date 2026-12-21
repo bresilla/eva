@@ -231,7 +231,8 @@ end)
 
 test.it("eva-clock's store tells the tool that set an entry once it has rung", function()
   local state = fresh("hook")
-  test.load("../shell/init.lua", { env = environment(state, MONDAY), source = [[
+  -- PATH without an installed eva-pomodoro: the tool is the one in this tree.
+  test.load("../shell/init.lua", { env = environment(state, MONDAY, { PATH = BIN }), source = [[
     local morf = require("morf")
     require("morf.ui").Item { width = 1, height = 1 }
     local a = require("lib.services.alarm").new { ring = true }

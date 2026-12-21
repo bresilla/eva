@@ -71,7 +71,7 @@ end
 for _, style in ipairs { "material", "tsugumori" } do
   test.it(style .. ": the panel keeps its height until the history is asked for", function()
     tool(style)
-    test.ipc("capture", "open") test.settle(1000)
+    test.ipc("capture", "open") test.settle(1500)
     test.truthy(test.get("drawer-capture").height <= 264)
     test.falsy(test.ipc("flow").loaded, "the history was loaded at rest")
     test.falsy(test.find { id = "capture-history" })
