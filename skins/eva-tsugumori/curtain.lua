@@ -1,6 +1,8 @@
 -- A solid accent cover, never a fade over the controls. The cover retracts
 -- to the right after the panel arrives. Only numeric scene properties move.
 local ui = require("morf.ui")
+local draw = require("lib.kit.draw")
+local fx = require("skins.tsugumori.fx")
 -- Fictional unit call signs: each drawer has its own stable identity.
 local units = {
   dashboard = {"ツクヨミ", "TSUKUYOMI", "001"},
@@ -24,7 +26,7 @@ return function(theme, host, id)
     props.font_family = props.font_family or theme.font
     return ui.Text(props)
   end
-  local cover = ui.Rect {
+  local cover = draw.flat {
     id = id .. "-curtain", z = 100, clip = true,
     x = 0, y = 0,
     width = host.width,
@@ -42,16 +44,8 @@ return function(theme, host, id)
     text("TS / "..unit[3], { x = 22, anchors = { bottom = true, bottom_margin = 20 }, font_size = 11 }),
     text("SYSTEM\nREGISTER", { anchors = { right = true, right_margin = 20, top = true, top_margin = 20 }, font_size = 11 }),
   }
-  for _, anchors in ipairs {
-    { left = true, top = true }, { right = true, top = true },
-    { left = true, bottom = true }, { right = true, bottom = true },
-  } do
-    local corner = ui.Item { anchors = anchors, width = 24, height = 24,
-      ui.Rect { x = 8, y = anchors.bottom and 14 or 8, width = 10, height = 2, color = ink },
-      ui.Rect { x = anchors.right and 16 or 8, y = 8, width = 2, height = 8, color = ink },
-    }
-    ui.reparent(corner, cover)
-  end
+  -- Registration brackets 8 px inside each corner.
+  ui.reparent(fx.brackets { leg = 10, weight = 2, ink = ink, gap = -8 }.node, cover)
   ui.reparent(cover, host)
   return cover, unit
 end
