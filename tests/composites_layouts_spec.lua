@@ -1,4 +1,4 @@
--- The layout composites (themes/kit/composites/: file_chooser) worked by
+-- morf's file chooser (lib.kit.composites) worked by
 -- the pointer and by the keyboard, in each theme.
 --
 --     morf test --no-dbus tests/composites_layouts_spec.lua
@@ -8,7 +8,7 @@ local test = morf.test
 local SOURCE = [[
   local ui = require("morf.ui")
   local kit = require("kit")
-  local composites = require("themes.kit.composites")
+  local composites = require("lib.kit.composites")
   morf.surface.height = 1000
   local got = {}
   local function keep(name) return function(...)

@@ -5,7 +5,7 @@ local morf = require("morf")
 local ui = require("morf.ui")
 local theme = require("theme")
 local kit = require("kit")
-local popup = require("themes.kit.popup")
+local popup = require("lib.kit.archetypes.popup")
 local C = theme.color
 local S = theme.space
 
@@ -42,7 +42,7 @@ function V.context(spec)
       menus[key].close()
       ui.destroy(menus[key].node)
     end
-    menus[key] = popup.make("menu", { id = "bar-menu-" .. key, items = items, width = 240, padding = S.xs })
+    menus[key] = popup.make("popover_menu", { id = "bar-menu-" .. key, items = items, width = 240 })
     menus[key].open(area)
   end
 

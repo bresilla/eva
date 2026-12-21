@@ -40,7 +40,7 @@ function M.build(spec)
     visible = spec.opened,
     ui.MouseArea { anchors = { fill = true } },
     ui.Column(rows) }
-  require("themes.kit.popup").track(menu, { open = spec.opened, close_policy = "escape+outside",
+  require("lib.kit.archetypes.popup").track(menu, { open = spec.opened, close_policy = "escape+outside",
     on_close = spec.close })
   return menu
 end

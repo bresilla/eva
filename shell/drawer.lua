@@ -202,7 +202,7 @@ function M.new(spec)
   -- While open it is a kit Popup where it stands: the overlay layer shuts
   -- it on a press outside or Escape, by its policy -- no catcher of its own.
   if spec.close_policy then
-    require("themes.kit.popup").track(panel, {
+    require("lib.kit.archetypes.popup").track(panel, {
       open = function() return d.open:get() end,
       close_policy = spec.close_policy, modal = spec.modal,
       except = { keyboard_input },

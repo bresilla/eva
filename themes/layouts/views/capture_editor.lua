@@ -343,7 +343,7 @@ function V.build(M)
     if chooser then ui.destroy(chooser,true) chooser=nil end
     if not p then return end
     local save=p.kind=="save"
-    chooser=require("themes.kit.composites").file_chooser {id="capture-picker",
+    chooser=require("lib.kit.composites").file_chooser {id="capture-picker",
       width=math.max(280,pw()-16),height=math.max(240,ph()-56),root="/",path=p.path,name=p.name,
       mode=save and "save" or "folder",accept_label=save and "Save" or "Choose",
       filters=save and {{name="Images",patterns={"png","jpg","jpeg","webp"}},{name="All files"}} or nil,
@@ -397,7 +397,7 @@ function V.build(M)
   -- The preferences and the upload question are kit Popups where they
   -- stand: a press outside either shuts it (the catcher under them keeps
   -- that press from reaching the picture).
-  local popup = require("themes.kit.popup")
+  local popup = require("lib.kit.archetypes.popup")
   popup.track(settings, { open = function() return M.settings:get() end, close_policy = "outside",
     on_close = function() M.settings:set(false) end })
   popup.track(upload_confirm, { open = function() return M.upload_confirm:get() end, close_policy = "outside",

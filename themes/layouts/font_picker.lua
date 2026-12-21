@@ -1,4 +1,4 @@
--- The font picker over the Lule page: the kit's font picker (a search over
+-- The font picker over the Lule page: the kit's font chooser (a search over
 -- a list of installed families, each previewed in itself), a page of
 -- families at a time, in a popup card.
 local morf, ui = require("morf"), require("morf.ui")
@@ -19,7 +19,7 @@ return function(state, page_w, above)
     for i = 1, SIZE do out[i] = rows[first + i] or "" end
     return out
   end
-  local picker = require("themes.kit.composites").font_picker { id = "lule-font", x = 12, y = 10, width = W - 24,
+  local picker = require("lib.kit.composites").font_chooser { id = "lule-font", x = 12, y = 10, width = W - 24,
     height = 270, row_height = 42, sample = false, filter = false, fonts = page,
     preview = "The quick brown fox · 0123456789", placeholder = "Search installed fonts…",
     value = function() return require("themes").font end,
@@ -27,7 +27,7 @@ return function(state, page_w, above)
     status = function() return fonts.status:get() end,
     on_search = function(value) fonts.filter(value) end,
     on_escape = fonts.close,
-    on_picked = function(family)
+    on_activated = function(family)
       if not state.busy:get() and not state.appearance.busy:get() then fonts.choose(family) end
     end }
   local function button(id, label, width, action)
@@ -51,7 +51,7 @@ return function(state, page_w, above)
     ui.MouseArea { anchors = { fill = true },
       kit.surface { anchors = { fill = true }, color = function() return C.surface:alpha(.5) end } }, popup,
   }
-  require("themes.kit.popup").track(popup, { open = function() return fonts.opened:get() end,
+  require("lib.kit.archetypes.popup").track(popup, { open = function() return fonts.opened:get() end,
     close_policy = "escape+outside", modal = true, on_close = function() fonts.close() end })
   morf.effect("lule.font-picker.close", function()
     if not state.active:get() or state.appearance.busy:get() then fonts.close() end

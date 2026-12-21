@@ -1,5 +1,5 @@
--- The picker composites (themes/kit/composites/: date_picker,
--- colour_picker, font_picker, calendar) worked by the pointer and by the
+-- morf's picker composites (lib.kit.composites: date_picker,
+-- color_chooser, font_chooser, calendar) worked by the pointer and by the
 -- keyboard, in each theme.
 --
 --     morf test --no-dbus tests/composites_pickers_spec.lua
@@ -9,19 +9,19 @@ local test = morf.test
 local SOURCE = [[
   local ui = require("morf.ui")
   local kit = require("kit")
-  local composites = require("themes.kit.composites")
+  local composites = require("lib.kit.composites")
   morf.surface.height = 900
   local got = {}
   local function keep(name) return function(...) got[name] = table.concat({ ... }, " ") end end
-  local date = composites.date_picker { id = "date", value = "2026-10-03", on_changed = keep("date") }
-  local dates = composites.date_picker { id = "dates", range = true, on_changed = keep("dates") }
-  local colour = composites.colour_picker { id = "colour", width = 300, height = 300, value = "#3366cc",
-    on_changed = keep("colour") }
-  local font = composites.font_picker { id = "font", width = 320, height = 300,
+  local date = composites.date_picker { id = "date", value = "2026-10-03", on_date_changed = keep("date") }
+  local dates = composites.date_picker { id = "dates", range = true, on_date_changed = keep("dates") }
+  local colour = composites.color_chooser { id = "colour", width = 300, height = 300, value = "#3366cc",
+    on_value_changed = keep("colour") }
+  local font = composites.font_chooser { id = "font", width = 320, height = 300,
     fonts = { "Rubik", "IBM Plex Mono", "JetBrains Mono", "Noto Sans", "Noto Serif", "Adwaita Sans" },
-    on_picked = keep("font") }
+    on_activated = keep("font") }
   local cal_node, cal = composites.calendar { id = "cal", width = 280, value = "2026-10-03",
-    marked = function(d) return d == "2026-10-20" end, on_changed = keep("cal"), on_picked = keep("cal_picked") }
+    marked = function(d) return d == "2026-10-20" end, on_date_changed = keep("cal"), on_activated = keep("cal_picked") }
   kit.card { width = 1400, height = 900,
     ui.Item { x = 20, y = 20, date }, ui.Item { x = 260, y = 20, dates },
     ui.Item { x = 20, y = 460, colour }, ui.Item { x = 360, y = 460, font },
@@ -71,7 +71,7 @@ for _, style in ipairs { "material", "tsugumori" } do
     clean()
   end)
 
-  test.it(style .. " colour picker takes a drag, a hex and a swatch", function()
+  test.it(style .. " colour chooser takes a drag, a hex and a swatch", function()
     load(style)
     local plane = test.get("colour-plane")
     test.drag({ plane.x + 10, plane.y + 10 }, { plane.x + plane.width * 0.5, plane.y + plane.height * 0.25 })
@@ -92,7 +92,7 @@ for _, style in ipairs { "material", "tsugumori" } do
     clean()
   end)
 
-  test.it(style .. " font picker filters and picks by pointer and keys", function()
+  test.it(style .. " font chooser filters and picks by pointer and keys", function()
     load(style)
     test.click("font-search") test.type("mono") test.settle(100)
     test.truthy(test.get("font-option-1").visible)

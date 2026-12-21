@@ -20,11 +20,11 @@ function M.build(model, w, h)
     for i = 1, days:len() do local day = days:get(i) if day.current then return day.key:sub(1, 7) end end
     return nil
   end
-  local month = require("themes.kit.composites").calendar { id = "planner", width = inner, cell_height = 43,
+  local month = require("lib.kit.composites").calendar { id = "planner", width = inner, cell_height = 43,
     value = function() return model.selected_day:get() end,
-    on_changed = function(day) model.select(day) end,
+    on_date_changed = function(day) model.select(day) end,
     month = shown_month,
-    on_month = function(_, delta) model.step(delta) end,
+    on_month_changed = function(_, delta) model.step(delta) end,
     marked = function(day) return (counts:get()[day] or 0) > 0 end }
   morf.effect("eva.planner.counts", function()
     local out = {}

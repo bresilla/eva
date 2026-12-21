@@ -987,7 +987,7 @@ stands over the panels and reads each theme's `geometry`, giving the view
 What a eva theme may and may not do. The widgets every theme skins are
 `themes/kit/widgets.lua`'s, each one of morf's kit archetypes
 (`lib.kit.archetypes`, morf's `docs/UI.md`, chapter 9) with the settings
-that make it what it is; the composites are `themes/kit/composites/`. The
+that make it what it is; the composites are morf's (`lib.kit.composites`). The
 galleries in `tests/` draw them in every theme. A theme is skins and
 display functions over `morf.kit`: it contains no interaction code
 (presses, keys and drags are the archetypes'; a theme's pressable area is

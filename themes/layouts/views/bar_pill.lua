@@ -240,7 +240,7 @@ function V.build(ctx)
   ui.reparent(panel, main)
   ui.reparent(bubble_press, bubble)
 
-  require("themes.kit.popup").track(main, { open = expanded, on_close = live.collapse, close_policy = "escape+outside" })
+  require("lib.kit.archetypes.popup").track(main, { open = expanded, on_close = live.collapse, close_policy = "escape+outside" })
   morf.effect("eva.bar.live.empty", function()
     if not any() and live.expanded:get() then live.collapse() end
   end)

@@ -99,7 +99,9 @@ for _, form in ipairs(touch.FORMS) do
       local x, y = days.x + days.width * .7, days.y + days.height / 2
       local before = test.ipc("q_state").month
       touch.drag(x, y, -days.width * .4, 0, { hold = true })
-      test.near(test.get("planner-months").x, days.x - days.width * .4, 3)
+      -- Its middle, as a skin may shrink what is swiped.
+      local held = test.get("planner-months")
+      test.near(held.x + held.width / 2, days.x + days.width * .1, 3)
       touch.lift(x - days.width * .4, y)
       test.eq(test.ipc("q_state").month, before + 1, "the month")
       touch.drag(x, y, days.width * .4, 0)

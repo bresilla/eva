@@ -103,7 +103,7 @@ function M.build(model, w, h)
   -- A date is typed (a Taskwarrior expression or a date and time) or chosen
   -- from the kit's date picker beside it, which keeps the time typed.
   local DATES = { scheduled = true, due = true, wait = true, ["until"] = true }
-  local pickers = require("themes.kit.composites")
+  local pickers = require("lib.kit.composites")
   for _, spec in ipairs(model.FIELDS) do
     local name = spec[1]
     local dated = DATES[name]
@@ -113,7 +113,7 @@ function M.build(model, w, h)
       local picker = pickers.date_picker { id = "task-" .. name .. "-date", compact = true, width = 40, height = 40,
         placement = "bottom-end", accessible_name = "Choose the " .. spec[2]:lower(),
         value = function() return (input.text or ""):sub(1, 10) end,
-        on_changed = function(date)
+        on_date_changed = function(date)
           local time = (input.text or ""):match("^%d%d%d%d%-%d%d%-%d%d(T[%d:]+)") or ""
           input.text = date .. time
           model.set_field(name, input.text)

@@ -1,4 +1,4 @@
--- Popup motion through themes.kit.popup: a menu and a bottom sheet come
+-- Popup motion through morf's popups: a menu and a bottom sheet come
 -- in from the pose their skin's `popup_motion` gives them shut, rest at
 -- their own, and play their exit before they leave the layer.
 local test=morf.test
@@ -16,7 +16,7 @@ local function load(style)
       sheet=kit.widgets.bottom_sheet {id="sheet",root=root,width=400,height=200,text="Sheet"},
     }
     local KEYS={"scale","scale_x","scale_y","translate_x","translate_y","opacity"}
-    local MORF={menu={"popover_menu","bottom-start",200},sheet={"bottom_sheet","center",400,200}}
+    local MORF={menu={"popover_menu","bottom",200},sheet={"bottom_sheet","center",400,200}}
     morf.ipc.open=function(name) popups[name].open(name=="menu" and opener or nil) end
     morf.ipc.close=function(name) popups[name].close("closed") end
     morf.ipc.pose=function(name)

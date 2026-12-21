@@ -185,7 +185,7 @@ function F.calendar(ctx)
     line(ctx, { text = function() morf.time.minute_clock:get() return morf.time.format("%B") end, color = ctx.soft, font_size = theme.size.small }),
   }
   local large = ui.Item { anchors = { fill = true }, visible = function() return not ctx.small() end,
-    (require("themes.kit.composites").calendar { id = "desktop-calendar", width = 328, value = today, cell_height = 36 }) }
+    (require("lib.kit.composites").calendar { id = "desktop-calendar", width = 328, value = today, cell_height = 36 }) }
   return ui.Item { anchors = { fill = true }, small, large }
 end
 

@@ -173,7 +173,7 @@ function F.chooser(spec)
   local height = spec.height or 420
   local node
   local function make()
-    node = node or require("themes.kit.composites").file_chooser { id = spec.id, width = spec.width, height = height,
+    node = node or require("lib.kit.composites").file_chooser { id = spec.id, width = spec.width, height = height,
       path = spec.path or "~", filters = spec.filters, on_accepted = spec.on_accepted, on_cancelled = spec.on_cancelled }
     return node
   end

@@ -191,7 +191,7 @@ function M.build(ctx)
   local ROW_H = math.max(22, P.lh(theme.size.small))
   local AX0, AY0 = origin("player")
   local SX, SY = AX0, AY0 + AH - SEL_H
-  -- The player selector is a kit combo box (themes.kit.composites): a press,
+  -- The player selector is a kit drop-down (lib.kit.composites): a press,
   -- Space, Return or Alt+Down opens the players over it, the arrows and
   -- Return or a press choose, Escape closes. The chevron beside it opens
   -- it too.
@@ -208,19 +208,19 @@ function M.build(ctx)
     return out
   end
   local select_area
-  select_area, combo = require("themes.kit.composites").combo_box {
-    id = "media-player", x = SX, y = SY, width = AW - SEL_H - 4, height = SEL_H, variant = "select",
-    icon = "video_library", text_size = theme.size.small, item_height = ROW_H, list_width = AW,
+  select_area, combo = require("lib.kit.composites").drop_down {
+    id = "media-player", x = SX, y = SY, width = AW - SEL_H - 4, height = SEL_H, variant = "flat",
+    icon = "video_library", item_height = ROW_H, list_width = AW,
     placement = "top-start", except = { more_area }, visible_items = 5,
     item_id = function(i) return "media-player-" .. i end,
     accessible_name = "Player",
     items = player_items,
-    current = function()
+    selected = function()
       local name = active().name
       for i, p in ipairs(players()) do if p.name == name then return i end end
       return 0
     end,
-    on_changed = function(_, item) control("set_active", item.name) end,
+    on_selected_changed = function(_, item) control("set_active", item.name) end,
     header = function()
       return kit.caption { width = AW - 12, text = "Players", note = kit.code("media.players", "BRIDGE - A") }
     end,

@@ -58,10 +58,10 @@ function F.select(spec)
     end
     return 1
   end
-  local field = (require("themes.kit.composites").combo_box {
-    id = spec.id .. "-field", width = FIELD, height = theme.space.TARGET, items = labels, current = current,
-    variant = "select", accessible_name = spec.title,
-    on_changed = function(index)
+  local field = (require("lib.kit.composites").drop_down {
+    id = spec.id .. "-field", width = FIELD, height = theme.space.TARGET, items = labels, selected = current,
+    variant = "flat", accessible_name = spec.title,
+    on_selected_changed = function(index)
       local choice = spec.choices[index]
       if choice and choice[1] ~= spec.read() then spec.set(choice[1]) end
     end })

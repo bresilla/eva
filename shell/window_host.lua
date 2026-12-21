@@ -97,7 +97,7 @@ function M.new(book)
     return screen == me and "here" or "elsewhere"
   end
 
-  require("themes.kit.popup").track(view.window, {
+  require("lib.kit.archetypes.popup").track(view.window, {
     open = function() return book.opened:get() and not covered:get() end,
     close_policy = "escape+outside", except = { require("drawer").keyboard_input },
     on_close = function() book.close() end,

@@ -32,13 +32,13 @@ function M.build(model, w, h)
 
   -- A date is typed or picked; a time stands beside it while the event has one.
   local function moment(day_name, time_name, label)
-    local pickers = require("themes.kit.composites")
+    local pickers = require("lib.kit.composites")
     local day_w = inner - TIME_W - PICK_W - 2 * theme.space.s
     local day = field(day_name, label, "2026-11-01", day_w)
     local picker = pickers.date_picker { id = "event-" .. day_name .. "-date", compact = true, width = PICK_W, height = PICK_W,
       placement = "bottom-start", accessible_name = "Choose the " .. label:lower(),
       value = function() return (model.draft[day_name] or ""):sub(1, 10) end,
-      on_changed = function(date)
+      on_date_changed = function(date)
         inputs[day_name].text = date
         model.set(day_name, date)
       end }

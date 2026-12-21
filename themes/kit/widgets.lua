@@ -2,8 +2,8 @@
 -- is found under (`widgets.pill { ... }`, `widgets.seek_bar { ... }`). Each
 -- is a kit archetype (lib.kit.archetypes) with the settings that make it
 -- what it is, the role a screen reader is told, and the theme's skin for
--- its name. Popups are eva's own glue (themes.kit.popup); the rest is the
--- kit's.
+-- its name. A popup is made as morf's widget of its kind (a menu as a
+-- popover_menu), which opens on a surface of its own where it can.
 local control = require("lib.kit.control")
 
 local M = {}
@@ -283,7 +283,10 @@ local MAKE = {
   Selection = function(w, spec)
     return (archetype("selection").make(w, with_item_role(w, with_defaults("Selection", w, spec))))
   end,
-  Popup = function(w, spec) return require("themes.kit.popup").make(w, spec) end,
+  Popup = function(w, spec)
+    local alias = require("themes.kit.vocabulary").ALIAS[w]
+    return archetype("popup").make(alias and alias[1] or w, spec)
+  end,
   TextField = function(w, spec)
     local root, input, t, ctl = archetype("text_field").make(w, with_defaults("TextField", w, spec))
     if input then require("themes.kit.text_touch").attach(input) end

@@ -413,7 +413,7 @@ function M.draft_viewbox()
   local b=M.draft_geometry()
   return {x=b.x,y=b.y,w=math.max(1,b.w),h=math.max(1,b.h)}
 end
--- The picker is the kit's file chooser (themes.kit.composites.file_chooser),
+-- The picker is the kit's file chooser (lib.kit.composites.file_chooser),
 -- drawn by the editor's view while `picker` holds what it was opened
 -- with: `{ kind = "save" | "folder", path, name, serial }`. It walks the
 -- folders itself and answers `pick_close(true, target)`.

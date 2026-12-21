@@ -268,11 +268,11 @@ function M.build(state, width)
   local terminal = {}
   for n = 0, 15 do terminal[#terminal + 1] = function() return color(n) end end
   local picker_node, picker_handle
-  picker_node, picker_handle = require("themes.kit.composites").colour_picker { id = "lule", width = ri, height = SW_H,
+  picker_node, picker_handle = require("lib.kit.composites").color_chooser { id = "lule", width = ri, height = SW_H,
     swatches = terminal, swatch_size = 18,
     value = function() return picked:get() end,
     trailing = button { id = "lule-picker-copy", label = "Copy", icon = "content_copy",
-      on_clicked = function() state.copy(picker_handle.value()) end } }
+      on_clicked = function() state.copy(picker_handle.get_value()) end } }
   local picker = ui.Item { width = ri, height = SW_H, visible = function() return picking:get() end, picker_node }
   swatches.visible = function() return not picking:get() end
   local colors = P.section { id = "lule-colors", caption_id = "lule-colors-heading", width = right, title = "Colours",

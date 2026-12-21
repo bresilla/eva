@@ -211,7 +211,7 @@ test.it("a menu opens and its items come in", function()
     local ui = require("morf.ui")
     local theme = require("theme")
     local anchor = ui.Rect { x = 24, y = 20, width = 120, height = 32, color = function() return theme.color.primary end }
-    local menu = require("themes.kit.popup").make("menu", { width = 220, items = {
+    local menu = require("lib.kit.archetypes.popup").make("popover_menu", { width = 220, items = {
       { label = "Copy", icon = "content_copy" }, { label = "Paste", icon = "content_paste" },
       { label = "Wrap lines", checked = function() return true end }, { label = "Select all" },
       { label = "Find", icon = "search" } } })

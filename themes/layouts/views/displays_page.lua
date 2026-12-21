@@ -7,7 +7,7 @@ local theme = require("theme")
 local kit = require("kit")
 local P = require("themes.layouts.page")
 local L = require("themes.layouts.parts")
-local composites = require("themes.kit.composites")
+local composites = require("lib.kit.composites")
 local displays = require("lib.shell.displays")
 local C, S = theme.color, theme.space
 
@@ -176,9 +176,9 @@ function M.monitor(model, w)
       trailing = ui.Item { width = FIELD, height = S.TARGET, control } }
   end
   local function combo(id, items, current, on_changed)
-    return (composites.combo_box {
-      id = id, width = FIELD, height = S.TARGET, items = items, current = current, variant = "select",
-      on_changed = on_changed,
+    return (composites.drop_down {
+      id = id, width = FIELD, height = S.TARGET, items = items, selected = current, variant = "flat",
+      on_selected_changed = on_changed,
     })
   end
   local function selected() return model.selected:get() end

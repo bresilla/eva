@@ -6,7 +6,7 @@ local ui = require("morf.ui")
 local kit = require("kit")
 local theme = require("theme")
 local P = require("themes.layouts.page")
-local composites = require("themes.kit.composites")
+local composites = require("lib.kit.composites")
 local S = theme.space
 
 local M = {}
@@ -78,14 +78,14 @@ function M.page(model, w, h)
     end
     return 0
   end
-  local picker = composites.font_picker {
+  local picker = composites.font_chooser {
     id = "fonts", width = inner, height = PICKER_H, row_height = S.xxl + S.l, sample = false, filter = false,
     fonts = model.shown, placeholder = "Search installed fonts…",
     preview = "The quick brown fox · 0123456789",
     value = function() return model.chosen:get() end,
     status = function() return model.status:get() end,
     on_search = model.search,
-    on_picked = model.choose,
+    on_activated = model.choose,
   }
   local text_box = P.field { id = "fonts-text", width = inner, placeholder = "Sample text",
     on_changed = function(value) model.sample:set(value) end }

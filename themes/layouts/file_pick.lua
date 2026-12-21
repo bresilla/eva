@@ -18,7 +18,7 @@ function M.make(spec)
   local box = P.fold { width = spec.width, shown = function() return open:get() end, holder }
   morf.effect("file_pick." .. spec.id, function()
     if not open:get() or chooser then return end
-    chooser = require("themes.kit.composites").file_chooser { id = spec.id .. "-chooser", width = spec.width,
+    chooser = require("lib.kit.composites").file_chooser { id = spec.id .. "-chooser", width = spec.width,
       height = HEIGHT, mode = "open", path = "~",
       on_accepted = function(path)
         open:set(false)

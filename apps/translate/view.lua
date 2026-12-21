@@ -6,7 +6,7 @@ local theme = require("theme")
 local P = require("themes.layouts.page")
 local L = require("themes.layouts.parts")
 local controls = require("apps.common.controls")
-local composites = require("themes.kit.composites")
+local composites = require("lib.kit.composites")
 local model = require("apps.translate.model")
 local S = theme.space
 
@@ -32,16 +32,16 @@ local function language(id, first, code, pick)
     items[#items + 1] = entry[2]
     codes[#codes + 1] = entry[1]
   end
-  local node = composites.combo_box {
-    id = id, width = LANGUAGE_W, height = S.TARGET, items = items, variant = "dropdown", visible_items = 7,
-    current = function()
+  local node = composites.drop_down {
+    id = id, width = LANGUAGE_W, height = S.TARGET, items = items, visible_items = 7,
+    selected = function()
       local now = code()
       for index, value in ipairs(codes) do
         if value == now then return index end
       end
       return 1
     end,
-    on_changed = function(index) pick(codes[index]) end,
+    on_selected_changed = function(index) pick(codes[index]) end,
   }
   return node
 end
@@ -54,16 +54,16 @@ local function engine_chooser()
     end
     return out
   end
-  local node = composites.combo_box {
-    id = "translate-engine", width = ENGINE_W, height = S.TARGET, items = names, variant = "dropdown",
-    current = function()
+  local node = composites.drop_down {
+    id = "translate-engine", width = ENGINE_W, height = S.TARGET, items = names,
+    selected = function()
       local now = model.current()
       for index, engine in ipairs(model.found:get()) do
         if now and engine.id == now.id then return index end
       end
       return 1
     end,
-    on_changed = function(index)
+    on_selected_changed = function(index)
       local engine = model.found:get()[index]
       if engine then model.set_engine(engine.id) end
     end,

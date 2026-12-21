@@ -7,7 +7,7 @@ local theme = require("theme")
 local P = require("themes.layouts.page")
 local L = require("themes.layouts.parts")
 local controls = require("apps.common.controls")
-local composites = require("themes.kit.composites")
+local composites = require("lib.kit.composites")
 local model = require("apps.qr.model")
 local C, S = theme.color, theme.space
 
@@ -57,10 +57,10 @@ end
 -- The networks NetworkManager has, hidden where it has none.
 local function saved_networks()
   local function names() return model.saved:get() end
-  local node = composites.combo_box {
-    id = "qr-saved", width = SAVED_W, height = S.TARGET, items = names, variant = "dropdown", placeholder = "Saved",
-    current = function() return 0 end,
-    on_changed = function(index) if names()[index] then model.pick_saved(names()[index]) end end,
+  local node = composites.drop_down {
+    id = "qr-saved", width = SAVED_W, height = S.TARGET, items = names, placeholder = "Saved",
+    selected = function() return 0 end,
+    on_selected_changed = function(index) if names()[index] then model.pick_saved(names()[index]) end end,
   }
   return ui.Item { width = SAVED_W, height = S.TARGET, visible = model.has_saved, node }
 end
