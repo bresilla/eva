@@ -101,8 +101,7 @@ return function(S, theme, M, hud)
         stripes.box { width = 480, height = 120, gap = 7, weight = 2, color = o.hatch } }, track)
     end
     if o.edge then
-      ui.reparent(ui.Rect { anchors = { fill = true }, color = "transparent", border_width = 1,
-        border_color = o.edge }, track)
+      ui.reparent(M.draw.surface { anchors = { fill = true }, size = "none", border = { width = 1, color = o.edge } }, track)
     end
     if o.corners then
       ui.reparent(hud().corners { length = o.corners, weight = 2, color = function() return C.primary end }, track)
@@ -116,12 +115,11 @@ return function(S, theme, M, hud)
   local function frame(t, s, props)
     props = props or {}
     return ui.Item { anchors = props.anchors or { fill = true },
-      ui.Rect { anchors = { fill = true }, color = function()
-          return C.primary:alpha(s.down() and .18 or (s.hovered() and .055 or 0)) end,
-        behavior = { color = quick } },
-      props.bare and nil or ui.Rect { anchors = { fill = true }, color = "transparent", border_width = 1,
-        border_color = function() return s.hovered() and stroke(C, "hover") or stroke(C, "quiet") end,
-        behavior = { border_color = { duration = 180 } } },
+      M.draw.surface { anchors = { fill = true }, size = "none", fill = function()
+          return C.primary:alpha(s.down() and .18 or (s.hovered() and .055 or 0)) end, fill_motion = quick,
+        border = not props.bare and { width = 1,
+          color = function() return s.hovered() and stroke(C, "hover") or stroke(C, "quiet") end } or nil,
+        behavior = { stroke_color = { duration = 180 } } },
       hud().corners { length = 5, weight = 2, color = function() return C.primary end,
         visible = function() return t.visual_focus and s.current() end } }
   end
@@ -150,8 +148,8 @@ return function(S, theme, M, hud)
           return ui.Item { anchors = { fill = true },
             ui.Item { anchors = { fill = true, margins = 1 }, clip = true,
               stripes.box { width = 80, height = 80, gap = 6, weight = 1, color = function() return stroke(C, "quiet") end } },
-            ui.Rect { anchors = { fill = true }, color = "transparent", border_width = 1,
-              border_color = function() return stroke(C, "quiet") end } }
+            M.draw.surface { anchors = { fill = true }, size = "none",
+              border = { width = 1, color = function() return stroke(C, "quiet") end } } }
         end
         local n = tonumber(text)
         return ui.Item { anchors = { fill = true },
