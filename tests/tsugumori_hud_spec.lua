@@ -183,18 +183,20 @@ local POPUP = [[
   local menu = kit.widgets.menu { id = "menu", width = 200, items = { { label = "One" }, { label = "Two" } } }
   morf.ipc.open = function() menu.open(opener) end
   morf.ipc.close = function() menu.close("closed") end
+  morf.ipc.is_open = function() return menu.is_open() end
   morf.ipc.lock = function() return require("theme").motion.lock_on ~= nil end
 ]]
 
 test.describe("tsugumori popups", function()
-  test.it("boot as a menu opens and let go as it closes", function()
+  test.it("come in by the package's popup motion, with no boot pass", function()
     test.load("../shell/init.lua", { source = POPUP, size = { 520, 400 }, env = env() })
     test.advance(200)
     test.ipc("open")
-    test.truthy(ever("popup-menu-boot-trace"), "the menu opened without booting")
-    test.ipc("close") test.advance(120)
-    test.truthy(hidden("popup-menu-boot-trace"))
+    test.falsy(ever("popup-popover_menu-boot-trace"), "the menu booted as it opened")
+    test.truthy(shown("menu"), "the menu did not open")
+    test.ipc("close")
     test.truthy(at_rest())
+    test.falsy(test.ipc("is_open"), "the menu stayed open")
     clean()
   end)
 
@@ -204,7 +206,7 @@ test.describe("tsugumori popups", function()
     test.truthy(test.ipc("lock"), "material has no lock_on")
     test.ipc("open")
     test.advance(600)
-    test.eq(test.find { id = "popup-menu-boot-trace" }, nil)
+    test.eq(test.find { id = "popup-popover_menu-boot-trace" }, nil)
     clean()
   end)
 end)

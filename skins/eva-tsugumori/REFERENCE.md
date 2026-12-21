@@ -105,8 +105,8 @@ reference. All of it uses wallpaper roles and stops at rest.
   (the host may still be growing). The OSD bud, the session menu's focused
   row and dialogs in place use it; Material's hook draws nothing.
   Notification arrivals (`registration.lua`) lock on with heavier brackets
-  from further out and flash the card's header band; popup grounds
-  (`dress.lua`) play the boot pass directly.
+  from further out and flash the card's header band. Popups play no
+  boot pass: they come in by the package's popup motion.
 - `dots.lua`: a dot grid behind the dashboard, side, planner and bottom
   panels, with a small cross every fourth step: two paths per panel.
 - Cards (`kit.card`) are square: an outline at 0.3 (one loop the pass

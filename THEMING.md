@@ -28,7 +28,7 @@ run after the package's own drawings, puts the avatar on the scheme's
 container roles and lays the theme's `dress` over the drawings it names:
 under Tsugumori, a button's reticle, wash and press scan
 (`skins/eva-tsugumori/interaction.lua`, built the first time the pointer
-reaches it) and the boot pass a popup plays as it opens.
+reaches it).
 
 - `themes/kit/vocabulary.lua` registers eva's desktop vocabulary with morf:
   - the widget names eva's layouts build that morf's contract does not; each is drawn as morf's widget of the same kind where there is one (`pill` as a pill `button`, `slider` as a `scale` with its reading, `check_menu_item` as a checked `menu_item`), else by the theme's own drawing of it, else by the package's archetype drawing;
