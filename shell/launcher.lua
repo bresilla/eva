@@ -79,7 +79,7 @@ local SYMBOLIC = { action = true, variant = true, scheme = true, calc = true, wa
 -- What a skin draws for `row`: a symbolic icon, or an app's own picture.
 local function art_of(row)
   if row.material or SYMBOLIC[row.kind] then return row.material or row.icon, nil end
-  return nil, row.icon
+  return row.icon, row.icon
 end
 
 local function entry_of(row, hero, key)
