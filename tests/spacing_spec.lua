@@ -1,7 +1,7 @@
 -- Layouts place on the spacing scale (themes/spacing.lua): a gap or a margin
 -- written as a number is a step of the 4 px grid.
 --
---     morf test tests/spacing_spec.lua
+--     evaa test tests/spacing_spec.lua
 
 local test = morf.test
 

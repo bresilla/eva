@@ -1,7 +1,7 @@
 -- The kernel's input devices, read in one place: what each device is, and
 -- everyone who asks going through it, the stand-in file included.
 --
---     morf test --no-dbus tests/input_devices_spec.lua
+--     evaa test --no-dbus tests/input_devices_spec.lua
 local test = morf.test
 local HOST = [[
   local ui = require("morf.ui")

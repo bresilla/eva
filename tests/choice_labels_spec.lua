@@ -1,7 +1,7 @@
 -- A choice on a Settings page shows its whole label: a label wider than its
 -- button is one cut off.
 --
---     morf test tests/choice_labels_spec.lua
+--     evaa test tests/choice_labels_spec.lua
 
 local test = morf.test
 

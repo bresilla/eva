@@ -1,6 +1,6 @@
 -- No page speaks of what the shell no longer has.
 --
---     morf test tests/leftovers_spec.lua
+--     evaa test tests/leftovers_spec.lua
 
 local test = morf.test
 

@@ -2,7 +2,7 @@
 -- sent to Hyprland, and going back to the default. hyprctl and the compositor
 -- are stand-ins here; nix/tests/windows.py presses the same chords on a real one.
 --
---     morf test --no-dbus tests/keys_editor_spec.lua
+--     evaa test --no-dbus tests/keys_editor_spec.lua
 
 local test = morf.test
 
@@ -69,7 +69,7 @@ end)
 test.it("a key of eva's goes back to its verb under the new chord", function()
   local plan = pure([[ return keys.plan({ ["verb:overview toggle"] = "SUPER + SHIFT + O" }, {}, {}, "lua") ]])
   test.contains(plan[1].eval, 'hl.unbind("SUPER + Tab")')
-  test.contains(plan[1].eval, 'hl.bind("SUPER + SHIFT + O", hl.dsp.exec_cmd("morf ipc call overview toggle")')
+  test.contains(plan[1].eval, 'hl.bind("SUPER + SHIFT + O", hl.dsp.exec_cmd("evaa ipc overview toggle")')
   test.contains(plan[1].eval, 'description = "Show every workspace and window"')
 end)
 
@@ -100,7 +100,7 @@ test.it("an empty chord only lets go, and a classic Hyprland takes keywords", fu
   test.falsy(plan[1].eval:find("hl.bind", 1, true))
   local conf = pure([[ return keys.plan({ ["verb:kill_mode"] = "SUPER + K" }, {}, {}, "hyprlang") ]])
   test.eq(conf[1], { keyword = "unbind", value = "SUPER,X" })
-  test.eq(conf[2], { keyword = "bind", value = "SUPER,K,exec,morf ipc call kill_mode" })
+  test.eq(conf[2], { keyword = "bind", value = "SUPER,K,exec,evaa ipc kill_mode" })
 end)
 
 test.it("a plan refuses what a settings file should not be able to send", function()

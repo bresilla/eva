@@ -3,7 +3,7 @@
 -- tap, Escape, and `--active`. A real window ended on a real sway is
 -- tools/see/kill.steps'. Hyprland here is a stand-in for its socket.
 --
---     morf test --no-dbus tests/kill_spec.lua
+--     evaa test --no-dbus tests/kill_spec.lua
 
 local test = morf.test
 

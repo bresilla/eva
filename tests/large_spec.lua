@@ -1,7 +1,7 @@
 -- eva-large: where the words come from, how they fit the screen, the QR, and how
 -- it ends. The clipboard for real is tools/see/large.steps'.
 --
---     morf test --no-dbus tests/large_spec.lua
+--     evaa test --no-dbus tests/large_spec.lua
 
 local test = morf.test
 

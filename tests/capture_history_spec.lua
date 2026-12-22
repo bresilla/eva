@@ -2,7 +2,7 @@
 -- and date, a chosen one reopened, copied or deleted. Files only: a spec's folder,
 -- never the real home.
 --
---     morf test --no-dbus tests/capture_history_spec.lua
+--     evaa test --no-dbus tests/capture_history_spec.lua
 local test = morf.test
 
 local TOOL = "../apps/screenshot/app.lua"

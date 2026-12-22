@@ -4,7 +4,7 @@
 -- pointer, and `eva-displays --auto`. swaymsg is stubbed and Hyprland is a
 -- double: nothing reaches a session.
 --
---     morf test --no-dbus tests/displays_spec.lua
+--     evaa test --no-dbus tests/displays_spec.lua
 
 local test = morf.test
 
@@ -414,7 +414,7 @@ test.it("eva-displays runs the shell's own code for --auto, and opens the page a
   local function run(args, up)
     local log = morf.env("XDG_STATE_HOME") .. "/displays-cli-" .. tostring(morf.time.now_ms()) .. ".log"
     morf.fs.write(log, "")
-    local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+    local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
       "HOME=" .. morf.env("XDG_STATE_HOME"), "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
     if up then argv[#argv + 1] = "STUB_UP=1" end
     argv[#argv + 1] = "sh"
@@ -427,5 +427,5 @@ test.it("eva-displays runs the shell's own code for --auto, and opens the page a
     return morf.fs.read(log) or ""
   end
   test.contains(run { "--auto" }, "apps/common/job/app.lua -- displays --auto")
-  test.contains(run({}, true), "ipc call settings displays")
+  test.contains(run({}, true), "ipc settings displays")
 end)

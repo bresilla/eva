@@ -1,6 +1,6 @@
 -- StandBy: on charge and sideways, a phone is a bedside screen.
 --
---     morf test --no-dbus tests/standby_spec.lua
+--     evaa test --no-dbus tests/standby_spec.lua
 local test = morf.test
 local ROOT = morf.fs.join(morf.env("PWD") or ".", "tests/fixtures/wallpapers")
 

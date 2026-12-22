@@ -1,6 +1,6 @@
 -- `lib/shell/audio/spectrum.lua`: audio bands shaped into visualiser bars.
 --
---     morf test tests/lib_spectrum_spec.lua
+--     evaa test tests/lib_spectrum_spec.lua
 
 local test = morf.test
 local spectrum = require("lib.shell.audio.spectrum")

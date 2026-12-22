@@ -1,6 +1,6 @@
 -- The session menu's rows hold their notes whole, in both themes.
 --
---     morf test tests/session_fit_spec.lua
+--     evaa test tests/session_fit_spec.lua
 
 local test = morf.test
 

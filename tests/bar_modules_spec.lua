@@ -1,7 +1,7 @@
 -- The bar's modules in the real shell: each one drawn, with its tooltip, its press
 -- and its right press, and the readings against a fake machine.
 --
---     morf test --no-dbus tests/bar_modules_spec.lua
+--     evaa test --no-dbus tests/bar_modules_spec.lua
 local test=morf.test
 local ROOT=morf.env("XDG_CACHE_HOME").."/bar-machine"
 local function write(path,text)

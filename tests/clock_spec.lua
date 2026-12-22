@@ -2,7 +2,7 @@
 -- indicator reading it, its page in Tools, and the command line. A ring through the
 -- shell's notifications server for real is tools/see/clock.steps'.
 --
---     morf test --no-dbus tests/clock_spec.lua
+--     evaa test --no-dbus tests/clock_spec.lua
 
 local test = morf.test
 
@@ -429,7 +429,7 @@ local function clock(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/clock-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"), "EVA_ALARM_SOUND=/sound.oga" }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"

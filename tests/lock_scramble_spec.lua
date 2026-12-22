@@ -2,7 +2,7 @@
 -- types the digit it lands on, and what is typed goes the way a password goes. The
 -- lock runs in preview, which never asks PAM.
 --
---     morf test --no-dbus tests/lock_scramble_spec.lua
+--     evaa test --no-dbus tests/lock_scramble_spec.lua
 local test = morf.test
 
 local PHONE = { 620, 1380 }

@@ -1,7 +1,7 @@
 -- The launcher's plain tools: QR codes, passwords, encodings, dates, ssh hosts,
 -- recent files.
 --
---     morf test --no-dbus tests/launcher_tools_spec.lua
+--     evaa test --no-dbus tests/launcher_tools_spec.lua
 
 local test = morf.test
 

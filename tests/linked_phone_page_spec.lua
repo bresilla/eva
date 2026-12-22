@@ -1,5 +1,5 @@
 -- The Phone page over a stand-in for kdeconnect-cli, with its real flags.
---     morf test --no-dbus tests/linked_phone_page_spec.lua
+--     evaa test --no-dbus tests/linked_phone_page_spec.lua
 local test = morf.test
 local BIN = morf.env("PWD") .. "/tests/fixtures/bin-stand-in"
 local HOST = [[

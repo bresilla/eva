@@ -3,7 +3,7 @@
 -- person's own file brought across once, and the greeter reading the
 -- public file as morf's.
 --
---     morf test --no-dbus tests/shared_appearance_spec.lua
+--     evaa test --no-dbus tests/shared_appearance_spec.lua
 local test = morf.test
 
 local serial = 0

@@ -1,5 +1,5 @@
 -- iCalendar: parsing, zones, repeats, overrides, meeting links.
---     morf test --no-dbus tests/lib_ical_spec.lua
+--     evaa test --no-dbus tests/lib_ical_spec.lua
 local test = morf.test
 local HOST = [[
   local ical = require("lib.integrations.ical")

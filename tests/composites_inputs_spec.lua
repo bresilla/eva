@@ -3,7 +3,7 @@
 -- keys, hands what was chosen to its callback, closes on Escape and gives
 -- focus back to what opened it.
 --
---     morf test --no-dbus tests/composites_inputs_spec.lua
+--     evaa test --no-dbus tests/composites_inputs_spec.lua
 
 local test = morf.test
 

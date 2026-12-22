@@ -2,7 +2,7 @@
 -- a command of one's own and the timers from a stub of systemctl; the desktop
 -- files' rule; and `eva-startup`, a job on the page's own code.
 --
---     morf test --no-dbus tests/startup_spec.lua
+--     evaa test --no-dbus tests/startup_spec.lua
 
 local test = morf.test
 
@@ -173,7 +173,7 @@ local function cli(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/startup-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -191,7 +191,7 @@ test.it("the command line runs the page's own code as a job", function()
 end)
 
 test.it("alone it opens Startup apps in the Settings window", function()
-  test.contains(cli({}, { "STUB_UP=1" }), "ipc call settings startup")
+  test.contains(cli({}, { "STUB_UP=1" }), "ipc settings startup")
 end)
 
 test.it("its help is its header", function()

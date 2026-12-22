@@ -3,7 +3,7 @@
 -- Settings' About page drawing them, holding a copy back when dry and fitting a
 -- phone. The real machine is tools/see/info.steps'.
 --
---     morf test --no-dbus tests/info_spec.lua
+--     evaa test --no-dbus tests/info_spec.lua
 
 local test = morf.test
 
@@ -218,7 +218,7 @@ local function cli(args, extra)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/info-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(extra or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -236,7 +236,7 @@ test.it("asks the shell's own code for the facts, with no window", function()
 end)
 
 test.it("alone it opens About in the Settings window", function()
-  test.contains(cli({}, { "STUB_UP=1" }), "ipc call settings about")
+  test.contains(cli({}, { "STUB_UP=1" }), "ipc settings about")
 end)
 
 test.it("says every fact as a job, as words and for a program", function()

@@ -2,7 +2,7 @@
 -- text leaves only on a press and only ever on stdin, the window and the command
 -- line. Every engine here is a stand-in, as in tools/see/translate.steps.
 --
---     morf test --no-dbus tests/translate_spec.lua
+--     evaa test --no-dbus tests/translate_spec.lua
 
 local test = morf.test
 
@@ -389,7 +389,7 @@ test.it("hands its words to the tool as a job", function()
   local log = morf.env("XDG_STATE_HOME") .. "/translate-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
   test.load("../shell/init.lua", { source = morf.fs.read(ROOT .. "tests/fixtures/cli_host.lua") })
-  test.ipc("run", "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  test.ipc("run", "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. morf.env("XDG_STATE_HOME"), "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"),
     "sh", ROOT .. "apps/translate/cli", "-t", "de", "hello")
   test.wait(function() return test.ipc("result") end, 8000, "the tool answered")

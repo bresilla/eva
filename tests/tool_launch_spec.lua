@@ -2,7 +2,7 @@
 -- the shell's files, and one overlay at a time, a second launch answering the
 -- first. eva-draw stands in for them all.
 --
---     morf test --no-dbus tests/tool_launch_spec.lua
+--     evaa test --no-dbus tests/tool_launch_spec.lua
 
 local test = morf.test
 
@@ -15,7 +15,7 @@ local function launch(env)
   local log = state .. "/calls.log"
   morf.fs.write(log, "")
   if env then env(state) end
-  local argv = { "env", "-u", "EVA_SETTINGS", "-u", "EVA_APPEARANCE", "MORF=" .. ROOT .. "tests/fixtures/bin/morf",
+  local argv = { "env", "-u", "EVA_SETTINGS", "-u", "EVA_APPEARANCE", "EVAA=" .. ROOT .. "tests/fixtures/bin/evaa",
     "STUB_LOG=" .. log, "HOME=" .. state, "XDG_STATE_HOME=" .. state }
   argv[#argv + 1] = "sh"
   argv[#argv + 1] = ROOT .. "apps/launch"
@@ -45,15 +45,6 @@ test.it("finds the settings the shell named", function()
   test.contains(calls, "EVA_SETTINGS=/named/by/the/shell.json")
 end)
 
-test.it("falls back on the newest settings the shell left", function()
-  launcher_host()
-  local _, calls = launch(function(state)
-    morf.fs.mkdir(state .. "/morf/shell-abc")
-    morf.fs.write(state .. "/morf/shell-abc/eva.json", "{}")
-  end)
-  test.contains(calls, "/morf/shell-abc/eva.json")
-end)
-
 test.it("finds the appearance the shell keeps", function()
   launcher_host()
   local _, calls = launch(function(state)
@@ -75,7 +66,7 @@ local function second_launch(args)
   local holder = morf.process.spawn { command = { "sh", "-c", "sleep 30; :", ROOT .. "apps/draw/app.lua" } }
   morf.fs.mkdir(run .. "/eva")
   morf.fs.write(run .. "/eva/draw.window", tostring(holder:pid()))
-  local argv = { "env", "-u", "EVA_SETTINGS", "-u", "EVA_APPEARANCE", "MORF=" .. ROOT .. "tests/fixtures/bin/morf",
+  local argv = { "env", "-u", "EVA_SETTINGS", "-u", "EVA_APPEARANCE", "EVAA=" .. ROOT .. "tests/fixtures/bin/evaa",
     "STUB_LOG=" .. log, "HOME=" .. state, "XDG_STATE_HOME=" .. state, "XDG_RUNTIME_DIR=" .. run,
     "WAYLAND_DISPLAY=wayland-9", "sh", ROOT .. "apps/launch", "draw" }
   for _, word in ipairs(args or {}) do argv[#argv + 1] = word end
@@ -89,7 +80,7 @@ end
 test.it("a second launch answers the first and starts nothing", function()
   local result, calls, pid = second_launch()
   test.truthy(result.ok)
-  test.contains(calls, "-i wayland-9-app-" .. pid .. " ipc call eva-raise")
+  test.contains(calls, "ipc -i wayland-9-app-" .. pid .. " eva-raise")
   test.falsy(calls:find(" app ", 1, true))
 end)
 

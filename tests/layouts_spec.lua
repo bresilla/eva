@@ -2,7 +2,7 @@
 -- goes back, and what is said about those that cannot come back. The stand-in
 -- compositor here; nix/tests/windows.py restores real windows on Hyprland 0.55.4.
 --
---     morf test --no-dbus tests/layouts_spec.lua
+--     evaa test --no-dbus tests/layouts_spec.lua
 
 local test = morf.test
 

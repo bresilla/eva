@@ -2,7 +2,7 @@
 -- drawn by the skin's grip and dragged, a navigation view whose pages move
 -- by the skin's transition, and an expander drawn by the skin's header.
 --
---     morf test --no-dbus tests/kit_drag_nav_spec.lua
+--     evaa test --no-dbus tests/kit_drag_nav_spec.lua
 
 local test = morf.test
 

@@ -1,7 +1,7 @@
 -- The charge limit: lib/services/charge_limit.lua against a stand-in busctl, no
 -- real bus; eva-battery reaching that module; the Power page setting it.
 --
---     morf test --no-dbus tests/battery_spec.lua
+--     evaa test --no-dbus tests/battery_spec.lua
 
 local test = morf.test
 
@@ -133,7 +133,7 @@ end)
 local function command(args)
   local state = morf.env("XDG_STATE_HOME")
   local log = log_file()
-  local argv = { "env", "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log, "HOME=" .. state, "EVA_JOB_FAKE=1",
+  local argv = { "env", "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log, "HOME=" .. state, "EVA_JOB_FAKE=1",
     "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"), "sh", ROOT .. "apps/bin/eva-battery" }
   for _, word in ipairs(args) do argv[#argv + 1] = word end
   test.load("../shell/init.lua", { source = morf.fs.read(ROOT .. "tests/fixtures/cli_host.lua") })

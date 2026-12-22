@@ -1,6 +1,6 @@
 -- Calendars read from files, folders and addresses, the page built on them,
 -- and reminders through the shell's notification list. Taskwarrior is stubbed.
---     morf test --no-dbus tests/calendar_sources_spec.lua
+--     evaa test --no-dbus tests/calendar_sources_spec.lua
 local test = morf.test
 local HOST = [[
   local ui = require("morf.ui")

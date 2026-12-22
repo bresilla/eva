@@ -1,12 +1,12 @@
 -- `eva`, the command line (apps/bin/eva), against a stand-in morf: verbs,
 -- deep links, the list of commands, and a shell that is not there.
 --
---     morf test --no-dbus tests/eva_cli_spec.lua
+--     evaa test --no-dbus tests/eva_cli_spec.lua
 
 local test = morf.test
 
 local ROOT = morf.fs.join(morf.env("PWD"), "")
-local STUB = ROOT .. "tests/fixtures/bin/morf"
+local STUB = ROOT .. "tests/fixtures/bin/evaa"
 
 local function host()
   test.load("../shell/init.lua", { source = morf.fs.read(ROOT .. "tests/fixtures/cli_host.lua") })
@@ -16,7 +16,7 @@ end
 local function eva(args, up)
   local log = morf.env("XDG_STATE_HOME") .. "/eva-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "MORF=" .. STUB, "STUB_LOG=" .. log, "STUB_UP=" .. (up and "1" or ""),
+  local argv = { "env", "EVAA=" .. STUB, "STUB_LOG=" .. log, "STUB_UP=" .. (up and "1" or ""),
     "HOME=" .. morf.env("XDG_STATE_HOME"), "sh", ROOT .. "apps/bin/eva" }
   for _, word in ipairs(args) do argv[#argv + 1] = word end
   test.ipc("run", table.unpack(argv))
@@ -28,22 +28,22 @@ test.it("passes a verb to the running shell", function()
   host()
   local result, calls = eva({ "dashboard", "open" }, true)
   test.truthy(result.ok)
-  test.contains(calls, "ipc call dashboard open")
+  test.contains(calls, "ipc dashboard open")
 end)
 
 test.it("opens a settings page by its deep link", function()
   host()
   local result, calls = eva({ "open", "settings/power" }, true)
   test.truthy(result.ok)
-  test.contains(calls, "ipc call settings power")
+  test.contains(calls, "ipc settings power")
 end)
 
 test.it("opens a nested settings page and a panel tab", function()
   host()
   local _, calls = eva({ "open", "settings/sound/equalizer" }, true)
-  test.contains(calls, "ipc call settings sound/equalizer")
+  test.contains(calls, "ipc settings sound/equalizer")
   _, calls = eva({ "open", "sidebar/notifications" }, true)
-  test.contains(calls, "ipc call sidebar open notifications")
+  test.contains(calls, "ipc sidebar open notifications")
 end)
 
 test.it("says so when the shell is not running", function()
@@ -57,7 +57,7 @@ end)
 test.it("reaches the capture tool with or without the shell", function()
   host()
   local _, calls = eva({ "screenshot", "region" }, true)
-  test.contains(calls, "ipc call screenshot region")
+  test.contains(calls, "ipc screenshot region")
   local result, alone = eva({ "screenshot", "region" }, false)
   test.truthy(result.ok)
   test.contains(alone, "app.lua -- screenshot region")

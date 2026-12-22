@@ -2,7 +2,7 @@
 -- the history, kept beside no picture, and said plainly when tesseract is missing.
 -- tesseract is stubbed here; tools/see/capture-text.steps runs the real one.
 --
---     morf test --no-dbus tests/capture_text_spec.lua
+--     evaa test --no-dbus tests/capture_text_spec.lua
 local test = morf.test
 
 local TOOL = "../apps/screenshot/app.lua"

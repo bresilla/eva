@@ -2,7 +2,7 @@
 -- the charge limit written back to it, adaptive charging's decision, UPower's
 -- switch against a stand-in bus, and all of it on the Power page.
 --
---     morf test --no-dbus tests/charging_spec.lua
+--     evaa test --no-dbus tests/charging_spec.lua
 local test=morf.test
 local HOST=[[
   local ui=require("morf.ui")

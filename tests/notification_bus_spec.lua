@@ -2,7 +2,7 @@
 -- a recording stand-in for the bus. tools/see/notify-bus.steps runs the same
 -- paths on a real session bus.
 --
---     morf test --no-dbus tests/notification_bus_spec.lua
+--     evaa test --no-dbus tests/notification_bus_spec.lua
 local test = morf.test
 
 local HOST = [[

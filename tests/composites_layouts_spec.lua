@@ -1,7 +1,7 @@
 -- morf's file chooser (lib.kit.composites) worked by
 -- the pointer and by the keyboard, in each theme.
 --
---     morf test --no-dbus tests/composites_layouts_spec.lua
+--     evaa test --no-dbus tests/composites_layouts_spec.lua
 
 local test = morf.test
 

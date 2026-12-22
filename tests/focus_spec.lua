@@ -2,7 +2,7 @@
 -- Shift+Tab walks back, Return clicks the one with focus, and the theme's
 -- ring shows for the keyboard only -- never for a click.
 --
---     morf test --no-dbus tests/focus_spec.lua
+--     evaa test --no-dbus tests/focus_spec.lua
 
 local test = morf.test
 

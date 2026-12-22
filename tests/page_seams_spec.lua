@@ -1,6 +1,6 @@
 -- The seams a page reaches the shell through: the panel system, the launcher,
 -- the tiles, and which page takes the keyboard.
---     morf test --no-dbus tests/page_seams_spec.lua
+--     evaa test --no-dbus tests/page_seams_spec.lua
 local test = morf.test
 local HOST = [[
   if morf.env("MOVED") == "1" then

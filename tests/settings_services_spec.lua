@@ -2,7 +2,7 @@
 -- Hyprland in both of its languages, what commands print, what buses answer,
 -- and where a secret is and is not allowed to go.
 --
---     morf test --no-dbus tests/settings_services_spec.lua
+--     evaa test --no-dbus tests/settings_services_spec.lua
 local test = morf.test
 
 local HOST = [[

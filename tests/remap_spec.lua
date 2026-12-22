@@ -2,7 +2,7 @@
 -- the NixOS service staying narrow. Nothing here starts a remapper: kanata itself
 -- runs in nix/tests/windows.py, inside a VM.
 --
---     morf test --no-dbus tests/remap_spec.lua
+--     evaa test --no-dbus tests/remap_spec.lua
 
 local test = morf.test
 

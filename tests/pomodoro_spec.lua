@@ -3,7 +3,7 @@
 -- session driven through the shell's verbs on a real compositor is
 -- tools/see/pomodoro.steps'.
 --
---     morf test --no-dbus tests/pomodoro_spec.lua
+--     evaa test --no-dbus tests/pomodoro_spec.lua
 
 local test = morf.test
 
@@ -181,7 +181,7 @@ local function verbs()
   local out = {}
   for _, run in ipairs(test.runs()) do
     local line = table.concat(run, " ")
-    local verb = line:match("ipc call (focus %a+)")
+    local verb = line:match("ipc (focus %a+)")
     if verb then out[#out + 1] = verb end
   end
   return out
@@ -310,7 +310,7 @@ test.it("hands its words to the tool as a job", function()
   local log = morf.env("XDG_STATE_HOME") .. "/pomodoro-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
   test.load("../shell/init.lua", { source = morf.fs.read(ROOT .. "tests/fixtures/cli_host.lua") })
-  test.ipc("run", "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  test.ipc("run", "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. morf.env("XDG_STATE_HOME"), "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"),
     "sh", ROOT .. "apps/pomodoro/cli", "start")
   test.wait(function() return test.ipc("result") end, 8000, "the tool answered")

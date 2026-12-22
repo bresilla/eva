@@ -2,7 +2,7 @@
 -- skin: it renders, answers the pointer, shows a ring only for keyboard
 -- focus, and a theme switch rebuilds it with no node left behind.
 --
---     morf test --no-dbus tests/kit_control_spec.lua
+--     evaa test --no-dbus tests/kit_control_spec.lua
 
 local test = morf.test
 

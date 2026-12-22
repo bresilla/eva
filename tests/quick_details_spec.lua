@@ -3,7 +3,7 @@
 -- Settings window, the panel and the window each build their own copy of a
 -- page, and what leads to a quick control's page reaches the panel.
 --
---     morf test --no-dbus tests/quick_details_spec.lua
+--     evaa test --no-dbus tests/quick_details_spec.lua
 local test=morf.test
 local SOURCE=[[
   require("init")

@@ -1,6 +1,6 @@
 -- The Assistant page against a local fake server and a stand-in keyring: real
 -- curl, real streaming, no real API.
---     morf test --no-dbus tests/assistant_page_spec.lua
+--     evaa test --no-dbus tests/assistant_page_spec.lua
 local test = morf.test
 local ROOT = morf.env("PWD")
 local BIN = ROOT .. "/tests/fixtures/bin-stand-in"

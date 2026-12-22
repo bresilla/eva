@@ -1,7 +1,7 @@
 -- The phone tiles beyond the first board: what each speaks to, against a
 -- stand-in bus or process, and each of them on the real board.
 --
---     morf test --no-dbus tests/quick_more_spec.lua
+--     evaa test --no-dbus tests/quick_more_spec.lua
 local test=morf.test
 local HOST=[[
   local dbus_client=require("lib.services.dbus")

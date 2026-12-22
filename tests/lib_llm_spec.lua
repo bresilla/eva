@@ -1,6 +1,6 @@
--- The assistant's transport against a local fake HTTP server: real curl, real
--- sockets, a stand-in provider. No real API is called.
---     morf test --no-dbus tests/lib_llm_spec.lua
+-- The assistant's transport against a local fake HTTP server: morf's own HTTP
+-- client, real sockets, a stand-in provider. No real API is called.
+--     evaa test --no-dbus tests/lib_llm_spec.lua
 local test = morf.test
 local HOST = [[
   local llm = require("lib.integrations.llm")
@@ -25,14 +25,21 @@ local HOST = [[
   end
   morf.ipc.state = function() return { text = run.text, done = run.done, outcome = run.outcome or {} } end
   morf.ipc.stop = function() run.stream.stop() end
-  -- What the live curl shows the rest of the machine.
-  morf.ipc.exposed = function()
-    local pid = run.stream.pid()
-    local stat = morf.fs.stat(run.stream.body_path)
-    return { pid = pid, cmdline = morf.fs.read("/proc/" .. pid .. "/cmdline"), environ = morf.fs.read("/proc/" .. pid .. "/environ"),
-      body = morf.fs.read(run.stream.body_path), mode = stat.mode, path = run.stream.body_path }
+  -- What a live reply shows the rest of the machine: the programs this process
+  -- runs, those of them with `key` in sight, and the request files it wrote.
+  morf.ipc.exposed = function(key)
+    local out = { programs = 0, leaked = {}, files = #morf.fs.glob(morf.env("XDG_RUNTIME_DIR") .. "/eva/request-*") }
+    for _, list in ipairs(morf.fs.glob("/proc/" .. morf.process_id .. "/task/*/children")) do
+      for pid in morf.fs.read(list):gmatch("%d+") do
+        out.programs = out.programs + 1
+        for _, name in ipairs { "cmdline", "environ" } do
+          local ok, text = pcall(morf.fs.read, "/proc/" .. pid .. "/" .. name)
+          if ok and text and text:find(key, 1, true) then out.leaked[#out.leaked + 1] = name end
+        end
+      end
+    end
+    return out
   end
-  morf.ipc.exists = function(path) return morf.fs.exists(path) end
   morf.ipc.models = function(kind, key)
     run = { done = false }
     llm.models({ kind = kind, base = "http://127.0.0.1:" .. port .. (kind == "openai" and "/v1" or "") },
@@ -104,20 +111,16 @@ test.describe("assistant transport", function()
     test.ipc("quit_server")
   end)
 
-  test.it("shows the rest of the machine no key while curl runs", function()
+  test.it("shows the rest of the machine no key while a reply comes in", function()
     start()
     test.ipc("start", "anthropic", "sk-eva-test", "slow")
     test.wait(function() return test.ipc("state").text:find("tick", 1, true) end, 5000, "the first words")
-    local seen = test.ipc("exposed")
-    test.truthy(seen.cmdline:find("curl", 1, true), "that was not curl")
-    test.falsy(seen.cmdline:find("sk-eva-test", 1, true), "the key is on curl's command line")
-    test.falsy(seen.cmdline:find("127.0.0.1", 1, true), "the address is on curl's command line")
-    test.falsy(seen.environ:find("sk-eva-test", 1, true), "the key is in curl's environment")
-    test.falsy(seen.body:find("sk-eva-test", 1, true), "the key is in the request file")
-    test.eq(seen.mode & 511, 384, "the request file is readable by others")
+    local seen = test.ipc("exposed", "sk-eva-test")
+    test.truthy(seen.programs >= 1, "the stand-in server was not seen, so nothing was looked at")
+    test.eq(seen.leaked, {}, "a program has the key in sight")
+    test.eq(seen.files, 0, "the request was written to a file")
     test.ipc("stop")
     finished()
-    test.falsy(test.ipc("exists", seen.path), "the request file stayed behind")
     test.ipc("quit_server")
   end)
 

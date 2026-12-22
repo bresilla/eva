@@ -1,7 +1,7 @@
 -- A row's long title wraps and the row grows to hold it; a caption's note stands
 -- beside its title, on the card's width.
 --
---     morf test tests/page_row_spec.lua
+--     evaa test tests/page_row_spec.lua
 
 local test = morf.test
 

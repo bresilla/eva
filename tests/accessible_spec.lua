@@ -2,7 +2,7 @@
 -- every control it shows a role and a name, its panels a landmark, and the
 -- shell no unnamed thing a screen reader could land on.
 --
---     morf test --no-dbus tests/accessible_spec.lua
+--     evaa test --no-dbus tests/accessible_spec.lua
 
 local test = morf.test
 

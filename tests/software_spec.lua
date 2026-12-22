@@ -2,7 +2,7 @@
 -- Every system here is a stand-in: `flatpak` and `nix` are stubbed, or held back by
 -- EVA_DRY_RUN, and nothing is installed or removed.
 --
---     morf test --no-dbus tests/software_spec.lua
+--     evaa test --no-dbus tests/software_spec.lua
 local test = morf.test
 local host = assert(load(morf.fs.read(morf.env("PWD") .. "/tests/fixtures/launcher_host.lua")))()
 

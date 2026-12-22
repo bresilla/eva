@@ -1,7 +1,7 @@
 -- The quick settings' tile board, in the real shell: what is offered, honest
 -- state, the editor by mouse and by touch, how tiles feel, and the phone sheet.
 --
---     morf test --no-dbus tests/quick_tiles_spec.lua
+--     evaa test --no-dbus tests/quick_tiles_spec.lua
 local test=morf.test
 local SOURCE=[[
   local tiles={}

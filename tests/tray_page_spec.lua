@@ -1,7 +1,7 @@
 -- The tray's Settings page on a real bar model: each item's place and order, its
 -- limit, and where it is offered.
 --
---     morf test --no-dbus tests/tray_page_spec.lua
+--     evaa test --no-dbus tests/tray_page_spec.lua
 
 local test = morf.test
 

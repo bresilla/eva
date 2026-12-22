@@ -3,7 +3,7 @@
 -- server's restart on Sound's second page; then `eva-audio`'s words, a job on
 -- shell/sound_cli.lua, and its command line. PipeWire is never reached.
 --
---     morf test --no-dbus tests/audio_spec.lua
+--     evaa test --no-dbus tests/audio_spec.lua
 
 local test = morf.test
 
@@ -146,7 +146,7 @@ local function cli(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/audio-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -165,7 +165,7 @@ end)
 
 test.it("alone it opens Sound in the Settings window", function()
   local calls, result = cli({}, { "STUB_UP=1" })
-  test.contains(calls, "ipc call settings sound")
+  test.contains(calls, "ipc settings sound")
   test.truthy(result.ok)
 end)
 

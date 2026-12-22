@@ -1,6 +1,6 @@
 -- The Assistant's settings page, typed into as a person does. The keyring is
 -- the stand-in and the provider a local fake.
---     morf test --no-dbus tests/assistant_settings_spec.lua
+--     evaa test --no-dbus tests/assistant_settings_spec.lua
 local test = morf.test
 local BIN = morf.env("PWD") .. "/tests/fixtures/bin-stand-in"
 local KEY = "sk-eva-test"

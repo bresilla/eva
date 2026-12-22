@@ -4,7 +4,7 @@
 -- A real freeze on a real sway is tools/see/zoom.steps'. Hyprland itself never
 -- runs here: `hyprctl` is a stub in every test.
 --
---     morf test --no-dbus tests/zoom_spec.lua
+--     evaa test --no-dbus tests/zoom_spec.lua
 
 local test = morf.test
 

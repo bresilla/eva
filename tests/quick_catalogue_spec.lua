@@ -1,7 +1,7 @@
 -- The quick settings' catalogue past the first tiles, on the one board, and the
 -- rules for what folds when a status bar runs out of room.
 --
---     morf test --no-dbus tests/quick_catalogue_spec.lua
+--     evaa test --no-dbus tests/quick_catalogue_spec.lua
 local test = morf.test
 
 local HOST = [==[

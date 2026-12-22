@@ -1,7 +1,7 @@
 -- All settings: the way in from the panel, the categories, search, Back, and
 -- that nothing a person might set is out of reach.
 --
---     morf test --no-dbus tests/settings_home_spec.lua
+--     evaa test --no-dbus tests/settings_home_spec.lua
 local test = morf.test
 
 local function load(style, size)

@@ -1,5 +1,5 @@
 -- Quick notes: plain files, written after the typing stops.
---     morf test --no-dbus tests/notes_page_spec.lua
+--     evaa test --no-dbus tests/notes_page_spec.lua
 local test = morf.test
 local HOST = [[
   local ui = require("morf.ui")

@@ -2,7 +2,7 @@
 -- where it shows. The clock is the spec's: `morf.time.now` does not follow
 -- test.advance.
 --
---     morf test --no-dbus tests/focus_modes_spec.lua
+--     evaa test --no-dbus tests/focus_modes_spec.lua
 local test = morf.test
 
 local HOST = [[

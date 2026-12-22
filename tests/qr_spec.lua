@@ -3,7 +3,7 @@
 -- reads its codes back). A code read back off the screen by a real decoder is
 -- tools/see/qr.steps'.
 --
---     morf test --no-dbus tests/qr_spec.lua
+--     evaa test --no-dbus tests/qr_spec.lua
 
 local test = morf.test
 
@@ -233,7 +233,7 @@ local function cli(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/qr-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -247,12 +247,12 @@ local function cli(args, env)
 end
 
 test.it("opens Tools on text", function()
-  test.contains(cli({ "hello", "world" }, { "STUB_UP=1" }), "ipc call tools qr hello world")
+  test.contains(cli({ "hello", "world" }, { "STUB_UP=1" }), "ipc tools qr hello world")
 end)
 
 test.it("keeps a network's password off the shell's command line", function()
   local calls = cli({ "wifi", "home", "--hidden" }, { "STUB_UP=1" })
-  test.contains(calls, "ipc call tools qr wifi home --hidden --input ")
+  test.contains(calls, "ipc tools qr wifi home --hidden --input ")
 end)
 
 test.it("writes a PNG as a job, and wants a file and a text", function()

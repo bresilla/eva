@@ -2,7 +2,7 @@
 -- real image workers, read and joined the real way, and the join held against
 -- the page. tools/see/capture-scroll.steps runs it on a real window.
 --
---     morf test --no-dbus tests/capture_scroll_spec.lua
+--     evaa test --no-dbus tests/capture_scroll_spec.lua
 local test = morf.test
 
 local TOOL = "../apps/screenshot/app.lua"

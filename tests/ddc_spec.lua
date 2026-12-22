@@ -2,7 +2,7 @@
 -- that nothing speaks to a monitor unless the system said it may. The hardware
 -- is lib/services/host_fake.lua here: real DDC/CI cannot be run in a spec or a VM.
 --
---     morf test --no-dbus tests/ddc_spec.lua
+--     evaa test --no-dbus tests/ddc_spec.lua
 
 local test = morf.test
 

@@ -1,7 +1,7 @@
 -- The night light: the sun's times for a place and a day, the commands the tile
 -- and eva-nightlight share, and eva-nightlight reaching them.
 --
---     morf test --no-dbus tests/nightlight_spec.lua
+--     evaa test --no-dbus tests/nightlight_spec.lua
 
 local test = morf.test
 
@@ -116,7 +116,7 @@ local function cli(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/night-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log, "HOME=" .. state,
+  local argv = { "env", "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log, "HOME=" .. state,
     "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -129,7 +129,7 @@ end
 
 test.it("eva-nightlight asks the shell when it is up", function()
   local _, calls = cli({ "on", "3500" }, { "STUB_UP=1" })
-  test.contains(calls, "ipc call nightlight on 3500")
+  test.contains(calls, "ipc nightlight on 3500")
   test.falsy(calls:find("job/app.lua", 1, true))
 end)
 

@@ -1,6 +1,6 @@
 -- The notification store: what survives a restart, what never reaches the file.
 --
---     morf test --no-dbus tests/notification_store_spec.lua
+--     evaa test --no-dbus tests/notification_store_spec.lua
 local test = morf.test
 
 local HOST = [[

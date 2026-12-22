@@ -3,7 +3,7 @@
 -- placing and taking one away, allowing a machine that asks, and the daemon
 -- stopped and started. The requests go out in the daemon's own JSON.
 --
---     morf test --no-dbus tests/lan_mouse_spec.lua
+--     evaa test --no-dbus tests/lan_mouse_spec.lua
 local test = morf.test
 
 local function load(style)

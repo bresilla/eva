@@ -1,8 +1,8 @@
 -- eva, headless: it loads, the drawers open and close over IPC and on
 -- the pointer, the launcher searches, and snapshots of each state.
 --
---     morf test --no-dbus tests/eva_spec.lua
---     nixVulkanIntel morf test --no-dbus tests/eva_spec.lua   # with snapshots
+--     evaa test --no-dbus tests/eva_spec.lua
+--     nixVulkanIntel evaa test --no-dbus tests/eva_spec.lua   # with snapshots
 --
 -- `morf test` points the XDG folders at a scratch directory, so the settings
 -- and the launch history are written there. The scheme is fixed to the

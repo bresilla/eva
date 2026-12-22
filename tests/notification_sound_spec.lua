@@ -1,7 +1,7 @@
 -- Notification sounds: off until asked for, and the ring mode decides. Requests
 -- go to the EVA_FAKE_SOUND file: nothing is played here.
 --
---     morf test --no-dbus tests/notification_sound_spec.lua
+--     evaa test --no-dbus tests/notification_sound_spec.lua
 local test = morf.test
 
 local HOST = [[

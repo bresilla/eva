@@ -2,7 +2,7 @@
 -- spotlight's field as one box with a circle out of it, in both themes. The
 -- overlay on a real compositor is tools/see/find.steps'.
 --
---     morf test --no-dbus tests/find_spec.lua
+--     evaa test --no-dbus tests/find_spec.lua
 
 local test = morf.test
 

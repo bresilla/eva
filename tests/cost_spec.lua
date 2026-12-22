@@ -3,7 +3,7 @@
 -- plus the margin, so a pass, a binding, a module or a built view that outgrows
 -- that runs out of fuel here. The scene's nodes are counted the same way.
 --
---     morf test --no-dbus tests/cost_spec.lua
+--     evaa test --no-dbus tests/cost_spec.lua
 --
 -- MEASURED and NODES: the worst of both themes on a desk and a phone. MARGIN:
 -- how far past them a scene may go.
@@ -30,7 +30,7 @@ local HOST = [[
   morf.ipc.run = function(line)
     answer = nil
     local argv = morf.json.decode(line)
-    for i, word in ipairs(argv) do if word == "@morf" then argv[i] = morf.executable end end
+    for i, word in ipairs(argv) do if word == "@evaa" then argv[i] = morf.executable end end
     morf.process.run(argv, { timeout_ms = 120000 }, function(result) answer = result end)
     return true
   end
@@ -50,7 +50,7 @@ local function check(style, form, caps, ipcs, settings)
     "EVA_WALLPAPER=", "EVA_FONT_FILE=", "LULE_A=/nonexistent/lule" }
   if FORMS[form].devices then argv[#argv + 1] = "EVA_INPUT_DEVICES=" .. FORMS[form].devices end
   if settings then argv[#argv + 1] = "EVA_SETTINGS=" .. settings end
-  for _, word in ipairs { "@morf", "check", "shell/init.lua", "--no-dbus", "--isolate",
+  for _, word in ipairs { "@evaa", "check", "shell/init.lua", "--no-dbus", "--isolate",
     "--after", "3000", "--size", FORMS[form].size } do argv[#argv + 1] = word end
   for _, call in ipairs(ipcs or {}) do
     argv[#argv + 1] = "--ipc"
@@ -58,7 +58,7 @@ local function check(style, form, caps, ipcs, settings)
   end
   test.source(HOST)
   test.ipc("run", morf.json.encode(argv))
-  local answer = test.wait(function() return test.ipc("answer") end, 120000, "morf check did not come back")
+  local answer = test.wait(function() return test.ipc("answer") end, 120000, "evaa check did not come back")
   return tostring(answer.stdout or "") .. tostring(answer.stderr or ""), answer.code
 end
 

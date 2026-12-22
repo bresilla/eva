@@ -1,6 +1,6 @@
 -- The wallpaper: which picture, and whether the shell paints it.
 --
---     morf test --no-dbus tests/wallpaper_spec.lua
+--     evaa test --no-dbus tests/wallpaper_spec.lua
 local test = morf.test
 local ROOT = morf.fs.join(morf.env("PWD") or ".", "tests/fixtures/wallpapers")
 local function picture(name) return ROOT .. "/" .. name .. ".png" end

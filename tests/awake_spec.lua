@@ -3,7 +3,7 @@
 -- shell's `awake` verb. The verb itself is tests/tool_verbs_spec.lua's; the
 -- tile, the bar and the real verb together are tools/see/awake.steps'.
 --
---     morf test --no-dbus tests/awake_spec.lua
+--     evaa test --no-dbus tests/awake_spec.lua
 
 local test = morf.test
 
@@ -97,7 +97,7 @@ end)
 
 -- --------------------------------------------------------------------- jobs --
 
--- The shell's answer, as `morf ipc call` gives it.
+-- The shell's answer, as `evaa ipc` gives it.
 local function answer(on, stop)
   return { code = 0, stdout = ([[{"n":1,"ok":true,"result":["{\"on\":%s,\"until\":%s}"]}]]):format(tostring(on), tostring(stop)) }
 end
@@ -135,7 +135,7 @@ end)
 
 test.it("30m is thirty minutes of the shell's", function()
   job({ "30m" }, answer(true, MONDAY + 1800))
-  test.contains(verbs()[1], "call awake on 30")
+  test.contains(verbs()[1], "awake on 30")
 end)
 
 test.it("words are minutes however they are said", function()
@@ -143,13 +143,13 @@ test.it("words are minutes however they are said", function()
     local words = {}
     for word in case[1]:gmatch("%S+") do words[#words + 1] = word end
     job(words, answer(true, MONDAY + 60))
-    test.contains(verbs()[1], "call awake on " .. case[2], case[1])
+    test.contains(verbs()[1], "awake on " .. case[2], case[1])
   end
 end)
 
 test.it("off lets go", function()
   job({ "off" }, answer(false, 0))
-  test.contains(verbs()[1], "call awake off")
+  test.contains(verbs()[1], "awake off")
 end)
 
 test.it("a job with no shell fails and says so", function()
@@ -165,7 +165,7 @@ test.it("--pid holds while the process lives, then lets go", function()
   local proc = fresh()
   morf.fs.mkdir(proc .. "/77")
   local out = job({ "--pid", "77" }, answer(true, 0), { EVA_PROC_ROOT = proc })
-  test.contains(verbs()[1], "call awake on")
+  test.contains(verbs()[1], "awake on")
   test.advance(5000)
   test.eq(read(out), "")
   morf.fs.remove(proc .. "/77")
@@ -173,7 +173,7 @@ test.it("--pid holds while the process lives, then lets go", function()
   test.settle(200)
   test.contains(read(out), "0\nprocess 77 ended")
   local all = verbs()
-  test.contains(all[#all], "call awake off")
+  test.contains(all[#all], "awake off")
 end)
 
 test.it("--pid leaves a time put on it since", function()
@@ -194,7 +194,7 @@ local function cli(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/awake-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -212,7 +212,7 @@ test.it("the command line runs the shell's own code as a job", function()
 end)
 
 test.it("alone it opens Focus in the Settings window", function()
-  test.contains(cli({}, { "STUB_UP=1" }), "ipc call settings focus")
+  test.contains(cli({}, { "STUB_UP=1" }), "ipc settings focus")
 end)
 
 test.it("its help is its header", function()

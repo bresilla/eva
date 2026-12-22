@@ -1,7 +1,7 @@
 -- Universal search, the action panel, the keyboard, and answers landing late, on
 -- the real shell.
 --
---     morf test --no-dbus tests/launcher_search_spec.lua
+--     evaa test --no-dbus tests/launcher_search_spec.lua
 
 local test = morf.test
 local host = assert(load(morf.fs.read(morf.env("PWD") .. "/tests/fixtures/launcher_host.lua")))()

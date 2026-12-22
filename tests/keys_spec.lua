@@ -1,7 +1,7 @@
 -- Keyboard shortcuts, eva-keys' list: the compositor's bindings and the shell's
 -- as one list, spelled and searched. hyprctl is stubbed.
 --
---     morf test --no-dbus tests/keys_spec.lua
+--     evaa test --no-dbus tests/keys_spec.lua
 
 local test = morf.test
 

@@ -2,7 +2,7 @@
 -- model and from the overview's desks. The stand-in compositor here;
 -- nix/tests/windows.py does the same with two screens on Hyprland 0.55.4.
 --
---     morf test --no-dbus tests/workspaces_move_spec.lua
+--     evaa test --no-dbus tests/workspaces_move_spec.lua
 
 local test = morf.test
 

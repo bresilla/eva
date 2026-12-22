@@ -2,7 +2,7 @@
 -- a stand-in for evtest, never believed from one event; and what the shell does
 -- with it: the form flips, the keyboard offers itself, rotation follows.
 --
---     morf test --no-dbus tests/posture_spec.lua
+--     evaa test --no-dbus tests/posture_spec.lua
 local test=morf.test
 local HOST=[[
   local ui=require("morf.ui")

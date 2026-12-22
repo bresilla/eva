@@ -4,7 +4,7 @@
 -- page starting its program. The menu keeps two of eva's entries, and nothing
 -- of a tool loads before its page opens.
 --
---     morf test --no-dbus tests/tools_routes_spec.lua
+--     evaa test --no-dbus tests/tools_routes_spec.lua
 
 local test = morf.test
 
@@ -179,7 +179,7 @@ local function cli(argv, up)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/tools-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local full = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local full = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"), "EVA_DRY_RUN=1" }
   if up then full[#full + 1] = "STUB_UP=1" end
   for _, word in ipairs(argv) do full[#full + 1] = word end
@@ -197,20 +197,20 @@ test.it("each tool's command alone opens its page", function()
     ruler = "tools ruler", kill = "tools kill", screenshot = "tools screenshot",
     keys = "settings input/shortcuts", breaks = "settings breaks" }
   for tool, call in pairs(pages) do
-    test.contains(cli({ "sh", ROOT .. "apps/" .. tool .. "/cli" }, true), "ipc call " .. call, tool)
+    test.contains(cli({ "sh", ROOT .. "apps/" .. tool .. "/cli" }, true), "ipc " .. call, tool)
   end
-  test.contains(cli({ "sh", ROOT .. "apps/bin/eva-record" }, true), "ipc call tools screenshot")
+  test.contains(cli({ "sh", ROOT .. "apps/bin/eva-record" }, true), "ipc tools screenshot")
 end)
 
 test.it("with words a tool's command does what it did", function()
-  test.contains(cli({ "sh", ROOT .. "apps/disk/cli", "/" }, true), "ipc call tools disk /")
-  test.contains(cli({ "sh", ROOT .. "apps/logs/cli", "sshd.service" }, true), "ipc call tools logs sshd.service")
-  test.contains(cli({ "sh", ROOT .. "apps/messages/cli", "sms:+31" }, true), "ipc call tools messages sms:+31")
+  test.contains(cli({ "sh", ROOT .. "apps/disk/cli", "/" }, true), "ipc tools disk /")
+  test.contains(cli({ "sh", ROOT .. "apps/logs/cli", "sshd.service" }, true), "ipc tools logs sshd.service")
+  test.contains(cli({ "sh", ROOT .. "apps/messages/cli", "sms:+31" }, true), "ipc tools messages sms:+31")
   test.contains(cli({ "sh", ROOT .. "apps/draw/cli", "start" }, true), "app " .. ROOT .. "apps/draw/app.lua")
   test.contains(cli({ "sh", ROOT .. "apps/find/cli", "--spotlight" }, true), "app " .. ROOT .. "apps/find/app.lua")
   test.contains(cli({ "sh", ROOT .. "apps/colorpick/cli", "--pick" }, true), "apps/colorpick/app.lua -- --pick")
   test.contains(cli({ "sh", ROOT .. "apps/clipboard/cli", "--watch" }, true), "apps/clipboard/app.lua -- --watch")
-  test.contains(cli({ "sh", ROOT .. "apps/kill/cli", "--pick" }, true), "ipc call kill_mode")
+  test.contains(cli({ "sh", ROOT .. "apps/kill/cli", "--pick" }, true), "ipc kill_mode")
 end)
 
 test.it("with no shell, an overlay's command alone draws as it did, and a page's says why not", function()
@@ -222,9 +222,9 @@ test.it("with no shell, an overlay's command alone draws as it did, and a page's
 end)
 
 test.it("`eva open` reaches Tools and a tool's page", function()
-  test.contains(cli({ "sh", ROOT .. "apps/bin/eva", "open", "tools" }, true), "ipc call tools home")
-  test.contains(cli({ "sh", ROOT .. "apps/bin/eva", "open", "tools/translate" }, true), "ipc call tools translate")
-  test.contains(cli({ "sh", ROOT .. "apps/bin/eva", "open", "monitor" }, true), "ipc call tools monitor")
+  test.contains(cli({ "sh", ROOT .. "apps/bin/eva", "open", "tools" }, true), "ipc tools home")
+  test.contains(cli({ "sh", ROOT .. "apps/bin/eva", "open", "tools/translate" }, true), "ipc tools translate")
+  test.contains(cli({ "sh", ROOT .. "apps/bin/eva", "open", "monitor" }, true), "ipc tools monitor")
   local _, panel = cli({ "sh", ROOT .. "apps/bin/eva", "open", "capture" }, true)
   test.contains(panel.stderr, "dry run: capture open")
 end)

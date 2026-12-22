@@ -1,7 +1,7 @@
 -- What sits around the main features: the island, what the desktop says, and
 -- how quick and how fluid things are.
 --
---     morf test --no-dbus tests/look_extras_spec.lua
+--     evaa test --no-dbus tests/look_extras_spec.lua
 local test = morf.test
 
 local SOURCE = [[

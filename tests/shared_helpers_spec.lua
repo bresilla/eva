@@ -1,7 +1,7 @@
 -- Helpers the shell shares, each in one place: what they answer, and no second
 -- copy beside them.
 --
---     morf test --no-dbus tests/shared_helpers_spec.lua
+--     evaa test --no-dbus tests/shared_helpers_spec.lua
 local test = morf.test
 local HOST = [[
   local ui = require("morf.ui")

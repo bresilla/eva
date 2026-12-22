@@ -1,7 +1,7 @@
 -- What the login screens hold while a password is typed, and the lock itself
 -- typed into: a Backspace takes back one character whatever its size.
 --
---     morf test tests/password_spec.lua
+--     evaa test tests/password_spec.lua
 
 local test = morf.test
 

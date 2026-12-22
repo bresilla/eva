@@ -1,7 +1,7 @@
 -- The Fingerprints page over fprintd, against the stand-in reader on the fake
 -- bus: the real service code runs, and no daemon, reader or PAM stack is touched.
 --
---     morf test --no-dbus tests/fingerprint_spec.lua
+--     evaa test --no-dbus tests/fingerprint_spec.lua
 local test = morf.test
 local TOUCH = morf.env("PWD") .. "/tests/fixtures/input-devices-touch"
 

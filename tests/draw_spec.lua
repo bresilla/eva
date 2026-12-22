@@ -2,7 +2,7 @@
 -- undo and clear, words, the toolbar, and how it ends. Seeing it over a real
 -- screen is tools/see/draw.steps'.
 --
---     morf test --no-dbus tests/draw_spec.lua
+--     evaa test --no-dbus tests/draw_spec.lua
 
 local test = morf.test
 

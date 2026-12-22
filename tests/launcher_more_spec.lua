@@ -1,7 +1,7 @@
 -- The rest of what the launcher reaches: windows on either compositor, what the
 -- network answers, and the small things.
 --
---     morf test --no-dbus tests/launcher_more_spec.lua
+--     evaa test --no-dbus tests/launcher_more_spec.lua
 
 local test = morf.test
 local host = assert(load(morf.fs.read(morf.env("PWD") .. "/tests/fixtures/launcher_host.lua")))()

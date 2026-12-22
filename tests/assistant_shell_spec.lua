@@ -1,6 +1,6 @@
 -- The Assistant in the whole shell, on a phone and on a desk: the page in the
 -- panel that really holds it, a stand-in keyring, a local fake provider.
---     morf test --no-dbus tests/assistant_shell_spec.lua
+--     evaa test --no-dbus tests/assistant_shell_spec.lua
 local test = morf.test
 local ROOT = morf.env("PWD")
 local BIN = ROOT .. "/tests/fixtures/bin-stand-in"

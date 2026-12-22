@@ -2,7 +2,7 @@
 -- the tool's own process, how it stands and ends, and every door the shell has
 -- into it.
 --
---     morf test --no-dbus tests/capture_tool_spec.lua
+--     evaa test --no-dbus tests/capture_tool_spec.lua
 
 local test = morf.test
 
@@ -662,7 +662,7 @@ test.describe("the shell", function()
 
   test.it("binds the Hyprland key to the verb it passes on", function()
     local plan = require("lib.shell.capture").binding_plan("Print", "Print", "conf")
-    test.contains(plan.bind, "morf ipc call capture open")
+    test.contains(plan.bind, "evaa ipc capture open")
   end)
 
   test.it("follows what the tool publishes, and notices it going", function()

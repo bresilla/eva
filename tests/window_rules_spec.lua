@@ -2,7 +2,7 @@
 -- them, and dimming. A stand-in compositor here; nix/tests/windows.py opens real
 -- windows under the same rules on Hyprland 0.55.4.
 --
---     morf test --no-dbus tests/window_rules_spec.lua
+--     evaa test --no-dbus tests/window_rules_spec.lua
 
 local test = morf.test
 

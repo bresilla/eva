@@ -1,7 +1,7 @@
 -- A Hyprland change said the Lua way first and the classic way where that is not
 -- taken: the one helper, and every place that says one going through it.
 --
---     morf test --no-dbus tests/hypr_fallback_spec.lua
+--     evaa test --no-dbus tests/hypr_fallback_spec.lua
 local test = morf.test
 local HOST = [[
   local ui = require("morf.ui")

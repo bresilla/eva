@@ -1,6 +1,6 @@
 -- The Drop page over a stand-in for the `drop` CLI. The real one is never run
 -- here: any subcommand of it makes a key on a machine that has none.
---     morf test --no-dbus tests/drop_page_spec.lua
+--     evaa test --no-dbus tests/drop_page_spec.lua
 local test = morf.test
 local ROOT = morf.env("PWD")
 local BIN = ROOT .. "/tests/fixtures/bin-stand-in"

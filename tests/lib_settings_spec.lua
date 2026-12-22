@@ -1,7 +1,7 @@
 -- `lib/shell/settings/init.lua`: nested defaults, a sparse JSON file, every
 -- value a signal, and the file watched.
 --
---     morf test tests/lib_settings_spec.lua
+--     evaa test tests/lib_settings_spec.lua
 
 local test = morf.test
 

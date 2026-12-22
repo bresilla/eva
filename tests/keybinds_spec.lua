@@ -11,7 +11,7 @@ local HOST = [[
     function hl.bind(chord, command, opts) bound[#bound + 1] = { chord = chord, command = command, opts = opts } end
     function hl.gesture(spec) gestures[#gestures + 1] = spec.fingers .. spec.direction end
     function hl.dispatch() end
-    keys.apply(hl, "/bin/morf")
+    keys.apply(hl, "/bin/evaa")
     return { bound = bound, gestures = gestures }
   end
 ]]
@@ -26,7 +26,7 @@ test.it("every key calls a verb the shell answers", function()
   test.truthy(#all.bound > 20, "too few keys")
   local seen = {}
   for _, bind in ipairs(all.bound) do
-    local verb = bind.command:match("^/bin/morf ipc call (%S+)")
+    local verb = bind.command:match("^/bin/evaa ipc (%S+)")
     test.truthy(verbs[verb], bind.chord .. " calls `" .. tostring(verb) .. "`, which is no verb")
     test.truthy(bind.opts.description ~= "", bind.chord .. " has no description")
     local key = bind.chord .. (bind.opts.release and " up" or "")
@@ -56,7 +56,7 @@ test.it("eva-keys lists what is not bound, and leaves out what is", function()
     groups[row.group] = (groups[row.group] or 0) + 1
     test.truthy(not (row.group == "Not bound" and row.keys == "SUPER + Tab"), "a bound key listed as not bound")
     if row.group == "Not bound" and row.keys == "SUPER + W" then
-      test.contains(row.what, "morf ipc call window_menu toggle")
+      test.contains(row.what, "evaa ipc window_menu toggle")
     end
   end
   test.truthy((groups["Not bound"] or 0) > 10)

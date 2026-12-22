@@ -2,7 +2,7 @@
 -- dropping one app on another, what a folder's own actions do, hidden apps and
 -- the way back, and removing an app where the machine lets it.
 --
---     morf test --no-dbus tests/app_drawer_spec.lua
+--     evaa test --no-dbus tests/app_drawer_spec.lua
 local test = morf.test
 local host = assert(load(morf.fs.read(morf.env("PWD") .. "/tests/fixtures/launcher_host.lua")))()
 

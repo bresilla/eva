@@ -2,7 +2,7 @@
 -- solid redaction, the last region, a picture from a file, reading a picture.
 -- The tool itself is tests/capture_tool_spec.lua.
 --
---     morf test --no-dbus tests/screenshot_spec.lua
+--     evaa test --no-dbus tests/screenshot_spec.lua
 
 local test = morf.test
 
@@ -18,7 +18,7 @@ local function cli(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/shot-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "STUB_LOG=" .. log, "MORF=" .. BIN .. "/morf",
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "STUB_LOG=" .. log, "EVAA=" .. BIN .. "/evaa",
     "WAYLAND_DISPLAY=wayland-1", "HOME=" .. state, "XDG_STATE_HOME=" .. state,
     "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
@@ -117,7 +117,7 @@ end)
 test.it("asks the tool that is running", function()
   host()
   local _, calls = cli({ "region", "--edit" }, { "STUB_TOOL=1" })
-  test.contains(calls, "-i wayland-1-screenshot ipc call screenshot region how=edit")
+  test.contains(calls, "ipc -i wayland-1-screenshot screenshot region how=edit")
   test.falsy(calls:find("app.lua", 1, true))
 end)
 

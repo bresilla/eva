@@ -1,7 +1,7 @@
 -- The Settings pages used: a press in the shell, through the model and the real
 -- service code, to the stand-in's end of the bus or command, and back.
 --
---     morf test --no-dbus tests/settings_flows_spec.lua
+--     evaa test --no-dbus tests/settings_flows_spec.lua
 local test = morf.test
 
 local function load(style, env)

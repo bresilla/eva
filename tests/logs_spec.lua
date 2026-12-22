@@ -3,7 +3,7 @@
 -- bound on what is kept, and a machine with no journal. The real journalctl is
 -- tools/see/logs.steps'.
 --
---     morf test --no-dbus tests/logs_spec.lua
+--     evaa test --no-dbus tests/logs_spec.lua
 
 local test = morf.test
 

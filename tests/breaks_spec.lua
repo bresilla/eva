@@ -2,7 +2,7 @@
 -- driven from here, and the shell's focus verb and notify-send stubbed. The real
 -- idle protocol and the real notifications server are tools/see/breaks.steps'.
 --
---     morf test --no-dbus tests/breaks_spec.lua
+--     evaa test --no-dbus tests/breaks_spec.lua
 
 local test = morf.test
 
@@ -326,7 +326,7 @@ local function cli(args)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/breaks-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"), "sh", ROOT .. "apps/breaks/cli" }
   for _, word in ipairs(args) do argv[#argv + 1] = word end
   test.clear_stubs()

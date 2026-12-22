@@ -3,7 +3,7 @@
 -- Settings' Updates page, and `eva-update --check`. No spec runs a rebuild:
 -- every path here is the canned log or a stand-in.
 --
---     morf test --no-dbus tests/update_spec.lua
+--     evaa test --no-dbus tests/update_spec.lua
 
 local test = morf.test
 
@@ -278,7 +278,7 @@ local function cli(args, up)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/update-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   if up then argv[#argv + 1] = "STUB_UP=1" end
   argv[#argv + 1] = "sh"
@@ -295,7 +295,7 @@ test.it("asks the shell's own code for the count, with no window", function()
 end)
 
 test.it("alone it opens Updates in the Settings window", function()
-  test.contains(cli({}, true), "ipc call settings updates")
+  test.contains(cli({}, true), "ipc settings updates")
 end)
 
 test.it("counts with no window, as a job", function()

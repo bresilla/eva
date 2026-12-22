@@ -1,7 +1,7 @@
 -- The shell's verbs the tools of apps/ stand on: keep awake with a time on it,
 -- and the focus seam.
 --
---     morf test --no-dbus tests/tool_verbs_spec.lua
+--     evaa test --no-dbus tests/tool_verbs_spec.lua
 
 local test = morf.test
 

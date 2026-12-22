@@ -1,6 +1,6 @@
 -- Lining up the frames of a scrolling window, on rows made up here.
 --
---     morf test --no-dbus tests/lib_stitch_spec.lua
+--     evaa test --no-dbus tests/lib_stitch_spec.lua
 local test = morf.test
 
 local function check(name, body)

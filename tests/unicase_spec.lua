@@ -2,7 +2,7 @@
 -- Latin-1, the Latin Extended blocks, Greek and Cyrillic, and Tsugumori's
 -- captions going through it.
 --
---     morf test --no-dbus tests/unicase_spec.lua
+--     evaa test --no-dbus tests/unicase_spec.lua
 local test = morf.test
 local HOST = [[
   local ui = require("morf.ui")

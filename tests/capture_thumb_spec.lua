@@ -1,7 +1,7 @@
 -- The floating thumbnail after a shot: a surface of its own while it shows, a
 -- press opens the editor, left alone it fades, and a switch turns it off.
 --
---     morf test --no-dbus tests/capture_thumb_spec.lua
+--     evaa test --no-dbus tests/capture_thumb_spec.lua
 local test = morf.test
 
 local TOOL = "../apps/screenshot/app.lua"

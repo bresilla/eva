@@ -1,7 +1,7 @@
 -- A pinned shot: a surface above the windows, moved by a drag and closed by a
 -- press, from the editor, the thumbnail, the history and the command line.
 --
---     morf test --no-dbus tests/capture_pin_spec.lua
+--     evaa test --no-dbus tests/capture_pin_spec.lua
 local test = morf.test
 
 local TOOL = "../apps/screenshot/app.lua"

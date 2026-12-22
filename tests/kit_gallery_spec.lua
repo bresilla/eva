@@ -3,7 +3,7 @@
 -- when every visible node it draws stays inside its cell -- nothing
 -- overlaps a neighbour or spills -- and nothing logs an error.
 --
---     morf test --no-dbus tests/kit_gallery_spec.lua
+--     evaa test --no-dbus tests/kit_gallery_spec.lua
 
 local test = morf.test
 

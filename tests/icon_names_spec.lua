@@ -1,7 +1,7 @@
 -- Every icon name in the source is a glyph of the icon font: a name the font
 -- lacks is drawn as its letters, in place of the icon.
 --
---     morf test tests/icon_names_spec.lua
+--     evaa test tests/icon_names_spec.lua
 local test = morf.test
 
 local FOLDERS = { "shell", "themes", "lib", "apps", "apps/common" }

@@ -4,7 +4,7 @@
 -- motion, landing at once under Reduce motion, still at rest, and open again
 -- where it was after the shell is built again in place.
 --
---     morf test --no-dbus tests/settings_window_spec.lua
+--     evaa test --no-dbus tests/settings_window_spec.lua
 local test = morf.test
 local FRAME = 16
 

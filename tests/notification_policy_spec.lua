@@ -2,7 +2,7 @@
 -- screen may say, and what rides on arrival. Own notifications through the model;
 -- the bus itself is tests/notification_bus_spec.lua.
 --
---     morf test --no-dbus tests/notification_policy_spec.lua
+--     evaa test --no-dbus tests/notification_policy_spec.lua
 local test = morf.test
 
 local HOST = [[

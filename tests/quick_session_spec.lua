@@ -2,7 +2,7 @@
 -- runs at once, the rest must be held, and a password stays out of everything
 -- but the bus call.
 --
---     morf test --no-dbus tests/quick_session_spec.lua
+--     evaa test --no-dbus tests/quick_session_spec.lua
 local test=morf.test
 local SOURCE=[[
   require("init")

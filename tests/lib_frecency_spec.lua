@@ -1,6 +1,6 @@
 -- `lib/shell/launcher/frecency.lua`: launches remembered, decaying, and ranked.
 --
---     morf test tests/lib_frecency_spec.lua
+--     evaa test tests/lib_frecency_spec.lua
 
 local test = morf.test
 

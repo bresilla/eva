@@ -2,7 +2,7 @@
 -- picture over the limit a file's pixel takes, the modes, the units, the copy,
 -- and how it ends. The real clipboard over a real freeze is tools/see/ruler.steps'.
 --
---     morf test --no-dbus tests/ruler_spec.lua
+--     evaa test --no-dbus tests/ruler_spec.lua
 
 local test = morf.test
 

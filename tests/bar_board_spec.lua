@@ -1,7 +1,7 @@
 -- The bar's board, in the real shell: modules added, removed and ordered per zone
 -- and per form, by IPC and by hand on the Bar page, and each screen's own say.
 --
---     morf test --no-dbus tests/bar_board_spec.lua
+--     evaa test --no-dbus tests/bar_board_spec.lua
 local test=morf.test
 local SOURCE=[[
   require("init")

@@ -2,7 +2,7 @@
 -- `morf.options`, never to `morf.operands`, and a tool that reads the wrong one
 -- quietly opens its window instead.
 --
---     morf test --no-dbus tests/tool_flags_spec.lua
+--     evaa test --no-dbus tests/tool_flags_spec.lua
 
 local test = morf.test
 

@@ -1,7 +1,7 @@
 -- eva-record: its command line against stand-in programs. The recorder is the
 -- capture tool's, the panel's Record: tests/capture_tool_spec.lua.
 --
---     morf test --no-dbus tests/record_spec.lua
+--     evaa test --no-dbus tests/record_spec.lua
 
 local test = morf.test
 
@@ -16,7 +16,7 @@ local function cli(args, env)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/record-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "STUB_LOG=" .. log, "MORF=" .. BIN .. "/morf",
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "STUB_LOG=" .. log, "EVAA=" .. BIN .. "/evaa",
     "WAYLAND_DISPLAY=wayland-1", "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -71,7 +71,7 @@ end)
 test.it("hands a recording to the tool that is running", function()
   host()
   local _, calls = cli({ "region" }, { "STUB_TOOL=1" })
-  test.contains(calls, "ipc call record region start=1")
+  test.contains(calls, "-screenshot record region start=1")
 end)
 
 test.it("refuses a second, stops the first, and says where it went once it is written", function()
@@ -84,9 +84,9 @@ test.it("refuses a second, stops the first, and says where it went once it is wr
   local stopped, calls = cli({ "stop" }, recording)
   test.truthy(stopped.ok)
   test.contains(stopped.stdout, "capture_1.mp4")
-  local asked = calls:find("ipc call record stop", 1, true)
+  local asked = calls:find("record stop", 1, true)
   test.truthy(asked)
-  test.truthy(calls:find("ipc call record state", asked, true), "it did not wait for the recorder to finish")
+  test.truthy(calls:find("record state", asked, true), "it did not wait for the recorder to finish")
 end)
 
 test.it("says when nothing is recording", function()

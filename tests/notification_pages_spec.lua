@@ -1,7 +1,7 @@
 -- The notification and Focus pages in the whole shell, pressed as a person would,
 -- on a desk and on a phone, in both themes.
 --
---     morf test --no-dbus tests/notification_pages_spec.lua
+--     evaa test --no-dbus tests/notification_pages_spec.lua
 local test = morf.test
 
 local serial = 0

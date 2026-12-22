@@ -1,7 +1,7 @@
 -- How things move reaches every role: the shell's choice is in the shared file,
 -- and the lock, the greeter and the tools take it from there.
 --
---     morf test --no-dbus tests/motion_reach_spec.lua
+--     evaa test --no-dbus tests/motion_reach_spec.lua
 local test = morf.test
 
 local PROBE = [[

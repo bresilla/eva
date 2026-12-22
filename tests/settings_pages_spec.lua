@@ -3,7 +3,7 @@
 -- holds; every control has a name, a key reaches it, and the registry and the
 -- builders agree.
 --
---     morf test --no-dbus tests/settings_pages_spec.lua
+--     evaa test --no-dbus tests/settings_pages_spec.lua
 local test = morf.test
 
 local function load(style, size, env)

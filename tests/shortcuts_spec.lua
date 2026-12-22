@@ -2,7 +2,7 @@
 -- the IPC verbs reached by keys while the shell has the keyboard, a mouse's
 -- back button shutting what is open, and a notification flung away.
 --
---     morf test --no-dbus tests/shortcuts_spec.lua
+--     evaa test --no-dbus tests/shortcuts_spec.lua
 
 local test = morf.test
 

@@ -2,7 +2,7 @@
 -- themes, through a tool that uses all of it. The clock's own spec covers them in
 -- real use.
 --
---     morf test --no-dbus tests/tool_controls_spec.lua
+--     evaa test --no-dbus tests/tool_controls_spec.lua
 
 local test = morf.test
 

@@ -2,7 +2,7 @@
 -- be overridden, downtime, bedtime, and that nothing leaves the machine.
 -- The focus moves through the compositor's own event, from the stand-in windows.
 --
---     morf test --no-dbus tests/screen_time_spec.lua
+--     evaa test --no-dbus tests/screen_time_spec.lua
 local test = morf.test
 local host = assert(load(morf.fs.read(morf.env("PWD") .. "/tests/fixtures/launcher_host.lua")))()
 

@@ -1,7 +1,7 @@
 -- The live pill: one surface for what is going on, morphing into its panel on a
 -- press, a second activity budding off it, and wrapping a cutout on a phone.
 --
---     morf test --no-dbus tests/bar_live_spec.lua
+--     evaa test --no-dbus tests/bar_live_spec.lua
 local test=morf.test
 local SOURCE=[[
   local ui=require("morf.ui")

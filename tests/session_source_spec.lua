@@ -2,7 +2,7 @@
 -- settings' row, the lock, the greeter, Settings and the launcher call an action
 -- and draw it with.
 --
---     morf test --no-dbus tests/session_source_spec.lua
+--     evaa test --no-dbus tests/session_source_spec.lua
 local test = morf.test
 local HOST = [[
   local ui = require("morf.ui")

@@ -2,7 +2,7 @@
 -- color_chooser, font_chooser, calendar) worked by the pointer and by the
 -- keyboard, in each theme.
 --
---     morf test --no-dbus tests/composites_pickers_spec.lua
+--     evaa test --no-dbus tests/composites_pickers_spec.lua
 
 local test = morf.test
 

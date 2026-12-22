@@ -2,7 +2,7 @@
 -- where they may go, the window, and the command line. The same transforms run from
 -- a real shell pipe and checked against coreutils are tools/see/text.steps'.
 --
---     morf test --no-dbus tests/text_spec.lua
+--     evaa test --no-dbus tests/text_spec.lua
 
 local test = morf.test
 
@@ -424,7 +424,7 @@ test.it("hands what is piped in to the tool, in a file it reads", function()
   local log = morf.env("XDG_STATE_HOME") .. "/text-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
   test.load("../shell/init.lua", { source = morf.fs.read(ROOT .. "tests/fixtures/cli_host.lua") })
-  test.ipc("run", "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  test.ipc("run", "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. morf.env("XDG_STATE_HOME"), "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"),
     "sh", ROOT .. "apps/text/cli", "base64")
   test.wait(function() return test.ipc("result") end, 8000, "the tool answered")

@@ -3,7 +3,7 @@
 -- `eva-fonts` as a job. The shell's verb taking it for real is
 -- tools/see/fonts.steps'.
 --
---     morf test --no-dbus tests/fonts_spec.lua
+--     evaa test --no-dbus tests/fonts_spec.lua
 
 local test = morf.test
 
@@ -69,7 +69,7 @@ end
 local function verbs()
   local out = {}
   for _, run in ipairs(test.runs()) do
-    if run[1] == "env" then out[#out + 1] = table.concat(run, " "):match("ipc call (.*)$") end
+    if run[1] == "env" then out[#out + 1] = table.concat(run, " "):match("ipc (.*)$") end
   end
   return out
 end
@@ -129,12 +129,12 @@ local SHELL = [[
   local real = morf.process.run
   morf.process.run = function(argv, options, done)
     local line = table.concat(argv, " ")
-    if line:find("ipc call", 1, true) then
+    if line:find("evaa ipc", 1, true) then
       local reply = '{"n":1,"ok":true,"result":["{\\"font\\":\\"Rubik\\",\\"message\\":\\"Finish the capture before changing theme.\\"}"]}'
       if line:find("font:Goku", 1, true) then reply = '{"n":1,"ok":true,"result":[true]}' end
       if line:find("font:Refused", 1, true) then reply = '{"n":1,"ok":true,"result":[false]}' end
       calls = calls or {}
-      calls[#calls + 1] = line:match("ipc call (.*)$")
+      calls[#calls + 1] = line:match("ipc (.*)$")
       done { ok = true, stdout = reply }
       return
     end
@@ -267,7 +267,7 @@ local function cli(args, env)
   local log = morf.env("XDG_STATE_HOME") .. "/fonts-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
   test.load("../shell/init.lua", { source = morf.fs.read(ROOT .. "tests/fixtures/cli_host.lua") })
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. morf.env("XDG_STATE_HOME"), "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR") }
   for _, word in ipairs(env or {}) do argv[#argv + 1] = word end
   argv[#argv + 1] = "sh"
@@ -283,5 +283,5 @@ test.it("hands its words to the shell's code as a job", function()
 end)
 
 test.it("alone it opens Fonts in the Settings window", function()
-  test.contains(cli({}, { "STUB_UP=1" }), "ipc call settings theme/fonts")
+  test.contains(cli({}, { "STUB_UP=1" }), "ipc settings theme/fonts")
 end)

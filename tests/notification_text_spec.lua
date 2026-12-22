@@ -1,7 +1,7 @@
 -- What a card reads out of a notification: markup, links, codes, its face and
 -- its buttons. Nothing here draws.
 --
---     morf test --no-dbus tests/notification_text_spec.lua
+--     evaa test --no-dbus tests/notification_text_spec.lua
 local test = morf.test
 
 local HOST = [[

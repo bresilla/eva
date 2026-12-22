@@ -3,7 +3,7 @@
 -- boxes in one field, the file manager held back when dry, the mounts from a fake
 -- machine, and the page on a phone. A real home is tools/see/disk.steps'.
 --
---     morf test --no-dbus tests/disk_spec.lua
+--     evaa test --no-dbus tests/disk_spec.lua
 
 local test = morf.test
 

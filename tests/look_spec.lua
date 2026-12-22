@@ -1,7 +1,7 @@
 -- The look of everything: the colour mode and what turns it, the source, what
 -- the rest of the desktop is told, density, corners and the font file.
 --
---     morf test --no-dbus tests/look_spec.lua
+--     evaa test --no-dbus tests/look_spec.lua
 local test = morf.test
 
 local SOURCE = [[

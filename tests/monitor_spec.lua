@@ -3,7 +3,7 @@
 -- when dry, the pages, and no sampling while hidden. Real /proc and real signals
 -- are tools/see/monitor.steps'.
 --
---     morf test --no-dbus tests/monitor_spec.lua
+--     evaa test --no-dbus tests/monitor_spec.lua
 
 local test = morf.test
 

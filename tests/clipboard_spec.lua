@@ -1,7 +1,7 @@
 -- eva-clipboard: what is kept and what is never read, pins, the limit, the
 -- search, and that the history stays private.
 --
---     morf test --no-dbus tests/clipboard_spec.lua
+--     evaa test --no-dbus tests/clipboard_spec.lua
 
 local test = morf.test
 

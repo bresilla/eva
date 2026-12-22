@@ -1,7 +1,7 @@
 -- eva-colorpick: the formats, a colour read from a picture, the recent colours,
 -- the pointer on the frozen screen, and its page in Tools.
 --
---     morf test --no-dbus tests/colorpick_spec.lua
+--     evaa test --no-dbus tests/colorpick_spec.lua
 
 local test = morf.test
 

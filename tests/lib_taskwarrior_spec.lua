@@ -1,5 +1,5 @@
 -- Real CLI tests use only a scratch TASKRC and TASKDATA, never the user's.
--- morf test --no-dbus tests/lib_taskwarrior_spec.lua
+-- evaa test --no-dbus tests/lib_taskwarrior_spec.lua
 local test = morf.test
 local function on_path(name)
   for dir in (morf.env("PATH") or "/usr/local/bin:/usr/bin:/bin"):gmatch("[^:]+") do

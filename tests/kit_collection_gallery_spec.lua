@@ -1,7 +1,7 @@
 -- A table and a tree (kit Collections) in each eva theme: they draw
 -- through the theme's skin, inside their box, and answer the keys.
 --
---     morf test --no-dbus tests/kit_collection_gallery_spec.lua
+--     evaa test --no-dbus tests/kit_collection_gallery_spec.lua
 
 local test = morf.test
 

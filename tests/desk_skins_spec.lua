@@ -3,7 +3,7 @@
 -- tests/fixtures/skins) draw each surface, the lock and the greeter with
 -- nothing to warn of.
 --
---     morf test --no-dbus tests/desk_skins_spec.lua
+--     evaa test --no-dbus tests/desk_skins_spec.lua
 local test = morf.test
 
 local SKINS = { "material", "tsugumori", "eva-material", "eva-tsugumori", "base", "adwaita", "pixel", "probe" }

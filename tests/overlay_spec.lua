@@ -2,7 +2,7 @@
 -- control sits beside it, closes on Escape and on a press outside, and
 -- gives focus back to the control that opened it.
 --
---     morf test --no-dbus tests/overlay_spec.lua
+--     evaa test --no-dbus tests/overlay_spec.lua
 
 local test=morf.test
 local HOST=[[

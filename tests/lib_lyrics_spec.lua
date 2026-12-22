@@ -2,7 +2,7 @@
 -- found beside the file, in the cache, or from lrclib (a stand-in served
 -- by `python3 -m http.server` on this machine: nothing reaches the net).
 --
---     morf test tests/lib_lyrics_spec.lua
+--     evaa test tests/lib_lyrics_spec.lua
 
 local test = morf.test
 

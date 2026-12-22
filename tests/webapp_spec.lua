@@ -2,7 +2,7 @@
 -- stand-in for the web, the tile when there is none, under scratch XDG folders.
 -- Nothing reaches the network, and no browser is started.
 --
---     morf test --no-dbus tests/webapp_spec.lua
+--     evaa test --no-dbus tests/webapp_spec.lua
 
 local test = morf.test
 
@@ -209,7 +209,7 @@ local function cli(args)
   local state = morf.env("XDG_STATE_HOME")
   local log = state .. "/webapp-cli-" .. tostring(morf.time.now_ms()) .. ".log"
   morf.fs.write(log, "")
-  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "MORF=" .. BIN .. "/morf", "STUB_LOG=" .. log,
+  local argv = { "env", "PATH=" .. BIN .. ":" .. morf.env("PATH"), "EVAA=" .. BIN .. "/evaa", "STUB_LOG=" .. log,
     "HOME=" .. state, "XDG_RUNTIME_DIR=" .. morf.env("XDG_RUNTIME_DIR"), "sh", ROOT .. "apps/webapp/cli" }
   for _, word in ipairs(args) do argv[#argv + 1] = word end
   test.load("../shell/init.lua", { source = morf.fs.read(ROOT .. "tests/fixtures/cli_host.lua") })

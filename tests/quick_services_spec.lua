@@ -1,7 +1,7 @@
 -- The pure parts of quick settings: the tile grid and what speaks to the
 -- machine's hardware, each against a stand-in bus or process.
 --
---     morf test --no-dbus tests/quick_services_spec.lua
+--     evaa test --no-dbus tests/quick_services_spec.lua
 local test=morf.test
 local HOST=[[
   local dbus_client=require("lib.services.dbus")

@@ -1,5 +1,5 @@
 -- Markdown into blocks and runs.
---     morf test --no-dbus tests/lib_markup_spec.lua
+--     evaa test --no-dbus tests/lib_markup_spec.lua
 local test = morf.test
 local HOST = [[
   local markup = require("lib.shell.markup")

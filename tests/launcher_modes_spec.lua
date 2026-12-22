@@ -2,7 +2,7 @@
 -- is stood in for with `test.stub_run`; its parsing, its rows and what Return does
 -- are the real thing.
 --
---     morf test --no-dbus tests/launcher_modes_spec.lua
+--     evaa test --no-dbus tests/launcher_modes_spec.lua
 
 local test = morf.test
 local host = assert(load(morf.fs.read(morf.env("PWD") .. "/tests/fixtures/launcher_host.lua")))()

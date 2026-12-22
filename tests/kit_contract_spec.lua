@@ -2,7 +2,7 @@
 -- token, a skin for every archetype and display widget. The colour tokens
 -- and the display widgets are the wallpaper scheme's, and follow a new one.
 --
---     morf test --no-dbus tests/kit_contract_spec.lua
+--     evaa test --no-dbus tests/kit_contract_spec.lua
 local test = morf.test
 
 local HOST = [[

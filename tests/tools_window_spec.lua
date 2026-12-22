@@ -5,7 +5,7 @@
 -- it was after the shell is built again in place; and nothing of a tool loaded
 -- before its page opens.
 --
---     morf test --no-dbus tests/tools_window_spec.lua
+--     evaa test --no-dbus tests/tools_window_spec.lua
 local test = morf.test
 local FRAME = 16
 

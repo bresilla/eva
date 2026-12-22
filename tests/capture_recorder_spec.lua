@@ -3,7 +3,7 @@
 -- that hears the real signals; ffmpeg and ffprobe are stubbed.
 -- tools/see/capture-recorder.steps runs the real ffmpeg.
 --
---     morf test --no-dbus tests/capture_recorder_spec.lua
+--     evaa test --no-dbus tests/capture_recorder_spec.lua
 local test = morf.test
 
 local TOOL = "../apps/screenshot/app.lua"
