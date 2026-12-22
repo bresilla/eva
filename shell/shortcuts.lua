@@ -1,7 +1,7 @@
 -- Keyboard shortcuts for what was reachable only through IPC: while any
 -- of the shell's surfaces has the keyboard (a drawer open, the launcher
 -- typing), these move between the drawers without the compositor's binds.
--- They are the IPC verbs themselves, so a key and `morf ipc` do the same.
+-- They are the IPC verbs themselves, so a key and `evaa ipc` do the same.
 --
 -- Super-chords belong to the compositor, so these use Ctrl; a text field
 -- keeps its editing chords (Ctrl+A, C, V, ...) whatever is listed here.

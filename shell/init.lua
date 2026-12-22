@@ -8,9 +8,9 @@
 -- the dashboard at the top.
 --
 --     morf shell/init.lua
---     morf ipc call launcher          -- toggle; or `launcher open`, `launcher close`
---     morf ipc call dashboard         -- the same; `session` too
---     morf ipc call close             -- every drawer
+--     evaa ipc launcher          -- toggle; or `launcher open`, `launcher close`
+--     evaa ipc dashboard         -- the same; `session` too
+--     evaa ipc close             -- every drawer
 --
 -- The frame, the rail and the drawers are one fullscreen layer surface; only
 -- what can be clicked takes the pointer (the engine derives the input

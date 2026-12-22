@@ -28,7 +28,7 @@ end
 
 function M.shown(on) visible:set(on) end
 
--- `morf ipc call tool phone VERB`.
+-- `evaa ipc tool phone VERB`.
 M.verbs = {
   state = function()
     return { number = model.number:get(), message = model.message:get(), recents = #model.recents(),

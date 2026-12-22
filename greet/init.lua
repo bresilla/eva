@@ -430,7 +430,7 @@ morf.effect("greet.geometry",function()
   child.x,child.y,child.width,child.height=0,0,width,height
   ui.reparent(child,root)
 end,{owner=root})
--- For a test or a picture: `morf ipc call stage sheet`.
+-- For a test or a picture: `evaa ipc stage sheet`.
 morf.ipc.stage = function(to)
   if to == "sheet" then stage:set("rest") open_sheet() elseif to == "rest" then stage:set("rest") end
   if to == "leaving" and PREVIEW then depart(function() end) end

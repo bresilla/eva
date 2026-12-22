@@ -24,7 +24,7 @@ end
 
 function M.shown(on) if on and loaded and model.native() then model.read() end end
 
--- `morf ipc call tool zoom VERB`.
+-- `evaa ipc tool zoom VERB`.
 M.verbs = {
   state = function()
     load()

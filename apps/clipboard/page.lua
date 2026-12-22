@@ -19,7 +19,7 @@ function M.build(w, h)
   return require("apps.clipboard.view").build(function() return w end, function() return h end)
 end
 
--- `morf ipc call tool clipboard VERB`.
+-- `evaa ipc tool clipboard VERB`.
 M.verbs = {
   state = function()
     load()

@@ -20,7 +20,7 @@ function M.build(w, h)
   return require("apps.webapp.view").build(function() return w end, function() return h end)
 end
 
--- `morf ipc call tool webapp VERB`.
+-- `evaa ipc tool webapp VERB`.
 M.verbs = {
   state = function()
     load()

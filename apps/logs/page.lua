@@ -34,7 +34,7 @@ end
 --- Follow and hold, in the window's head.
 function M.actions() return require("apps.logs.view").actions() end
 
--- `morf ipc call tool logs VERB`.
+-- `evaa ipc tool logs VERB`.
 M.verbs = {
   state = function()
     local rows = {}

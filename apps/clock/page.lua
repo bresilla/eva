@@ -22,7 +22,7 @@ function M.shown(on)
   if on and started then model.tick() else model.rest() end
 end
 
--- `morf ipc call tool clock VERB`.
+-- `evaa ipc tool clock VERB`.
 M.verbs = {
   state = function()
     ready()

@@ -20,13 +20,13 @@ eva starts one bridge on its primary output. Request metadata is routed
 to the monitor focused when the request arrives, like polkit. The dialog stays
 there until it finishes, so changing focus cannot duplicate it or move typed
 input. Answers travel directly to the bridge through a private Unix socket;
-secrets do not cross morf's multioutput IPC. `morf ipc call keyring`
+secrets do not cross morf's multioutput IPC. `evaa ipc keyring`
 reports registration and whether a prompt is open, never credentials.
 Both Material and Tsugumori use the same controls with their theme components.
 Unlock, new-password confirmation, warnings, choice checkboxes, confirmation
 prompts and cancellation are supported.
 
-Try the dialog on the running shell with `morf ipc call keyring demo`. Enter a
+Try the dialog on the running shell with `evaa ipc keyring demo`. Enter a
 dummy password such as `test`; this preview performs no authentication and does
 not touch stored keyrings. `keyring demo new` previews matching password fields,
 and `keyring demo confirm` previews a confirmation. A demo cannot replace an
@@ -57,8 +57,8 @@ sh helpers/keyring/build.sh
 dbus-run-session -- /usr/bin/python3 helpers/keyring/test_prompter.py
 TEST_GCR_VERSION=3 dbus-run-session -- /usr/bin/python3 helpers/keyring/test_prompter.py
 TEST_KEYRING_SOCKET=1 dbus-run-session -- /usr/bin/python3 helpers/keyring/test_prompter.py
-morf test --no-dbus tests/keyring_spec.lua
-morf test --no-dbus tests/auth_monitor_spec.lua
+evaa test --no-dbus tests/keyring_spec.lua
+evaa test --no-dbus tests/auth_monitor_spec.lua
 ```
 
 Protocol test clients need Python GObject introspection and GCR typelibs;

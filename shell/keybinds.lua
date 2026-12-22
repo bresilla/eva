@@ -46,9 +46,9 @@ M.GESTURES = {
   { fingers = 4, direction = "up", verb = "overview toggle", label = "Show every workspace and window" },
 }
 
---- The bindings, for `hl` (Hyprland's Lua API), calling `morf` for the shell.
-function M.apply(hl, morf)
-  local function call(verb) return ("%s ipc call %s"):format(morf, verb) end
+--- The bindings, for `hl` (Hyprland's Lua API), calling `evaa` for the shell.
+function M.apply(hl, evaa)
+  local function call(verb) return ("%s ipc %s"):format(evaa, verb) end
   for _, bind in ipairs(M.BINDS) do
     local opts = {}
     for k, v in pairs(bind.opts or {}) do opts[k] = v end

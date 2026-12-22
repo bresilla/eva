@@ -18,7 +18,7 @@ function M.build(w, h)
   return require("apps.translate.view").build(function() return w end, function() return h end)
 end
 
--- `morf ipc call tool translate VERB`.
+-- `evaa ipc tool translate VERB`.
 M.verbs = {
   state = function()
     load()

@@ -7,7 +7,7 @@
 --   registry.entries()          -- those, and each setting a page holds
 --   registry.search("repeat")   -- entries matching, best first
 --
--- `key` is what `morf ipc call settings KEY` and `eva open settings/KEY` take.
+-- `key` is what `evaa ipc settings KEY` and `eva open settings/KEY` take.
 local M = {}
 
 M.HOME = "home"

@@ -10,7 +10,7 @@
 -- a look. Hyprland's screencast event and GeoClue's InUse cover the rest.
 --
 -- EVA_FAKE_PRIVACY="mic:Firefox,camera:Zoom,screen:OBS,location:Maps" stands in
--- for all of it, and `morf ipc call fake-privacy SPEC` moves it.
+-- for all of it, and `evaa ipc fake-privacy SPEC` moves it.
 local morf = require("morf")
 
 local M = { KINDS = { "mic", "camera", "screen", "location" } }

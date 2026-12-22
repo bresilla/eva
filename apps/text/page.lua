@@ -9,7 +9,7 @@ function M.build(w, h)
   return require("apps.text.view").build(function() return w end, function() return h end)
 end
 
--- `morf ipc call tool text VERB`.
+-- `evaa ipc tool text VERB`.
 M.verbs = {
   state = function()
     return { text = model.text:get(), tab = model.tab:get(), undo = model.undoing:get(), made = model.made:get(),

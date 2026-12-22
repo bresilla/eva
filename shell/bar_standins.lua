@@ -7,7 +7,7 @@
 --   EVA_FAKE_CALL="Name"                a call in progress
 --   EVA_FAKE_TIMER="Label:300"          a timer of so many seconds
 --
--- `morf ipc call fake-live KIND [VALUE]` moves the call and the timer.
+-- `evaa ipc fake-live KIND [VALUE]` moves the call and the timer.
 local morf = require("morf")
 local M = {}
 

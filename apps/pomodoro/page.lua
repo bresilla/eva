@@ -18,7 +18,7 @@ function M.build(w, h)
   return require("apps.pomodoro.view").build(function() return w end, function() return h end)
 end
 
--- `morf ipc call tool pomodoro VERB`.
+-- `evaa ipc tool pomodoro VERB`.
 M.verbs = {
   state = function()
     ready()

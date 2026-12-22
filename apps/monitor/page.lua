@@ -32,7 +32,7 @@ end
 --- Pause and play, in the window's head.
 function M.actions() return require("apps.monitor.view").actions() end
 
--- `morf ipc call tool monitor VERB`.
+-- `evaa ipc tool monitor VERB`.
 M.verbs = {
   state = function()
     ready()

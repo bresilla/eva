@@ -170,7 +170,7 @@ end
 --- any of charging, plugged, full, limited, saver, wireless, fast, slow,
 --- watts=N and limit=N: "57,charging,fast,limit=80". Its power supplies are a
 --- tree of real files in the cache, read and written as the kernel's are.
---- `morf ipc call fake-battery SPEC` moves it.
+--- `evaa ipc fake-battery SPEC` moves it.
 function M.stand_in(spec)
   local charger = require("lib.services.charger")
   local dir = morf.paths.cache("fake-power-supply")

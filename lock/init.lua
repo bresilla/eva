@@ -555,7 +555,7 @@ if HELD and prefs.blank_after > 0 and not phone_screen.present() and morf.idle t
   end)
 end
 
--- In a window, `morf ipc call stage sheet` puts it where a test wants it;
+-- In a window, `evaa ipc stage sheet` puts it where a test wants it;
 -- a held lock answers no such thing.
 if not HELD then
   morf.ipc.stage = function(to)

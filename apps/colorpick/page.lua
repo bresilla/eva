@@ -23,7 +23,7 @@ end
 
 function M.shown(on) if on then reload() end end
 
--- `morf ipc call tool colorpick VERB`.
+-- `evaa ipc tool colorpick VERB`.
 M.verbs = {
   state = function()
     return { picked = model.picked:get(), format = model.format:get(), recent = model.recent:get(),

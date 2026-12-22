@@ -45,7 +45,7 @@ end
 
 function M.shown(on) if not on then model.full:set(false) end end
 
--- `morf ipc call tool qr VERB`.
+-- `evaa ipc tool qr VERB`.
 M.verbs = {
   state = function() return model.state() end,
   text = function(...)

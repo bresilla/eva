@@ -322,7 +322,7 @@ function send(kind, ...)
 end
 
 --- A request as polkit would send one, for trying the dialog out
---- (`morf ipc call polkit demo`): any password but "wrong" is taken, and
+--- (`evaa ipc polkit demo`): any password but "wrong" is taken, and
 --- it goes nowhere.
 function M.demo()
   local fake = { action_id = "org.freedesktop.systemd1.manage-units", user = morf.env("USER") or "you",

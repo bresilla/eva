@@ -193,9 +193,9 @@ at a time, Back going up to All tools.
 The app menu holds two of eva's entries, **Settings** and **Tools**. Typing a
 tool's name, something it holds or a word for it into the launcher finds the tool
 and opens its page. `eva open tools`, `eva open tools/NAME`, `eva open NAME` and
-`morf ipc call tools NAME` open the window too (`tools home` is All tools, `tools
-close` shuts it and `tools state` says where it stands); `morf ipc call tool NAME
-VERB` is a verb of a tool's page, and `morf ipc call tools-search WORDS` searches.
+`evaa ipc tools NAME` open the window too (`tools home` is All tools, `tools
+close` shuts it and `tools state` says where it stands); `evaa ipc tool NAME
+VERB` is a verb of a tool's page, and `evaa ipc tools-search WORDS` searches.
 The quick tiles, the bar's modules, a text's notification and `tel:` and `sms:`
 links lead to the same pages.
 
@@ -346,12 +346,12 @@ before opening, including at the outermost pixel. Leaving early cancels
 the pending opening. IPC also opens them:
 
 ```sh
-morf ipc call capture toggle
-morf ipc call bottom open
-morf ipc call assistant open
-morf ipc call tasks open
-morf ipc call calendar open
-morf ipc call close
+evaa ipc capture toggle
+evaa ipc bottom open
+evaa ipc assistant open
+evaa ipc tasks open
+evaa ipc calendar open
+evaa ipc close
 ```
 
 The bottom edge opens a large workspace with **Assistant** and **Drop**
@@ -359,7 +359,7 @@ tabs. Material's maximum size is 1696 × 751, with the same proportional
 reduction on smaller screens (20% narrower and 40% shorter than the previous
 panel). Tsugumori keeps that desktop footprint and uses the available width
 on compact screens, with vertically scrollable pages.
-Open a page directly with `morf ipc call page drop`, wherever a panel holds it.
+Open a page directly with `evaa ipc page drop`, wherever a panel holds it.
 Click outside the workspace to close it from either tab. When opened by
 hovering the bottom edge, it also closes after the pointer leaves it.
 Add future pages in `shell/bottom_model.lua` and register their builders in
@@ -373,7 +373,7 @@ are not), and can be copied, stopped and regenerated. Attach the clipboard, a
 screenshot through `eva-screenshot`, or the focused window's title. Keys live in
 the Secret Service, given to `secret-tool` on stdin and to `curl` the same way:
 never on a command line, in a signal, in a log or in `eva.json`. Type
-`ai <question>` in the launcher, or `morf ipc call ask "<question>"`.
+`ai <question>` in the launcher, or `evaa ipc ask "<question>"`.
 
 **Drop** is [termworks/drop](https://github.com/termworks/drop) through its
 command line: this machine, people and their machines, who answers, what they
@@ -414,8 +414,8 @@ Choose dark/light and a palette method, then press
 applies it immediately using the selected appearance and palette method.
 Images and Shuffle remain preview actions.
 The swatches show the currently applied ANSI palette and special colors;
-click a swatch to copy its hex value. Open directly with `morf ipc call lule open`.
-With no arguments, `morf ipc call lule`
+click a swatch to copy its hex value. Open directly with `evaa ipc lule open`.
+With no arguments, `evaa ipc lule`
 still reports the terminal/accent diagnostics.
 
 The tab runs `lule create --image=… --theme=… --palette=… -- set` through
@@ -440,7 +440,7 @@ finger (Alt with the arrows from the keyboard), the minus badge hides a tile,
 **Available** adds one back, the corner badge makes it a small icon-only tile,
 two to a slot, and **Reset** restores the machine's defaults. Order and sizes are
 kept per kind of machine, in `quick.tiles` and `quick.small` for `desk` and
-`phone`. `morf ipc call quick edit` and `quick done` do the same.
+`phone`. `evaa ipc quick edit` and `quick done` do the same.
 
 A tile is offered only where the machine can back it. **Hotspot** needs a Wi-Fi
 radio that can be an access point; NetworkManager keeps its password, and turning
@@ -468,7 +468,7 @@ tile stays lit. Kept ready it costs a second morf process and its GPU context,
 which is what opens the panel at once instead of after a second or two.
 
 PrintScreen, the **Screenshot / Record** button in quick settings, or
-`morf ipc call capture open` opens the compact bottom capture panel. Over the
+`evaa ipc capture open` opens the compact bottom capture panel. Over the
 shell the panel joins the screen's frame; with no shell it flares into the edge
 of the screen. Choose region, window or screen, an optional delay, then
 Screenshot or Record. The panel closes before capture.
@@ -501,7 +501,7 @@ The default compositor binding remains, and bind `eva-screenshot` itself for a
 session with no shell:
 
 ```lua
-bind_exec("Print", "/usr/bin/morf ipc call capture open")
+bind_exec("Print", "/usr/bin/evaa ipc capture open")
 ```
 
 Upload requires a separate confirmation. It sends only the rendered image,
@@ -518,8 +518,8 @@ edit. Lua owns tool selection, undo history and themed controls; Rust builds
 and rasterizes the annotation geometry. Save/Copy still encode an export.
 Temporary captures/previews are cleaned when editing ends, with bounded
 undo and preview caches.
-`morf ipc call capture-editor cancel` closes editing across outputs;
-`morf ipc call screenshot screen quick` goes straight through the selection
+`evaa ipc capture-editor cancel` closes editing across outputs;
+`evaa ipc screenshot screen quick` goes straight through the selection
 and saves, the editor left out. Set `capture.editor = false` to do that by
 default.
 
@@ -593,7 +593,7 @@ occurrence does not propagate changes to its siblings. The editor also
 offers start/stop, completion, and deletion with a second click to confirm.
 
 Calendar shows a month with the selected day's tasks and events, in local
-time. “Task” and “Event” preselect that day, and `eva event` or `morf ipc call
+time. “Task” and “Event” preselect that day, and `eva event` or `evaa ipc
 event` open the same form from a key. An event goes in the file it came from:
 a line of a `.ics` file, or a file of its own in a vdir folder. Pressing one
 opens it to change or delete, with all-day, repeat and reminder; a repeating
@@ -629,7 +629,7 @@ Reloading the configuration also starts a new history. CPU history spans
 two minutes; memory and battery span three minutes. After a restart or
 reload, the graphs fill from the right as samples arrive.
 
-`morf ipc call dashboard-history` reports sampling counters and errors without
+`evaa ipc dashboard-history` reports sampling counters and errors without
 waking idle sources. Pass an output name (for example `dashboard-history DP-6`)
 to inspect that monitor. The counters should increase with the drawer closed.
 
@@ -649,7 +649,7 @@ A phone on charge, turned sideways, becomes a bedside screen with a great clock,
 cities of `eva-clock` or the next thing to ring, the screen awake while it shows.
 A swipe turns the view and a touch shows the way out. At night it is a dim red,
 and it drifts so nothing burns in. **Settings, Eva** has its switch.
-`morf ipc call standby [on|off|toggle|VIEW]`.
+`evaa ipc standby [on|off|toggle|VIEW]`.
 
 ## Look
 
@@ -669,7 +669,7 @@ them, and Reduce motion lands everything in all of them. The desktop's own `redu
 also sets how quick everything is, how far surfaces deform as they move, from
 rigid to liquid, and the **Island**: a pill grown out of the top of the frame that
 shows the music or the time, opens on a press and walks its faces on a right
-press (`morf ipc call island [on|off|toggle|next]`).
+press (`evaa ipc island [on|off|toggle|next]`).
 
 ## The launcher
 
@@ -941,7 +941,7 @@ a tray nobody can see.
 `EVA_FAKE_BATTERY=57,charging,saver`, `EVA_FAKE_STATUS=wifi,bluetooth,vpn,dnd`
 and `EVA_FAKE_CUTOUT=400,68,34` stand in for hardware; a `tools/see/` scenario
 exports them, as `tools/see/bar.steps` and `cutout.steps` do, and
-`morf ipc call fake-battery 12` moves the battery while it runs. The battery's
+`evaa ipc fake-battery 12` moves the battery while it runs. The battery's
 stand-in also takes `wireless`, `fast`, `slow`, `watts=N` and `limit=N`.
 
 ### Convertibles
@@ -1055,10 +1055,10 @@ form factor. Eva, Bar arranges them on the same board as the quick tiles: drag a
 module along or between zones, Alt and the arrows walk it, a badge removes it or
 draws it as its icon alone, and Available holds the rest. From a script:
 
-    morf ipc call bar modules
-    morf ipc call bar add cpu end
-    morf ipc call bar move cpu 1 start
-    morf ipc call bar remove cpu
+    evaa ipc bar modules
+    evaa ipc bar add cpu end
+    evaa ipc bar move cpu 1 start
+    evaa ipc bar remove cpu
 
 When a zone runs out of room its rarest modules fold into a mark that lists them,
 then the status folds its own icons into its dot. Every module has a tooltip, a
@@ -1119,7 +1119,7 @@ logged and the rest load. It runs as text in the shell's own Lua, as your code.
 Stand-ins for a sealed session: `EVA_FAKE_MEDIA="Title|Artist"`,
 `EVA_FAKE_DEVICES="Pixel Buds:82:headphones"`, `EVA_FAKE_WEATHER=18:2`,
 `EVA_FAKE_CALL=Name`, `EVA_FAKE_TIMER=Tea:300` and
-`EVA_FAKE_PRIVACY=mic:Firefox,camera:Zoom`. `morf ipc call fake-privacy` and
+`EVA_FAKE_PRIVACY=mic:Firefox,camera:Zoom`. `evaa ipc fake-privacy` and
 `fake-live` move them; `tools/see/barboard.steps` uses them all.
 
 ## Visual themes (in progress)
@@ -1178,7 +1178,7 @@ The bridge keeps GNOME Keyring as the secret store and displays unlock,
 new-password and confirmation dialogs using the current theme. It starts on
 the primary output, waits for existing GNOME prompts to finish, and leaves
 GNOME's original prompter available when the shell is stopped. Inspect its
-status with `morf ipc call keyring`.
+status with `evaa ipc keyring`.
 
 The **Shell theme** controls at the bottom of Lule switch between Material and
 Tsugumori without restarting the process. Open drawers use a feathered wipe while
@@ -1192,8 +1192,8 @@ The switch retains open drawers, selected tabs, Taskwarrior editor drafts,
 Lule selections, notification history, and bounded performance/battery samples
 in memory. These snapshots are released after the switch and never written to
 disk. Finish an active authentication prompt, capture, task operation, or Lule
-apply before switching. IPC also supports `morf ipc call appearance material`
-and `morf ipc call appearance tsugumori`; calling `appearance` alone reports the
+apply before switching. IPC also supports `evaa ipc appearance material`
+and `evaa ipc appearance tsugumori`; calling `appearance` alone reports the
 current theme and transition status.
 
 The adjacent **Font** picker searches installed font families and previews each
@@ -1202,7 +1202,7 @@ The shell font is saved as `font` in the same appearance file, stays selected
 when changing themes, and uses the same smooth, state-preserving transition.
 Icons retain their symbol font. Installed families are scanned with `fc-list`
 when opening the picker, then cached until the next shell reload. IPC accepts
-`morf ipc call appearance 'font:Goku'`; `font:` resets the font choice.
+`evaa ipc appearance 'font:Goku'`; `font:` resets the font choice.
 
 Lock controls follow the pointer's output. Each output uses its own logical
 dimensions, including space for the on-screen keyboard;
@@ -1237,8 +1237,8 @@ a shadow. Moved while on show it travels there. Displays at different places sho
 together, up to three, and one in another's way takes over its bud.
 
 A level can be dragged to set it and clicked to mute, with a mouse or a finger,
-and waits while the pointer rests on it. `morf ipc call osd` flashes the volume,
-and `morf ipc call osd KIND` any of `volume`, `brightness`, `mic`, `caps`, `num`,
+and waits while the pointer rests on it. `evaa ipc osd` flashes the volume,
+and `evaa ipc osd KIND` any of `volume`, `brightness`, `mic`, `caps`, `num`,
 `layout`, `profile`, `dnd`, `awake`, `night`, `ring`, `bluetooth`, `headphones` and
 `media`; it answers false when that display cannot appear.
 
@@ -1260,7 +1260,7 @@ jacks use headphones because they cannot distinguish the physical accessory. One
 availability, without idle polling. Native audio metadata is the fallback when
 PulseAudio compatibility is unavailable. Devices present at startup, volume changes
 and brief Bluetooth profile handoffs stay quiet. Preview with
-`morf ipc call headphones-demo` or `morf ipc call headphones-demo earbuds`.
+`evaa ipc headphones-demo` or `evaa ipc headphones-demo earbuds`.
 
 The greeter uses one fullscreen surface on its Hyprland's main display. The
 view uses the size that surface is configured to and never follows the pointer
@@ -1291,11 +1291,11 @@ the same page in the Settings window, and a row leading deeper (Equalizer, More
 sound settings, a network's details, the proxy) opens there too. The Eva and Bar
 tiles, Displays and **All settings** open the window, and the panel shuts as it
 does. The bar's modules and the launcher open a quick control's page in the
-panel; `morf ipc call quick KEY` does the same (`quick home`, `quick back`,
+panel; `evaa ipc quick KEY` does the same (`quick home`, `quick back`,
 `quick more`, `quick close`, and `quick state` says where the panel stands).
-`eva open settings/KEY` and `morf ipc call settings KEY` open a page in the
+`eva open settings/KEY` and `evaa ipc settings KEY` open a page in the
 window (`settings home` is All settings, `settings close` shuts it and
-`settings state` says where it stands); `morf ipc call settings-search WORDS`
+`settings state` says where it stands); `evaa ipc settings-search WORDS`
 searches, and with no words lists every page. Notifications' actions and the
 window's own links lead to the window.
 
@@ -1393,7 +1393,7 @@ retention policy would have pruned. Snapper uses your own rights, which its
 Sound opens **Equalizer**, which opens a deeper **Audiogram** editor. Back
 returns to the parent page. Other settings can use the same hierarchy: give the
 page a `parent` in `shell/settings_registry.lua`. Breadcrumbs and presentation
-scopes follow it. `morf ipc call settings sound/equalizer` opens the EQ directly.
+scopes follow it. `evaa ipc settings sound/equalizer` opens the EQ directly.
 
 The EQ provides eight tone bands, Auto/Headphones/Speakers modes, separate
 per-mode strength, channel separation and output trim. Audiogram compensation

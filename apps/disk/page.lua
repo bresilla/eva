@@ -37,7 +37,7 @@ function M.shown(on)
   end
 end
 
--- `morf ipc call tool disk VERB`.
+-- `evaa ipc tool disk VERB`.
 M.verbs = {
   state = function()
     ready()

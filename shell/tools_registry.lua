@@ -3,7 +3,7 @@
 -- Plain data, no nodes and no signals, so anything may read it; nothing of a
 -- tool loads until its page opens.
 --
--- `key` is the tool's name, what `morf ipc call tools KEY` and `eva open
+-- `key` is the tool's name, what `evaa ipc tools KEY` and `eva open
 -- tools/KEY` take. `page` is the module of apps/ that builds it (`page.lua` in
 -- the tool's folder); `actions` marks one with controls for the window's head.
 -- A tool that draws over the whole screen has `overlay`: its page holds what

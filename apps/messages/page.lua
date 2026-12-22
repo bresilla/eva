@@ -17,7 +17,7 @@ end
 --- Delete and back, in the window's head, while a thread is open.
 function M.actions() return require("apps.messages.view").actions() end
 
--- `morf ipc call tool messages VERB`.
+-- `evaa ipc tool messages VERB`.
 M.verbs = {
   state = function()
     return { threads = model.threads(), open = model.open:get(), thread = model.thread(),
