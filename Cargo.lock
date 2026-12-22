@@ -1616,6 +1616,7 @@ dependencies = [
 name = "morf-kit"
 version = "0.6.6"
 dependencies = [
+ "morf-scene",
  "morf-value",
 ]
 
