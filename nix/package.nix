@@ -179,7 +179,7 @@ rustPlatform.buildRustPackage {
     export EVA_FAKE_AUDIO=1
     mkdir -p "$XDG_RUNTIME_DIR"
     "$out/bin/evaa" --version | grep -q "evaa ${version}"
-    "$out/bin/evaa" skins | grep -q "eva_tsugumori"
+    "$out/bin/evaa" skins | grep -q "eva-tsugumori"
     "$out/bin/evaa" apps | grep -q "clipboard"
     "$out/bin/evaa" check shell
     "$out/bin/evaa" check lock -- window preview

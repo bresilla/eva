@@ -57,7 +57,7 @@ reaches it).
 
 **Adding a skin:**
 1. Write a morf package. morf's `examples/skins/probe` is a small one to start from.
-2. Check it with `morf check --skin DIR`.
+2. Check it with `evaa check --skin DIR`.
 3. Copy it to `~/.local/share/morf/site/skins/<id>`.
 4. Choose it: put `{"skin": "<id>"}` in morf's appearance file, or pick it on the Lule page.
 
@@ -536,7 +536,7 @@ checks do not establish completion of the other theme boundaries above.
   the bottom panel and the dashboard among the side panels. On a sheets form
   `leftbar` and `bottom` are the sheet. The selected `side_panel` builder
   owns drawer dimensions, page composition and tab transitions. Material's
-  legacy tab implementation now lives in `skins/eva-material/tabbed.lua`, with a
+  legacy tab implementation now lives in `themes/layouts/tabbed.lua`, with a
   compatibility constructor in `shell/tabbed.lua`. All four Material fixture
   captures (Tasks, Calendar, Settings, Notifications) match the pre-extraction
   PNGs byte-for-byte. Tsugumori presents the next page beneath its cover and
