@@ -215,14 +215,16 @@ local glance = ui.Column {
     font_size = geometry.clock_size, font_weight = skin.clock_weight or 600, color = C.primary },
   text { text = function() return day:get() end,width=math.max(1,W-s(64)),elide="right",horizontal_alignment="center",font_size = s(22), color = C.onSurfaceVariant },
 }
--- The accounts go when the sheet comes: it carries the chosen one.
+-- The accounts go when the sheet comes: it carries the chosen one. ROOM is
+-- what a turning cookie reaches above its avatar, inside the clip.
+local ROOM = s(12)
 local choosing = ui.Item {
   id = "greet-people",
   anchors = { horizontal_center = true },
   width = math.min(W-s(64), TOTAL),
   clip = true,
-  height = PEOPLE_AV + s(44),
-  y = function() return math.max(s(12),math.min(
+  height = PEOPLE_AV + s(44) + ROOM,
+  y = function() return -ROOM + math.max(s(12),math.min(
     SHORT and content_height()-BORDER-s(64)-PEOPLE_AV-s(44) or CLOCK_Y + (PORTRAIT and s(210) or s(250)),
     content_height()-BORDER-s(64)-PEOPLE_AV-s(44))) end,
   -- Account selection and login share the monitor currently under the pointer.
@@ -234,6 +236,7 @@ local choosing = ui.Item {
 }
 
 local viewport=math.min(W-s(64), TOTAL)
+chooser.y=ROOM
 chooser.translate_x=function()
   local center=(who:get()-.5)*PERSON+(who:get()-1)*PEOPLE_GAP
   return -math.max(0,math.min(TOTAL-viewport,center-viewport/2))
