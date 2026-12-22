@@ -81,7 +81,17 @@ test.it("shows an app by its own picture and a toast by eva's own parts", functi
   morf.fs.write(entry, "[Desktop Entry]\nType=Application\nName=Pictured\nExec=true\nIcon=" .. picture .. "\n",
     { parents = true })
   for _, skin in ipairs { "base", "adwaita", "pixel" } do
-    test.load("../shell/init.lua", { size = { 1920, 1080 }, env = env(skin), source = [[ require("init") ]] })
+    test.load("../shell/init.lua", { size = { 1920, 1080 }, env = env(skin), source = [[
+      require("init")
+      morf.ipc.sheer = function()
+        local C, out = require("theme").color, {}
+        for _, role in ipairs { "surface", "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest",
+          "onSurface", "onSurfaceVariant", "outlineVariant" } do
+          if (C[role].a or 1) < 1 then out[#out + 1] = role end
+        end
+        return table.concat(out, " ")
+      end
+    ]] })
     test.settle(1000)
     test.ipc("launcher", "open")
     test.settle(900)
@@ -103,6 +113,11 @@ test.it("shows an app by its own picture and a toast by eva's own parts", functi
     test.truthy(test.find { text = "Build finished", visible = true }, skin .. ": no toast")
     test.falsy(test.find(function(n) return n.element == "Text" and n.visible and n.text == "close" and n.y < 200 end),
       skin .. ": the package's own close button lies over the toast")
+    test.ipc("notifications", "open")
+    test.settle(900)
+    local headings = test.find_all { text = "Notifications", visible = true }
+    test.eq(#headings, 1, skin .. ": the history says its name beside its tab's")
+    test.eq(test.ipc("sheer"), "", skin .. ": see-through roles")
     quiet(skin)
   end
   morf.fs.remove(entry)

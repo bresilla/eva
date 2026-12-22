@@ -3,18 +3,25 @@
 -- package drawing morf's controls and display widgets, and each part of
 -- the desktop the package draws (themes.kit.vocabulary, PARTS) in the
 -- desktop's part's place; each of eva's widgets is drawn as the package's
--- widget of its kind, a notification's ground alone, its parts being
--- eva's. Under a theme of eva's own (`own`) the package paints
+-- widget of its kind; a toast's ground is the package's, its parts and the
+-- history eva's own. Under a theme of eva's own (`own`) the package paints
 -- in the wallpaper's scheme (themes.desk.colours, themes.desk.extend).
 local ui = require("morf.ui")
 
 local function empty() return ui.Item {} end
--- Leaves a package's notification only its ground.
-local function bare_notification(S)
-  local bare = {}
+-- Leaves a package's notification only the ground of its toast; the history
+-- and its rows, which name their own `ground`, are drawn as eva's.
+local function bare_notification(S, _, draw)
+  local bare, own = {}, require("themes.desk.notification_ground")(draw)
   for slot, drawn in pairs(S.Notification or {}) do bare[slot] = drawn end
+  local toast = bare.background
+  function bare.background(t, spec, node)
+    if spec.ground ~= nil or not toast then return own.background(t, spec, node) end
+    return toast(t, spec, node)
+  end
   bare.urgency, bare.icon, bare.close, bare.progress = empty, empty, empty, empty
   S.Notification = bare
+  S.NotificationList = require("themes.desk.history_dress")(draw)
 end
 
 return function(theme)

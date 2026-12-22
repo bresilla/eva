@@ -3,6 +3,17 @@
 -- own drawings are put on the same light or dark.
 local morf = require("morf")
 
+-- Roles that stay see-through: what lies under them shows.
+local SHEER = { shadow = true, scrim = true }
+
+-- `color` as it looks on `ground`, opaque, since eva's components set their
+-- own alpha on a role.
+local function solid(color, ground)
+  local a = color.a or 1
+  if a <= 0 or a >= 1 then return color end
+  return ground:mix(color:alpha(1), a)
+end
+
 return function(id, s)
   local loaded = require("lib.kit.skin_package").load(id)
   if not loaded then return s end
@@ -18,6 +29,13 @@ return function(id, s)
     if value ~= nil and type(value) ~= "boolean" then
       local ok, c = pcall(morf.color, value)
       if ok then out[name] = c end
+    end
+  end
+  local ground = out.surface
+  if ground and (ground.a or 1) >= 1 then
+    ground = solid(out.surfaceContainer or ground, ground)
+    for name in pairs(roles) do
+      if out[name] ~= nil and not SHEER[name] then out[name] = solid(out[name], ground) end
     end
   end
   return out

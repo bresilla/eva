@@ -126,7 +126,7 @@ function V.build(M)
   local function height() return math.min(total(), room()) + TOP + BOTTOM end
 
   local dripping = morf.signal("eva.notifications.dripping", false)
-  local cards, ctls, slots, shapes, parts = {}, {}, {}, {}, {}
+  local cards, ctls, slots, shapes, parts, arriving = {}, {}, {}, {}, {}, {}
   local field = kit.draw.region { id = "notifications-field", anchors = { fill = true }, seam = { blend = 14 },
     behavior = { blend = { duration = 260 } } }
   field.node.blend = function() return theme.motion.liquid_cards ~= false and dripping:get() and 14 or 0 end
@@ -397,9 +397,11 @@ function V.build(M)
         if x then M.toggle_tools(x.id) end
       end),
     }
-    -- The slot slides it in and out; the card itself is the finger's.
+    -- The slot slides it in and out, a package's arrival moves the item
+    -- round it; the card itself is the finger's.
+    arriving[i] = ui.Item { width = CARD_W, height = function() return card_height(n()) end, card }
     slots[i] = ui.Item { width = CARD_W, height = function() return card_height(n()) end,
-      visible = function() return n() ~= nil end, behavior = { height = motion }, reveal, card }
+      visible = function() return n() ~= nil end, behavior = { height = motion }, reveal, arriving[i] }
 
     -- The card's ground (the theme's dress) joins the popups' field; seams
     -- soften only while a card comes or goes.
@@ -497,7 +499,8 @@ function V.build(M)
   stack_ctl.set_content(stacked)
   local content = ui.Item { anchors = { fill = true }, stack_node }
 
-  require("themes.layouts.notification_arrivals")(content, cards, M, shown)
+  -- eva's own themes mark the card as it arrives; a package moves what holds it.
+  require("themes.layouts.notification_arrivals")(content, theme.appearance.own and cards or arriving, M, shown)
   -- An arrival's light: a ring round the screen, a wash over it. Neither takes
   -- the pointer. They rise and fall on one spring's time.
   local function overlay()
