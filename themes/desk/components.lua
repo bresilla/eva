@@ -3,15 +3,27 @@
 -- package drawing morf's controls and display widgets, and each part of
 -- the desktop the package draws (themes.kit.vocabulary, PARTS) in the
 -- desktop's part's place; each of eva's widgets is drawn as the package's
--- widget of its kind. Under a theme of eva's own (`own`) the package paints
+-- widget of its kind, a notification's ground alone, its parts being
+-- eva's. Under a theme of eva's own (`own`) the package paints
 -- in the wallpaper's scheme (themes.desk.colours, themes.desk.extend).
+local ui = require("morf.ui")
+
+local function empty() return ui.Item {} end
+-- Leaves a package's notification only its ground.
+local function bare_notification(S)
+  local bare = {}
+  for slot, drawn in pairs(S.Notification or {}) do bare[slot] = drawn end
+  bare.urgency, bare.icon, bare.close, bare.progress = empty, empty, empty, empty
+  S.Notification = bare
+end
+
 return function(theme)
   local M = require(theme.appearance.desktop or "themes.desk.kit")(theme)
   local id, own = theme.appearance.skin, theme.appearance.own
   local vocabulary = require("themes.kit.vocabulary")
   vocabulary.register(M.skins)
   local packages = require("lib.kit.skin_package")
-  local options = { use = false }
+  local options = { use = false, after = { bare_notification } }
   if own then
     local loaded = packages.load(id)
     options.P = require("themes.desk.colours")(theme, loaded and loaded.tokens,

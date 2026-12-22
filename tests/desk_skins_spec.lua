@@ -73,6 +73,41 @@ test.it("takes a part of the desktop a package draws", function()
   end
 end)
 
+test.it("shows an app by its own picture and a toast by eva's own parts", function()
+  local data, picture = morf.env("XDG_DATA_HOME"), morf.env("XDG_CACHE_HOME") .. "/pictured.svg"
+  morf.fs.write(picture, "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><rect width='16' height='16'/></svg>",
+    { parents = true })
+  local entry = data .. "/applications/pictured.desktop"
+  morf.fs.write(entry, "[Desktop Entry]\nType=Application\nName=Pictured\nExec=true\nIcon=" .. picture .. "\n",
+    { parents = true })
+  for _, skin in ipairs { "base", "adwaita", "pixel" } do
+    test.load("../shell/init.lua", { size = { 1920, 1080 }, env = env(skin), source = [[ require("init") ]] })
+    test.settle(1000)
+    test.ipc("launcher", "open")
+    test.settle(900)
+    test.type("Pictured")
+    test.settle(500)
+    local name
+    for _, n in ipairs(test.find_all { text = "Pictured", visible = true }) do
+      if n.element == "Text" then name = n end
+    end
+    test.truthy(name, skin .. ": the app is not listed")
+    test.truthy(test.find(function(n)
+      return n.element == "Image" and n.visible and n.x < name.x and n.y < name.y + 40 and n.y + n.height > name.y
+    end), skin .. ": no picture")
+    test.falsy(test.find { text = picture }, skin .. ": its path is written out")
+    test.ipc("close")
+    test.settle(500)
+    test.ipc("notify", "Build finished", "All passed", "normal", "Cargo")
+    test.settle(900)
+    test.truthy(test.find { text = "Build finished", visible = true }, skin .. ": no toast")
+    test.falsy(test.find(function(n) return n.element == "Text" and n.visible and n.text == "close" and n.y < 200 end),
+      skin .. ": the package's own close button lies over the toast")
+    quiet(skin)
+  end
+  morf.fs.remove(entry)
+end)
+
 for _, skin in ipairs(SKINS) do
   test.describe(skin, function()
     test.it("draws every surface", function()

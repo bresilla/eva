@@ -73,11 +73,21 @@ local function spans_of(name, positions)
   return spans
 end
 
+-- Kinds whose `icon` is a symbolic icon's name.
+local SYMBOLIC = { action = true, variant = true, scheme = true, calc = true, wallpaper = true }
+
+-- What a skin draws for `row`: a symbolic icon, or an app's own picture.
+local function art_of(row)
+  if row.material or SYMBOLIC[row.kind] then return row.material or row.icon, nil end
+  return nil, row.icon
+end
+
 local function entry_of(row, hero, key)
+  local icon, picture = art_of(row)
   return {
     key = key .. (row.kind == "calc" and (":" .. row.name) or ""),
     kind = hero and "hero" or row.kind, id = row.id, name = row.name,
-    description = row.description, icon = row.icon, material = row.material,
+    description = row.description, icon = icon, picture = picture, material = row.material,
     swatch = row.swatch, glyph = row.glyph, question = row.question, image = row.image, tag = row.tag,
     spans = spans_of(tostring(row.name or ""), row.positions), pinned = row.pinned,
   }

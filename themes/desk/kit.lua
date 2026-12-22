@@ -25,6 +25,18 @@ local function reading(name)
   end
   return readings[name]
 end
+-- A corner of radius `r` (a number or a binding) as the package cuts one:
+-- a package that cuts them in steps cuts none deeper than its own largest.
+local function cut(r)
+  local most = draw().corner and draw().corner("full")
+  if not most or most.kind ~= "steps" then return r end
+  if type(r) == "function" then return function() return math.min(r() or 0, most.radius) end end
+  return math.min(r or 0, most.radius)
+end
+-- Whether a package draws icons of its own, as fields.
+local function draws_icons()
+  return not theme.appearance.own and require("lib.kit.tokens").extra("icon_mode") == "field"
+end
 -- A Rect's own corner radii, from the top left.
 local CORNERS = { "top_left_radius", "top_right_radius", "bottom_right_radius", "bottom_left_radius" }
 
@@ -37,11 +49,11 @@ function M.plate(props)
   for i, key in ipairs(CORNERS) do
     if props[key] ~= nil then
       local r = props.radius or 0
-      corners = corners or { r, r, r, r }
-      corners[i], props[key] = props[key], nil
+      corners = corners or { cut(r), cut(r), cut(r), cut(r) }
+      corners[i], props[key] = cut(props[key]), nil
     end
   end
-  props.radius = corners or props.radius or 0
+  props.radius = corners or cut(props.radius or 0)
   props.fill, props.color = props.color or "#ffffff", nil
   if props.border_width ~= nil then props.border = { width = props.border_width, color = props.border_color } end
   props.border_width, props.border_color = nil, nil
@@ -100,7 +112,7 @@ function M.focusable(area, radius)
   local d = draw()
   local ring = d.surface {
     anchors = { fill = true, margins = 1 }, z = 50,
-    radius = radius or function() return math.min(16, (tonumber(area.height) or 0) / 2) end,
+    radius = cut(radius or function() return math.min(16, (tonumber(area.height) or 0) / 2) end),
     border = { width = 2, color = function() return C().secondary end },
     visible = function() return area.visual_focus end,
   }
@@ -146,9 +158,13 @@ end
 
 --- A Material Symbols Rounded icon by its ligature name (`"wifi_off"`).
 --- `name` and `color` may be bindings; `props.fill` (a boolean or a
---- binding) fills it in through the face's FILL axis.
+--- binding) fills it in through the face's FILL axis. A package with icons
+--- of its own draws it from 18 px up.
 function M.icon(name, size, color, props)
   props = props or {}
+  if draws_icons() and (size or 18) >= 18 then
+    return draw().icon(name, size or 18, color or function() return theme.color.onSurface end, props)
+  end
   props.text = name
   -- A glyph's ligature ("arrow_back") is no word for a screen reader:
   -- the control around it is named instead, unless the icon is named.
@@ -179,6 +195,9 @@ function M.text(props)
   props.font_family = props.font_family or theme.font
   if theme.font_file ~= "" and props.font_source == nil then props.font_source = theme.font_file end
   props.font_size = props.font_size or theme.size.normal
+  -- A skin with bitmap faces sets them at their own sizes, without axes.
+  props = require("lib.kit.tokens").fit_text(props)
+  if props.edge == "hard" then props.axes = {} end
   -- The reference's font builder sets `opsz` to the size in points (morf's
   -- automatic optical sizing, like CSS's, uses pixels, which reads a size
   -- larger and sets it tighter) and `ROND` 25 on every face. A face without
@@ -251,7 +270,7 @@ end
 --- Gives a MouseArea a rounded background whose colour follows its hover:
 --- `color(hovered)`. (Built after the area, so the binding can read it.)
 function M.hover(area, color, radius)
-  radius = radius or 0
+  radius = cut(radius or 0)
   local d = draw()
   local bg = d.surface {
     anchors = { fill = true }, z = -1, radius = radius,
@@ -803,12 +822,14 @@ function M.chip(spec)
     if type(spec.text) == "function" then w = function() return 12 + math.ceil(#word() * 5.2) end
     else w = 12 + math.ceil(#word() * 5.2) end
   end
-  return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 13,
-    draw().surface { anchors = { fill = true }, size = "full", radius = 6.5,
-      fill = function() return spec.filled and get(color) or get(color):alpha(0.18) end },
-    M.text { anchors = { center_in = true }, text = word, font_size = 9, font_weight = 600,
-      color = spec.filled and function() return theme.color.surface end or color },
-  }
+  local label = M.text { anchors = { center_in = true }, text = word, font_size = 9, font_weight = 600,
+    color = spec.filled and function() return theme.color.surface end or color }
+  local bitmap = label.edge == "hard"
+  if bitmap and spec.width == nil then w = function() return (label.layout_width or 0) + 12 end end
+  return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w,
+    height = bitmap and 18 or 13,
+    draw().surface { anchors = { fill = true }, size = "full", radius = cut(6.5),
+      fill = function() return spec.filled and get(color) or get(color):alpha(0.18) end }, label }
 end
 
 -- -------------------------------------------------------------- controls --
