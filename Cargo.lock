@@ -823,7 +823,7 @@ dependencies = [
 
 [[package]]
 name = "evaa"
-version = "0.5.3"
+version = "0.5.8"
 dependencies = [
  "morf",
  "serde",
