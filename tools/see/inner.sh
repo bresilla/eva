@@ -9,7 +9,7 @@
 #   start app NAME [ARGS]          a tool of apps/, as its launcher runs it
 #   stop                           ends the role
 #   shot NAME                      a screenshot, $SEE_OUT/NAME.png
-#   ipc VERB ARGS                  `morf ipc call` on the role
+#   ipc VERB ARGS                  `evaa ipc` on the role
 #   appipc VERB ARGS               the same, on the running tool's own socket
 #   toolipc VERB ARGS              the same, on the capture tool's socket
 #   drawn                          waits for the role to answer and arrive

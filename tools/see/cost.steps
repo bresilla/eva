@@ -21,7 +21,7 @@ scene() {
 BEGIN=$(monotonic)
 morf shell/init.lua > "$SEE_OUT/walk.log" 2>&1 &
 ROLE=$!
-for _ in $(seq 600); do morf ipc verbs > /dev/null 2>&1 && break; sleep 0.05; done
+for _ in $(seq 600); do evaa verbs > /dev/null 2>&1 && break; sleep 0.05; done
 UP=$(monotonic)
 printf 'begin_ms %s\nipc_ms %s\n' "$BEGIN" "$UP" >> "$COST"
 pause "${ARRIVAL:-8}"

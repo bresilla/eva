@@ -3,7 +3,7 @@
 -- so the frames can be laid side by side or made into a GIF. Only useful with
 -- snapshots on:
 --
---     morf test --no-dbus --snapshots DIR tools/films/motion_all_spec.lua
+--     evaa test --no-dbus --snapshots DIR tools/films/motion_all_spec.lua
 --
 -- FILM_STYLE picks the theme (tsugumori by default), FILM_SCREEN=868x1932
 -- films the phone, FILM_MODE=light the light palette, FILM_LULE a folder

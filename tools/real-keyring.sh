@@ -20,4 +20,4 @@ mkdir -p "$XDG_DATA_HOME/keyrings"
 
 printf 'throwaway\n' | gnome-keyring-daemon --unlock --components=secrets --daemonize > /dev/null
 sleep 1
-morf test tests/real_keyring_spec.lua
+evaa test tests/real_keyring_spec.lua

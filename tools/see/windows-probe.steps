@@ -6,4 +6,4 @@ window Browser see.browser "#7a3b69"
 pause 3
 ipc overview open
 pause 2.5
-note morf ipc call windows shots
+note evaa ipc windows shots

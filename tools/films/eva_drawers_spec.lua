@@ -2,7 +2,7 @@
 -- beside the reference's shots) and filmed opening and closing, a frame
 -- every 32 ms of virtual time. Only useful with snapshots on:
 --
---     nixVulkanIntel morf test --no-dbus --snapshots DIR tools/films/eva_drawers_spec.lua
+--     nixVulkanIntel evaa test --no-dbus --snapshots DIR tools/films/eva_drawers_spec.lua
 --
 -- tools/films/strip.sh DIR NAME GEOMETRY lays a film's frames side by side.
 

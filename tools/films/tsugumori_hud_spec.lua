@@ -2,7 +2,7 @@
 -- and snapshots the screen on a fixed virtual step, so the frames can be laid
 -- side by side or made into a GIF. Only useful with snapshots on:
 --
---     morf test --no-dbus --snapshots DIR tools/films/tsugumori_hud_spec.lua
+--     evaa test --no-dbus --snapshots DIR tools/films/tsugumori_hud_spec.lua
 --
 -- FILM_SCREEN=868x1932 films the phone.
 local test = morf.test

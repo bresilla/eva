@@ -3,7 +3,7 @@
 -- frames can be laid side by side (target/p2tmp/strip.sh does). Only useful
 -- with snapshots on:
 --
---     nixVulkanIntel morf test --no-dbus --snapshots DIR tools/films/eva_motion_spec.lua
+--     nixVulkanIntel evaa test --no-dbus --snapshots DIR tools/films/eva_motion_spec.lua
 
 local test = morf.test
 

@@ -254,6 +254,13 @@ fn run_app(root: &Path, name: &str, flags: CommonFlags, started: Instant) -> Res
     app.run()
 }
 
+/// A size given as `WIDTHxHEIGHT`.
+fn parse_size(text: &str) -> Result<(u32, u32), String> {
+    text.split_once('x')
+        .and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?)))
+        .ok_or_else(|| format!("--size {text} is not WIDTHxHEIGHT"))
+}
+
 fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), String> {
     let target = args.first().map(String::as_str).unwrap_or("shell");
     let path = resolve_target(root, target)?;
@@ -298,6 +305,16 @@ fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), Strin
                 opts.settle_ms = tail[i + 1].parse().map_err(|_| "invalid settle duration")?;
                 i += 2;
             }
+            "--size" if i + 1 < tail.len() => {
+                opts.size = parse_size(&tail[i + 1])?;
+                i += 2;
+            }
+            "--ipc" if i + 1 < tail.len() => {
+                let mut call = tail[i + 1].split_whitespace().map(str::to_owned);
+                let verb = call.next().ok_or("--ipc wants a verb")?;
+                opts = opts.call(verb, call.map(Value::from).collect());
+                i += 2;
+            }
             "--wait" if i + 1 < tail.len() => {
                 let wait_ms: u64 = tail[i + 1].parse().map_err(|_| "invalid --wait")?;
                 opts.settle_ms = opts.settle_ms.max(wait_ms);
@@ -315,6 +332,9 @@ fn run_check(root: &Path, args: &[String], started: Instant) -> Result<(), Strin
     }
 
     let report = morf::testing::check_file(&path, opts);
+    for (label, nodes) in report.surfaces.iter().zip(&report.nodes) {
+        println!("surface {label} {nodes} nodes");
+    }
     if report.is_ok() {
         println!(
             "ok: {} ({} surface(s): {})",
@@ -408,6 +428,7 @@ fn run_render(root: &Path, args: &[String], started: Instant) -> Result<(), Stri
 }
 
 fn run_test(root: &Path, args: &[String]) -> Result<(), String> {
+    morf::testing::restore_ignored_signals();
     let mut opts = morf::testing::SpecOptions {
         no_dbus: true,
         lua_dirs: vec![root.to_path_buf(), root.join("shell"), root.join("apps")],
@@ -537,7 +558,7 @@ fn print_usage() {
            evaa list         [--all]\n  \
            evaa logs         [-i NAME] [--level error|warn|info|debug] [--tail N]\n  \
            evaa kill         [-i NAME] [--lock]\n  \
-           evaa check        <shell|lock|greet|app:NAME|PATH>\n  \
+           evaa check        <shell|lock|greet|app:NAME|PATH> [--size WxH] [--ipc \"VERB ARGS\"] [--after MS]\n  \
            evaa render       <shell|lock|greet|app:NAME|PATH> -o <out.png> [--surface screen]\n  \
            evaa test         [--no-dbus] [--filter TEXT] <spec.lua...>",
         env!("CARGO_PKG_VERSION")

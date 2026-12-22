@@ -2,7 +2,7 @@
 # Inside tools/phone-wire.sh's private bus: both buses are that one, every
 # service is an echo, and dbus-monitor writes what crosses it.
 set -eu
-morf=${MORF:-morf}
+evaa=${EVAA:-evaa}
 export DBUS_SYSTEM_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"
 out=$PHONE_WIRE_OUT
 pids=""
@@ -11,7 +11,7 @@ for name in org.freedesktop.ModemManager1 org.mobian_project.CallAudio org.sigxc
 done
 dbus-monitor --session "type='method_call'" > "$out" & pids="$pids $!"
 sleep 1
-"$morf" test tools/phone_wire_spec.lua > "$out.tap" 2>&1 || { cat "$out.tap"; exit 1; }
+"$evaa" test tools/phone_wire_spec.lua > "$out.tap" 2>&1 || { cat "$out.tap"; exit 1; }
 sleep 1
 kill $pids 2>/dev/null || true
 

@@ -1,4 +1,4 @@
--- Run with morf test --no-dbus --snapshots DIR. Capture actual intermediate
+-- Run with evaa test --no-dbus --snapshots DIR. Capture actual intermediate
 -- poses so a passing final-state assertion cannot conceal a static effect.
 local test = morf.test
 local function env()

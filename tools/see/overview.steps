@@ -9,4 +9,4 @@ ipc overview open; pause 2.5; shot spread
 key Right; pause 0.4; shot selected
 text fire; pause 0.8; shot filtered
 key Escape; pause 1
-note morf ipc call windows wire
+note evaa ipc windows wire

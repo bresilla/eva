@@ -83,14 +83,14 @@ fn eva_skin_extension_and_computed_work_via_morf_shell() {
     let mut shell = Shell::new()
         .namespace("eva-test")
         .lua_dir(&root)
-        .skin("eva_tsugumori")
+        .skin("eva-tsugumori")
         .variant("dark")
         .ui_source(ui)
         .run_headless(200, 100)
         .expect("eva skin extension headless load failed");
 
     let skin_id = shell.call_ipc("probe", &[]).expect("probe failed");
-    assert_eq!(String::from_value(&skin_id[0]).unwrap(), "eva_tsugumori");
+    assert_eq!(String::from_value(&skin_id[0]).unwrap(), "eva-tsugumori");
     let doubled = shell.call_ipc("val", &[]).expect("val failed");
     assert_eq!(i64::from_value(&doubled[0]).unwrap(), 42);
     assert!(shell.errors().is_empty(), "errors: {:?}", shell.errors());
