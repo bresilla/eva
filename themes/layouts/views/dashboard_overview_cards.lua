@@ -67,7 +67,7 @@ return function(model, ROW1, ROW2, GAP)
           text = function()
             local w = now()
             if not w.available then return "Loading…" end
-            return ("Humidity %s  ·  Wind %s"):format(w.humidity and math.floor(w.humidity + .5) .. "%" or "--",
+            return ("Humidity %s · Wind %s"):format(w.humidity and math.floor(w.humidity + .5) .. "%" or "--",
               w.wind_speed and ("%.0f"):format(w.wind_speed) or "--")
           end },
       },

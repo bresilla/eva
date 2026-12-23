@@ -25,9 +25,10 @@ function V.build(model, w, ctx)
     local function on() return t.on() == true end
     if t.detail and ctx.place then ctx.place(t.detail, box, tile.shown, TILE_H) end
     -- Title and status both reach the chevron's glyph, or stop short of its square.
-    local MORE_W = theme.icon_box and 36 or S.TARGET
+    local boxed = theme.icon_box and not theme.open_chevron
+    local MORE_W = boxed and 30 or S.TARGET
     local TEXT_W = tile.slot - S.xxl - S.l
-      - (t.detail and (theme.icon_box and 8 + MORE_W + S.s or S.xxl + S.xs) or S.l + S.xs)
+      - (t.detail and (boxed and 8 + MORE_W + S.xs or S.xxl + S.xs) or S.l + S.xs)
     local node, _, ctl
     node, _, ctl = widgets.quick_tile {
       id = "utilities-toggle-" .. id, accessible_name = name, anchors = { fill = true }, height = TILE_H,

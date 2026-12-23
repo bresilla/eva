@@ -385,8 +385,8 @@ function V.build(state, width, height)
 
   local alert = kit.signal("alert")
   local function tally()
-    local apps, n = #state.groups(), state.count()
-    return ("%d app%s · %d notification%s"):format(apps, apps == 1 and "" or "s", n, n == 1 and "" or "s")
+    local apps = #state.groups()
+    return ("From %d app%s"):format(apps, apps == 1 and "" or "s")
   end
   local clear = P.button { id = "sidebar-clear", icon = "clear_all", label = "Clear all", on_clicked = state.clear }
   local summary = P.section { id = "sidebar-summary", width = W, title = "History",
