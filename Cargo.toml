@@ -1,6 +1,6 @@
 [package]
 name = "evaa"
-version = "0.5.10"
+version = "0.5.11"
 edition = "2024"
 description = "Evaa desktop shell, lock screen, greeter, and apps built on Morf"
 license = "MIT"
