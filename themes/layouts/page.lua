@@ -137,17 +137,23 @@ function P.fit(width, labels, most)
   return fit
 end
 
+--- How many of `count` buttons labelled `labels` P.buttons sets in a row:
+--- all of them, or an even split where the longest label would be cut.
+function P.per_row(width, labels, count)
+  local fit = P.fit(width, labels, count)
+  if fit >= count or (tonumber(get(width)) or 0) <= 0 then return count end
+  for f = fit, 2, -1 do if count % f == 0 then return f end end
+  return count <= 3 and 1 or fit
+end
+
 function P.buttons(spec)
   local items = children(spec)
   local gap = 8
   -- Where the longest label would be cut, the buttons wrap into even rows.
   local labels = {}
   for i, item in ipairs(items) do labels[i] = item.label end
-  local fit, room = P.fit(spec.width, labels, #items), tonumber(get(spec.width)) or 0
-  if fit < #items and room > 0 then
-    local even = nil
-    for f = fit, 2, -1 do if #items % f == 0 then even = f break end end
-    fit = even or (#items <= 3 and 1 or fit)
+  local fit = P.per_row(spec.width, labels, #items)
+  if fit < #items then
     local column = { id = spec.id, width = spec.width, gap = S.s, visible = spec.visible }
     for first = 1, #items, fit do
       local part = { width = spec.width }

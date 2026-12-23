@@ -166,7 +166,7 @@ function V.build(state, width, height)
       { "buttons", function() return has_buttons() and N.button_rows(n_of(), model) * N.ROW_H or 0 end },
       { "reply", function() return replying() and N.ROW_H or 0 end },
       { "base", function() return BTN_H + S.s end },
-      { "tools", function() return tooled() and N.ROW_H or 0 end },
+      { "tools", function() return tooled() and N.tools_height(PART_W) or 0 end },
     }
     local function below(part)
       local y = PARTS_Y

@@ -16,6 +16,13 @@ local N = {}
 N.ROW_H = P.BUTTON_H + theme.space.xs
 N.PREVIEW_H = 132
 local SLOTS = 3
+local TOOLS = { "Snooze", "Mute", "Rules", "Clear app" }
+
+--- The room the tools take in `width`, their rows and the gap below.
+function N.tools_height(width)
+  local rows = math.ceil(#TOOLS / P.per_row(width, TOOLS, #TOOLS))
+  return rows * P.BUTTON_H + (rows - 1) * theme.space.s + theme.space.xs
+end
 
 --- The rows of buttons `n` needs.
 function N.button_rows(x, model)
@@ -252,10 +259,10 @@ function N.tools(spec)
   end
   local function key() local x = spec.n() return x and (x.key or x.app) or nil end
   local first = {
-    { "Snooze", function() page:set("snooze") end },
-    { "Mute", function() page:set("mute") end },
-    { "Rules", function() local k = key() done() if k then model.rules_of(k) end end },
-    { "Clear app", function() local k = key() done() if k then model.clear_app(k) end end },
+    { TOOLS[1], function() page:set("snooze") end },
+    { TOOLS[2], function() page:set("mute") end },
+    { TOOLS[3], function() local k = key() done() if k then model.rules_of(k) end end },
+    { TOOLS[4], function() local k = key() done() if k then model.clear_app(k) end end },
   }
   local function slots()
     local chosen = page:get()
@@ -286,8 +293,8 @@ function N.tools(spec)
       on_clicked = function() local item = slots()[slot] if item then item[2]() end end }
   end
   local row = P.buttons(items)
-  return ui.Item { x = spec.x, y = spec.y, width = spec.width, height = P.BUTTON_H, visible = spec.shown,
-    behavior = glide(spec), row }
+  return ui.Item { x = spec.x, y = spec.y, width = spec.width, height = N.tools_height(spec.width) - theme.space.xs,
+    visible = spec.shown, behavior = glide(spec), row }
 end
 
 return N

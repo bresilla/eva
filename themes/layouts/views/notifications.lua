@@ -73,6 +73,7 @@ function V.build(M)
   local EXPAND = 26
   local SUM_W = CARD_W - TEXT_X - EXPAND - 16 - 40 - EXPAND
   local PART_W = CARD_W - TEXT_X - 14
+  local TOOLS_H = N.tools_height(PART_W)
   local PARTS_Y = BODY_Y + BODY_H + 4
 
   local function expanded(n) return n ~= nil and is_open(n.id) and (n.body or "") ~= "" end
@@ -98,7 +99,7 @@ function V.build(M)
     { "chips", function(n) return has_chips(n) and N.ROW_H or 0 end },
     { "buttons", function(n) return masked(n) and 0 or N.button_rows(n, M) * N.ROW_H end },
     { "reply", function(n) return replying(n) and N.ROW_H or 0 end },
-    { "tools", function(n) return tooled(n) and N.ROW_H or 0 end },
+    { "tools", function(n) return tooled(n) and TOOLS_H or 0 end },
   }
   local function below(n, part)
     local y = PARTS_Y
