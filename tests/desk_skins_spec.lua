@@ -176,6 +176,8 @@ for _, skin in ipairs(SKINS) do
         test.ipc("close")
         test.settle(500)
       end
+      test.advance(10000)
+      test.truthy(test.settle(1000) < 100, "something still moves at rest")
       quiet(skin)
     end)
 
