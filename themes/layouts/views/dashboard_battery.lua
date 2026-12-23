@@ -28,7 +28,7 @@ function M.build(model)
   local function capacity() return battery().capacity or 0 end
   local function present() return battery().capacity ~= nil end
   local function level_kind()
-    if charging() then return "info" end
+    if charging() or not present() then return "info" end
     local c = capacity()
     return c <= 10 and "alert" or c <= 25 and "warn" or "ok"
   end
@@ -180,7 +180,7 @@ function M.build(model)
     { "Voltage", function() return num(battery().voltage, "%.2f V") end },
     { "Energy now", function() return num(battery().energy, "%.1f Wh") end },
     { "Last full", function() return num(battery().energy_full, "%.1f Wh") end },
-    { "Charger", model.charger_name },
+    { "Charger", function() return present() and model.charger_name() or "Mains" end },
     { "Charge limit", model.limit },
   }, FW, FACT_H)
   local details = P.tile {
@@ -198,11 +198,12 @@ function M.build(model)
     id = "battery-state", width = HEALTH_W, height = HEALTH_H, title = "Health",
     L.status { width = sw, height = 44, kind = level_kind,
       title = L.term(function() return "battery." .. level_kind() end, function()
+        if not present() then return "No battery" end
         local k = level_kind()
         return k == "info" and "Charging" or k == "alert" and "Very low" or k == "warn" and "Low" or "Good"
       end),
       subtitle = function()
-        if not present() then return "No battery" end
+        if not present() then return "On mains power" end
         local feed = model.feed()
         local kind = feed.fast and "Fast" or feed.wireless and "Wireless" or "Plugged in"
         return charging() and kind .. "  ·  " .. num(battery().power, "%.1f W")
