@@ -26,7 +26,7 @@ return function(S, _, draw, look)
   S.WindowSwitcher.background = function(t)
     local plate = ui.Item { anchors = { fill = true } }
     local region = draw.region { anchors = { fill = true, margins = -2 * eva().space.xl },
-      seam = { profile = "circular", blend = SEAM }, shadow = { color = "#00000060", blur = 12 } }
+      seam = { profile = "circular", blend = SEAM } }
     region.surface { track = plate, radius = radius(), fill = function() return eva().color.surfaceContainer end }
     regions[t] = region
     join(t)

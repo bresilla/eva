@@ -57,7 +57,7 @@ local config = settings.open {
       icon_theme = "",
       gtk_theme = "",
       speed = 1,
-      deform = 1,
+      deform = 0,
       -- How much larger every label is set, 1 for as designed.
       text_scale = 1,
       -- Text at full strength, surfaces plainer.

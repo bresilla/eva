@@ -46,7 +46,6 @@ function M.new(spec)
       x = function() return M.PAD + ((spec.chosen() - 1) % across()) * step() end,
       y = function() return M.PAD + ((spec.chosen() - 1) // across()) * step() end,
       behavior = { x = theme.spring.spatial, y = theme.spring.spatial },
-      stretch = kit.STRETCH,
     }
     card[#card + 1] = mark
     card[#card + 1] = ui.Sdf {

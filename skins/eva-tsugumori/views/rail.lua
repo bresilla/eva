@@ -11,7 +11,6 @@ local ui = require("morf.ui")
 local draw = require("lib.kit.draw")
 local theme = require("theme")
 local kit = require("kit")
-local stripes = require("skins.eva-tsugumori.stripes")
 local unicase = require("lib.util.unicase")
 local C = theme.color
 -- The few drawing helpers the rail uses.
@@ -36,10 +35,6 @@ function P.brackets(spec)
     l, l, w - l, w, l, w, h - l, h, w - l, l, h, h - l)
   return ui.Path { width = w, height = h, view_box = { 0, 0, w, h }, d = d, fill_color = "transparent",
     stroke_color = spec.color, stroke_width = 1, stroke_cap = "square" }
-end
-function P.hatch(spec)
-  return stripes.box { x = spec.x, y = spec.y, width = spec.width, height = spec.height,
-    gap = spec.spacing or 6, weight = spec.weight or 1.5, color = spec.color }
 end
 local V = {}
 -- How long a switch's motion is the tweens': the tick lands within it.
@@ -235,7 +230,6 @@ function V.indicator(t, spec, thick)
   local card = ui.Item { id = "rail-swell", width = W, height = H, visible = false, opacity = 0,
     -- It follows the active marker along its edge.
     behavior = B and { x = { duration = 380, easing = "out_cubic" } } or { y = { duration = 380, easing = "out_cubic" } },
-    stretch = kit.STRETCH,
     draw.surface { width = W, height = H, size = "none", fill = "transparent",
       border = { width = 1, color = P.line("quiet") } },
     P.brackets { width = W, height = H, length = 8, color = P.line("hot") },
@@ -261,7 +255,7 @@ function V.indicator(t, spec, thick)
         for i = b, b + model.count - 1 do if model.occupied(i) then n = n + 1 end end
         return ("OCC %02d/%02d"):format(n, model.count)
       end },
-    P.hatch { x = 104, y = 52, width = W - 116, height = 8, spacing = 5, weight = 1.5, color = P.line("mark") },
+    draw.flat { x = 104, y = 55, width = W - 116, height = 1, color = P.line("mark") },
     meter,
   }
   -- Along its edge it follows the active marker, kept on the screen.

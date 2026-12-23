@@ -123,7 +123,7 @@ end)
 
 for _, style in ipairs { "material", "tsugumori" } do
   test.describe(style .. " moving parts", function()
-    test.it("the switch's knob thins as it pours across its trough", function()
+    test.it("the switch's knob keeps its shape as it crosses its trough", function()
       load(style)
       -- The knob: the skin's indicator, else the block in its trough.
       local function knob()
@@ -136,13 +136,13 @@ for _, style in ipairs { "material", "tsugumori" } do
       local rest = knob()
       test.near(rest.width, rest.height, 0.01, "the knob is not round at rest")
       test.click("switch")
-      local thinned = 0
+      local bent = 0
       for _ = 1, 15 do
         test.advance(FRAME)
         local moving = knob()
-        thinned = math.max(thinned, moving.width - moving.height)
+        bent = math.max(bent, math.abs(moving.width - moving.height))
       end
-      test.truthy(thinned > 4, "the knob did not thin as it travelled")
+      test.truthy(bent < 0.05, "the knob stretched as it travelled")
       test.advance(240)
       local done = knob()
       test.near(done.width, done.height, 0.05, "the knob did not settle back round")

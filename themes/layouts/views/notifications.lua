@@ -329,8 +329,6 @@ function V.build(M)
       on_dismissed = function() M.dismiss_at(i) end,
       on_toggled = function() local x = n() if x then M.toggle(x.id) end end,
     }
-    -- Squash and stretch is of eva's own themes.
-    if theme.appearance.own then card.stretch = kit.STRETCH end
     swipe = require("themes.kit.swipe").new(card, { ways = ways, axes = { x = true, y = true },
       reveal = { left = REVEAL }, distance = function(way) return way == "left" and REVEAL + 72 or 72 end,
       extent = function() return CARD_W end,

@@ -4,9 +4,8 @@
 -- `status` a short pill, `media` a pill with its cover.
 --
 -- At an edge a bud swells out of the frame, a layer of the frame's field with
--- its seam, its corners easing from round to the theme's own as it lands and
--- stretching along its run. In the centre it floats free in a field of its
--- own, with a shadow. A hidden bud is no layer of any field. A bud whose place
+-- its seam, its corners easing from round to the theme's own as it lands. In
+-- the centre it floats free in a field of its own, with a thin line round it. A hidden bud is no layer of any field. A bud whose place
 -- changes travels there, along its rail or across to another edge. Nothing
 -- moves at rest.
 --
@@ -27,8 +26,6 @@ local INSTANT = { duration = 0 }
 local EXIT_MS, FADE_MS = 260, 180
 local LEAVE = { duration = EXIT_MS, easing = theme.ease.emphasized_accel }
 local FADE = { duration = FADE_MS }
--- The stretch along its run, where the theme stretches.
-local STRETCH = kit.STRETCH and { stiffness = 360, damping = 30, scale = .1, max = .2 } or nil
 
 -- How far a bud reaches under the frame.
 local BLEED = S.s
@@ -319,7 +316,7 @@ function V.build(model)
     }
     body.clip = true
     local panel = ui.Item { id = "levels-swell" .. tag, visible = function() return not gone() end,
-      stretch = STRETCH, body }
+      body }
 
     -- A bud on show that takes another face fades it in.
     local face_now = ctx.face()
@@ -406,13 +403,13 @@ function V.build(model)
     end
     shapes[#shapes + 1] = shape
 
-    -- In the centre: a field of its own, for its shadow.
+    -- In the centre: a field of its own, for its line.
     local float = ui.SdfShape { id = "levels-float" .. tag .. "-shape", shape = "box", track = panel }
     ground(float, function() return floats() and 1 or 0 end)
     local field = ui.Sdf { id = "levels-float" .. tag, anchors = { fill = true },
       visible = function() return not gone() end,
       fill_color = function() return C.surface end,
-      shadow_color = function() return C.shadow:alpha(.42) end, shadow_blur = S.xl, shadow_offset_y = S.s,
+      stroke_color = kit.stroke("quiet"), stroke_width = 1,
       float }
     panels[#panels + 1] = panel
 

@@ -59,9 +59,9 @@ return function(S, theme, M)
   end
 
   --- An invisible track following the current entry's box through
-  --- `fit(x, y, w, h)`; it squashes as it lands (M.STRETCH).
+  --- `fit(x, y, w, h)`.
   local function glide(t, fit, on_move)
-    local track = ui.Item { visible = function() return t.current > 0 end, stretch = M.STRETCH }
+    local track = ui.Item { visible = function() return t.current > 0 end }
     local last, running
     morf.effect(key("glide"), function()
       local x, y, w, h = t.current_x, t.current_y, t.current_width, t.current_height
@@ -101,7 +101,7 @@ return function(S, theme, M)
   end
 
   --- The date picker's days: the chosen one a primary disc that runs
-  --- across the weeks and squashes where it lands.
+  --- across the weeks and settles where it lands.
   function S.day_grid(t, spec)
     local function size() return math.max(0, math.min(t.current_width, t.current_height) - 2) end
     local track = glide(t, function(x, y, w, h) local d = math.max(0, math.min(w, h) - 2) return x + (w - d) / 2, y + (h - d) / 2, d, d end)

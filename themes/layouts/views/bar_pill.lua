@@ -102,8 +102,7 @@ function V.build(ctx)
   local main = ui.Item { id = "bar-live",
     x = function() return (select(1, box())) end, y = function() return (select(2, box())) end,
     width = function() return (select(3, box())) end, height = function() return (select(4, box())) end,
-    visible = any, behavior = { x = spring, y = spring, width = spring, height = spring },
-    stretch = { stiffness = 260, damping = 20, scale = 0.08 } }
+    visible = any, behavior = { x = spring, y = spring, width = spring, height = spring } }
 
   -- A second activity, standing off the end of the pill until a press draws it in.
   local bubble = ui.Item { id = "bar-live-bubble",
@@ -131,7 +130,7 @@ function V.build(ctx)
   local radius = function() return kit.round(expanded() and S.xl or HIGH / 2) end
   local round = { radius = spring }
   local ground = ui.Sdf { id = "bar-live-ground", fill_color = function() return C.surfaceContainerHighest end,
-    blend = S.m, shadow_color = "#00000060", shadow_blur = S.s, visible = any,
+    blend = S.m, visible = any,
     x = function() return (select(1, ctx.origin())) end, y = function() return (select(2, ctx.origin())) end,
     width = function() return (select(3, ctx.origin())) end, height = function() return (select(4, ctx.origin())) end,
     ui.SdfShape { id = "bar-live-shape", shape = "box", track = main, radius = radius, behavior = round },

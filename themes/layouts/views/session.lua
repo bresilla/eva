@@ -3,7 +3,7 @@
 -- The title and where the focus is, the person signed in (picture and
 -- name), then one row per action: its icon, the action large, its detail
 -- and the theme's code. A cursor frame glides between rows with the focus,
--- stretching along its run; the focused row's ground swells its corners
+-- easing along its run; the focused row's ground swells its corners
 -- and its trailing emphasis sweeps out. The focused icon takes the
 -- action's signal (shut down the alert one, restart the warning one).
 -- Opening, the rows bud out of the frame one after another. Nothing moves
@@ -187,12 +187,11 @@ function V.build(M)
     end
   end
 
-  -- The cursor: a frame over the focused row that glides and stretches.
+  -- The cursor: a frame over the focused row that glides.
   local cursor = ui.Item { width = RW, height = ROW_H,
     x = function() return row_x(focused()) end,
     y = function() return row_y(focused()) end,
     behavior = { x = ui.spring { stiffness = 340, damping = 24 }, y = ui.spring { stiffness = 340, damping = 24 } },
-    stretch = kit.STRETCH or { stiffness = 300, damping = 15, scale = .2, max = .3 },
     kit.surface { anchors = { fill = true }, color = "transparent", border_width = 1, radius = REST * 2,
       border_color = kit.stroke("hot") },
     L.decor_box("corners", { length = 9, weight = 2, inset = -3, color = kit.stroke("hot") }),
