@@ -8,7 +8,7 @@ local M = {}
 -- in where that is not installed. `appearance.font_file` (or
 -- EVA_FONT_FILE) names a font file to load for every label instead.
 M.font = "Google Sans Flex, Rubik"
-M.auth_font = "Roboto"
+M.auth_font = M.font .. ", Roboto"
 M.icon_font = "Material Symbols Rounded"
 M.emoji_font = "Noto Color Emoji"
 M.mono = "CaskaydiaCove Nerd Font, JetBrainsMono Nerd Font, monospace"
