@@ -1,6 +1,8 @@
 -- A skin package's roles under the Material names eva's components read,
 -- over the wallpaper's scheme for the names it has none of; the package's
--- own drawings are put on the same light or dark.
+-- own drawings are put on the same light or dark. In light the cards are the
+-- package's lightest tone on its side tone, as in dark; a selection is the
+-- ink, thinned.
 local morf = require("morf")
 
 -- Roles that stay see-through: what lies under them shows.
@@ -37,6 +39,17 @@ return function(id, s)
     for name in pairs(roles) do
       if out[name] ~= nil and not SHEER[name] then out[name] = solid(out[name], ground) end
     end
+  end
+  if mode == "light" and out.surface and out.surfaceContainer then
+    local ground, card = out.surfaceContainer, out.surfaceContainerLow or out.surface
+    out.surface, out.background, out.surfaceDim = ground, ground, ground
+    out.surfaceContainer, out.surfaceContainerLow = card, card
+    out.surfaceContainerHigh = card:mix(ground, 0.6)
+    if out.onSurface then out.surfaceContainerHighest = card:mix(out.onSurface, 0.1) end
+  end
+  if out.surfaceContainer and out.onSurface then
+    out.secondaryContainer = (mode == "light" and out.surface or out.surfaceContainer):mix(out.onSurface, 0.1)
+    out.onSecondaryContainer = out.onSurface
   end
   return out
 end

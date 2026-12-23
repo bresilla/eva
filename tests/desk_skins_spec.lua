@@ -60,6 +60,39 @@ test.it("gives the lock the package's colours", function()
   test.eq(accent, "#3584e4")
 end)
 
+test.it("stands apart from its ground, and reads its status colours, in light", function()
+  for _, skin in ipairs { "material", "tsugumori", "pixel", "adwaita", "base" } do
+    local e = env(skin)
+    e.EVA_THEME_MODE = "light"
+    test.load("../shell/init.lua", { env = e, size = { 40, 40 }, source = [[
+      local C, kit = require("theme").color, require("kit")
+      local function channel(v) return v <= 0.04045 and v / 12.92 or ((v + 0.055) / 1.055) ^ 2.4 end
+      local function light(c) return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b) end
+      local function contrast(a, b)
+        a, b = light(a) + 0.05, light(b) + 0.05
+        return math.max(a, b) / math.min(a, b)
+      end
+      morf.ipc.least = function()
+        local least = math.huge
+        for _, kind in ipairs { "ok", "warn", "info", "alert" } do
+          least = math.min(least, contrast(kit.signal(kind)(), C.surfaceContainer))
+        end
+        return least
+      end
+      morf.ipc.card = function() return light(C.surfaceContainer) - light(C.surface) end
+      morf.ipc.chosen = function() return contrast(C.secondaryContainer, C.surface) end
+      return require("morf.ui").Item { width = 10, height = 10 }
+    ]] })
+    test.advance(450)
+    test.truthy(test.ipc("least") >= 3, skin .. ": a status colour is too pale: " .. test.ipc("least"))
+    if skin == "adwaita" then
+      test.truthy(test.ipc("card") > 0.05, "a card is no lighter than the window")
+      test.truthy(test.ipc("chosen") > 1.1, "a chosen row is lost on the window")
+    end
+    quiet(skin)
+  end
+end)
+
 install_probe()
 test.it("takes a part of the desktop a package draws", function()
   for _, skin in ipairs { "probe", "base" } do

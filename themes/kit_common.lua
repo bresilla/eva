@@ -5,6 +5,17 @@ local M = {}
 --- A spec value that may be a binding.
 function M.get(v) if type(v) == "function" then return v() end return v end
 
+-- (A colour's readable tone, by its hex.)
+local standing = {}
+--- Status colour `color` as it reads on `ground`: as it is on a dark one, a
+--- darker tone of it on a light one.
+function M.status_on(color, ground)
+  if 0.2126 * ground.r + 0.7152 * ground.g + 0.0722 * ground.b < 0.5 then return color end
+  local key = color:hex()
+  standing[key] = standing[key] or morf.color(require("lib.kit.style").rgba_to_standalone(color, false))
+  return standing[key]
+end
+
 function M.clamp01(v)
   v = tonumber(v) or 0
   return v < 0 and 0 or v > 1 and 1 or v

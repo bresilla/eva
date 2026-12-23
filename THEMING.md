@@ -10,7 +10,7 @@ docs/UI.md, "Skins", describes the package itself.
 | skin | how eva draws the desktop |
 |---|---|
 | `material`, `tsugumori`, `pixel` (or `eva-material`, `eva-tsugumori`, `eva-pixel`) | eva's own themes. Each is eva's skin package `skins/eva-<id>/`, which extends morf's package of the same id: its `skin.lua` paints morf's drawings in the wallpaper's scheme (`palette.lua`), and its `manifest.lua` (`skin = "eva-<id>", own = true`) names eva's dress for it: the desktop's tokens and motion, the shared kit (`themes/desk/kit.lua`) or a theme's own over it (`skins/eva-tsugumori/desk.lua`, `skins/eva-pixel/desk.lua`), its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`skins/eva-tsugumori/dress.lua`). Either name picks the theme. |
-| any other package (`base`, `adwaita`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
+| any other package (`base`, `adwaita`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings. The desktop kit is a calm one (`themes/desk/calm.lua`): bold captions, readings in the ink, plain meters. In light its cards are the package's white on its side tone |
 
 Under eva's own three the package draws every control, eva's widgets as
 morf's widget of their kind, or by its archetype's drawing where morf has
@@ -1018,7 +1018,9 @@ Rules:
 3. **Every display function exists in every theme** (the kit gallery,
    `tests/kit_gallery_spec.lua`, draws each in both). A theme may make a
    decoration (`kit.decor`, `kit.code`) draw nothing, but must accept the
-   call and keep the reserved space, so the layout is identical.
+   call and keep the reserved space, so the layout is identical. Where
+   `kit.quiet` is true, a notification leaves out its chip and verdict and is
+   shorter for it.
 4. **Same geometry contract.** A function given `width`/`height` occupies
    exactly that box in every theme. Text sizes come from theme tokens, so a
    layout reserves the box, not the glyph run.

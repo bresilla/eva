@@ -613,19 +613,21 @@ function M.gauge(spec)
   local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, size = spec.size,
     thickness = stroke, from = spec.from, sweep = spec.sweep, gap = spec.gap, close_gap = false,
     value = spec.value, color = spec.color, track = spec.track or "transparent",
-    dot = spec.dot ~= false and math.max(2, stroke * 0.55),
+    dot = spec.dot ~= false and M.stop_dot ~= false and math.max(2, stroke * 0.55),
     motion = { duration = theme.duration.large, easing = theme.ease.emphasized_decel } }
   for _, child in ipairs(spec) do node[#node + 1] = child end
   return reading("gauge")(node)
 end
 
 --- A straight M3 expressive progress bar: the value in `color`, a gap, the
---- track, a stop dot at the end. `spec`: `width`, `stroke`, `value()`
---- (0..1), `color`, `track`, `id`.
+--- track, a stop dot at the end; a bar under 160 wide or 6 high is a plain
+--- fill over its track. `spec`: `width`, `stroke`, `value()` (0..1),
+--- `color`, `track`, `id`.
 function M.bar(spec)
   local h = spec.stroke or 6
+  local plain = h < 6 or type(spec.width) == "number" and spec.width < 160
   return reading("meter") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = spec.width,
-    height = h, gap = 4 + h, value = spec.value, color = spec.color, track = spec.track,
+    height = h, gap = plain and 0 or 4 + h, dot = not plain and nil, value = spec.value, color = spec.color, track = spec.track,
     motion = spec.motion or { duration = theme.duration.large, easing = theme.ease.emphasized_decel } }
 end
 
@@ -658,7 +660,7 @@ function M.signal(kind)
     if kind == "alert" then return c.error end
     if kind == "extra" then return c.tertiary end
     local slot, lule = LULE[kind], theme.lule
-    if slot and lule and lule[slot] then return lule[slot]:mix(c.primary, 0.18) end
+    if slot and lule and lule[slot] then return common.status_on(lule[slot]:mix(c.primary, 0.18), c.surface) end
     return c.primary
   end
 end
@@ -722,6 +724,10 @@ end
 
 --- Material prints no decorative codes.
 function M.code() return "" end
+--- Whether a layout says a thing once, in text weights.
+M.quiet = true
+--- False where a gauge is its value over the whole track, no gap or dot.
+M.stop_dot = nil
 
 --- Warning tape: wide diagonal bands across `width` x `height` (numbers
 --- or bindings), `spacing` apart and `weight` thick, in `color`.
@@ -900,7 +906,7 @@ function M.ring(spec)
   local track = spec.track or function() return get(color):alpha(0.22) end
   local function v() return common.clamp01(get(spec.value)) end
   local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, size = s, thickness = thick,
-    from = from, sweep = sweep, wave = amp, radius = r, gap = 5, value = v, color = color, track = track,
+    from = from, sweep = sweep, wave = amp, radius = r, gap = M.stop_dot == false and 0 or 5, dot = M.stop_dot, value = v, color = color, track = track,
     disc = spec.disc ~= false and function() return theme.color.surfaceContainerHigh end, motion = settle() }
   local text = spec.text or function() return ("%d%%"):format(math.floor(v() * 100 + 0.5)) end
   node[#node + 1] = ui.Column { anchors = { center_in = true }, gap = 0, align = "center",
@@ -937,13 +943,13 @@ function M.meter(spec)
 end
 
 --- An emphasised fill: a tonal pill as tall as the box, filled with a
---- rounded bar. `width`, `height` (14), `value`, `color`.
+--- rounded bar. `width`, `height` (14), `value`, `color`, `track`, `motion`.
 function M.fill(spec)
   local w, h = spec.width, spec.height or 14
   local color = spec.color or M.signal("accent")
   return reading("meter") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
     gap = 0, dot = false, value = function() return get(spec.value) end, color = color,
-    track = function() return get(color):alpha(0.18) end, motion = settle() }
+    track = spec.track or function() return get(color):alpha(0.18) end, motion = spec.motion or settle() }
 end
 
 --- A vertical channel: a rounded column filled from the foot, a gap, the

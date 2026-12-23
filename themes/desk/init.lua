@@ -35,7 +35,7 @@ function M.manifest(id)
   local made = copy(material)
   made.id, made.name, made.skin, made.own = id, loaded.name or id, id, nil
   made.tokens = M.tokens(loaded, material.tokens)
-  made.components = "themes.desk.components"
+  made.components, made.desktop = "themes.desk.components", "themes.desk.calm"
   return made
 end
 

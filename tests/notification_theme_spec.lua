@@ -104,6 +104,15 @@ for _,style in ipairs { "material", "tsugumori", "pixel" } do
     test.ipc("here","no") test.advance(1000) test.falsy(test.ipc("state").open)
     test.ipc("here","yes") test.advance(2200) test.truthy(test.ipc("state").open)
     if style=="tsugumori" then test.eq(test.get("notification-summary-1-text").text,"CRITICAL NOTIFICATION") end
+    local said=0
+    for _,word in ipairs {"Critical","CRITICAL","Needs your attention","NEEDS YOUR ATTENTION"} do
+      said=said+#test.find_all {text=word,visible=true}
+    end
+    if style=="material" then
+      test.eq(said,0,"the urgency is said again under the header")
+      test.truthy(test.find {text="Urgent · now",visible=true} or test.find {text="Urgent • now",visible=true},
+        "the header does not say the kind and the age")
+    else test.truthy(said>0,"the card lost its chip and verdict") end
     test.eq(#test.logs("error"),0)
   end)
   test.it(style.." stands at a bottom anchor with the newest card nearest the edge",function()

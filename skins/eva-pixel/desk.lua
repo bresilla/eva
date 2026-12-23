@@ -24,6 +24,7 @@ local SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><pat
 
 return function(theme)
   local M = require("themes.desk.kit")(theme)
+  M.quiet = false
   local C = theme.color
   local function line() return C.outlineVariant end
 

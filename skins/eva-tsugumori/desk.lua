@@ -38,7 +38,7 @@ return function(theme)
       if k == "alert" then return C.error end
       if k == "accent" or not SIGNAL[k] then return C.primary end
       local lule = theme.lule
-      return lule and lule[SIGNAL[k]] or C.primary
+      return lule and common.status_on(lule[SIGNAL[k]], C.surface) or C.primary
     end
   end
   function M.ink(kind)

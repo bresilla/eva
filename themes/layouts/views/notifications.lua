@@ -62,9 +62,12 @@ function V.build(M)
   local BODY = theme.size.small
   local BODY_H = L.lh(BODY)
   local HEAD_Y, MICRO_Y = 8, 36
-  local SUM_Y = MICRO_Y + math.max(13, LABEL_H) + 4
+  -- A quiet theme says the kind and the age in the header alone: no micro
+  -- row, no footer.
+  local QUIET = kit.quiet == true
+  local SUM_Y = QUIET and HEAD_Y + 22 + 4 or MICRO_Y + math.max(13, LABEL_H) + 4
   local BODY_Y = SUM_Y + SUM_H + 2
-  local FOOT_H = 4 + LABEL_H
+  local FOOT_H = QUIET and 0 or 4 + LABEL_H
   local BASE_H = BODY_Y + BODY_H + 6 + FOOT_H + 4
   local OPEN_EXTRA, PROGRESS_H = 3 * BODY_H, 36
   local EXPAND = 26
@@ -154,18 +157,17 @@ function V.build(M)
       accessible_name = "Show the others", visible = function() return more() > 0 end,
       on_clicked = function() local x = n() if x then M.unfold(x.key) end end,
       kit.chip { anchors = { vertical_center = true }, text = function() return "+" .. more() end, color = signal, width = 34 } }
-    local micro = ui.Row { x = TEXT_X, y = MICRO_Y, height = math.max(13, LABEL_H), gap = 4, align = "center",
+    local micro = QUIET and ui.Item { x = CARD_W - 156, y = HEAD_Y + math.floor((22 - math.max(13, LABEL_H)) / 2),
+      width = 40, height = math.max(13, LABEL_H), fold } or ui.Row { x = TEXT_X, y = MICRO_Y, height = math.max(13, LABEL_H), gap = 4, align = "center",
       ui.Item { width = 58, height = 13, visible = function() return urgency() ~= 1 end,
         kit.chip { text = function() local u = urgency() return L.term("notice.urgency." .. u, URGENCY[u] or "Normal") end,
           color = signal, filled = true, width = 58 } },
       fold,
     }
-    local age = kit.label { anchors = { right = true, right_margin = 12 }, y = MICRO_Y, width = 120, color = signal,
+    local function since() local x = n() return x and text_of.ago(x.time or morf.time.now()) or "" end
+    local age = kit.label { visible = not QUIET, anchors = { right = true, right_margin = 12 }, y = MICRO_Y, width = 120, color = signal,
       horizontal_alignment = "right", elide = "left",
-      text = function()
-        local x = n()
-        return x and text_of.ago(x.time or morf.time.now()) or ""
-      end }
+      text = since }
 
     -- The word: the summary large in its box; the trailing emphasis runs
     -- from where the word ends (measured in the theme's face) to the
@@ -245,7 +247,7 @@ function V.build(M)
     }
 
     -- The footer rule: the verdict and the theme's code for the card.
-    local footer = ui.Item { anchors = { left = true, right = true, bottom = true, left_margin = 8,
+    local footer = ui.Item { visible = not QUIET, anchors = { left = true, right = true, bottom = true, left_margin = 8,
       right_margin = 12, bottom_margin = 4 }, height = FOOT_H,
       L.rule { y = 1, width = CARD_W - 22 },
       kit.label { y = 4, width = 250, elide = "right", color = signal, text = function() return text_of.verdict(kind()) end },
@@ -286,7 +288,7 @@ function V.build(M)
       end }),
       kit.header { x = 10, y = HEAD_Y, width = CARD_W - 20, key = "notification" .. i, color = signal,
         title = source,
-        status = function() return text_of.word(kind()) end },
+        status = function() return QUIET and text_of.word(kind()) .. " · " .. since() or text_of.word(kind()) end },
       micro, age,
       emblem, summary, measure, stripes,
       body_line, body_open,

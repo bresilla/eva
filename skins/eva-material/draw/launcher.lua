@@ -5,7 +5,8 @@
 -- rows. `spec.model` is the launcher's controller and `spec.grid` the
 -- grid's measures. Other launchers keep the drawing that came before.
 -- `look` (from another dress) gives `instrument` (rows numbered, a
--- hairline frame and square ends) and `round(r)`, the field's corners.
+-- hairline frame and square ends), `round(r)`, the field's corners, and
+-- `chosen(C)`, the current row's box (the primary, thinned).
 local morf = require("morf")
 local ui = require("morf.ui")
 
@@ -110,7 +111,9 @@ return function(S, _, draw, look)
     }
     return list_box(t, spec, { id = "launcher-highlight-box", clip = true,
       kit.selection { id = "launcher-selection", track = highlight, radius = kit.round(14),
-        color = function() return theme.color.primary:alpha(0.14) end,
+        color = function()
+          return look.chosen and look.chosen(theme.color) or theme.color.primary:alpha(0.14)
+        end,
         ended = function()
           local row = M.count:get() > 0 and M.chosen()
           if not row then return false end

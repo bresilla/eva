@@ -26,15 +26,20 @@ end
 
 -- Draws what only the desktop has under a package as eva does -- the
 -- launcher's rows, the overview's desks and the switcher's cards -- its
--- corners no rounder than the package's own; the keys lie on the panel.
+-- corners no rounder than the package's own; the keys lie on the panel, and
+-- the frame and its drawers are the package's window tone.
 local function desktop_parts(S, T, draw)
   local most = draw.corner("large").radius or 12
   local look = { instrument = false, round = function(r) return math.min(r, most) end,
-    ring = function(C) return C.primary end }
+    ring = function(C) return C.primary end, chosen = function(C) return C.onSurface:alpha(0.1) end }
   for _, part in ipairs { "launcher", "desks", "switcher" } do
     require("skins.eva-material.draw." .. part)(S, T, draw, look)
   end
   S.Keyboard.background = empty
+  S.Panel.frame = function(_, spec, node)
+    return draw.frame(spec, { fill = function() return require("theme").color.surface end,
+      seam = { profile = "circular", blend = 12 } }, node)
+  end
 end
 
 return function(theme)

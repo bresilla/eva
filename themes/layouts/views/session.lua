@@ -27,7 +27,8 @@ function V.build(M)
   local NARROW, PAD, GAP = TOUCH and responsive.fit(560, 24) or 300, 12, 8
   local RW = NARROW - 2 * PAD
   local LABEL_H = L.lh(L.role_size("label"))
-  local NAME = math.floor(L.role_size("title") * 1.15)
+  local QUIET = kit.quiet == true
+  local NAME = math.floor(L.role_size("title") * (QUIET and .95 or 1.15))
   local NAME_H = L.lh(NAME)
   local ROW_H = math.max(TOUCH and 72 or 54, 6 + NAME_H + LABEL_H + 8)
   local TITLE_H = L.heading_h(L.role_size("section"))
@@ -132,11 +133,11 @@ function V.build(M)
       kit.icon(item.icon, 22, function() return on() and signal() or kit.ink("hi")() end,
         { x = 12, y = math.floor((ROW_H - 22) / 2), fill = on }),
       kit.label { x = 44, y = 4, width = RW - 44 - 92, height = NAME_H, elide = "right", text = item.name,
-        font_size = NAME, font_weight = 300,
-        color = function() return on() and kit.ink("hi")() or kit.ink("lo")() end,
+        font_size = NAME, font_weight = QUIET and 500 or 400,
+        color = kit.ink("hi"),
         behavior = { color = { duration = theme.duration.small } } },
       kit.label { id = "session-" .. item.id .. "-detail", x = 45, y = 4 + NAME_H, width = RW - 45 - 26, elide = "right",
-        text = function() return detail_of(item) end,
+        font_weight = QUIET and 400 or nil, text = function() return detail_of(item) end,
         color = function() return counting() and signal() or kit.ink("lo")() end },
       -- Its letter, in the corner.
       kit.label { id = "session-" .. item.id .. "-key", anchors = { right = true, right_margin = 12 }, y = 4 + NAME_H,
