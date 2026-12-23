@@ -16,8 +16,6 @@ return function(theme)
   -- Each card's chrome, by card node (components.lua fills it).
   local registry = require("skins.eva-tsugumori.marks")
   local boots = require("skins.eva-tsugumori.boot")(theme)
-  -- The working panels whose ground carries the dot grid.
-  local GRID = { dashboard = true, sidebar = true, leftbar = true, bottom = true }
   local UNBOOTED = { keyboard = true, notifications = true }
   -- A corner mark's way in: held out, a hard step, an expo settle.
   local function snap(from)
@@ -229,7 +227,6 @@ return function(theme)
     -- cards lock on by themselves: neither boots.
     local boot = not UNBOOTED[d.name] and boots.new(panel, id, {
       brackets = false, content = true, words = ("%s %s // SYS LINK"):format(unit[3], unit[2]) }) or nil
-    if GRID[d.name] then require("skins.eva-tsugumori.dots")(theme)(panel, id) end
     local glow=draw.flat {id=id.."-reveal-glow",z=101,x=-12,width=16,
       anchors={top=true,bottom=true},color=function() return theme.color.secondary end,
       opacity=0,visible=false}

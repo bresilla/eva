@@ -13,13 +13,11 @@ local function film(prefix, frames, step)
   end
 end
 test.it("Tsugumori lock registers its field and assembles the access panel",function()
-  -- The phase strips draw from 1400 px across.
   test.load("../../lock/init.lua",{env=env(),args={"window","preview"},size={1600,1000}})
   test.advance(50)
   test.ipc("stage","sheet")
   film("lock-register",16,100)
   test.near(test.get("lock-register").opacity,1,0.001)
-  test.truthy(test.get("lock-phase-1").visible)
   test.type("example")
   film("lock-glyph",8,100)
   test.ipc("stage","rest")

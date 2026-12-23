@@ -107,8 +107,7 @@ reference. All of it uses wallpaper roles and stops at rest.
   Notification arrivals (`registration.lua`) lock on with heavier brackets
   from further out and flash the card's header band. Popups play no
   boot pass: they come in by the package's popup motion.
-- `dots.lua`: a quiet dot grid behind the dashboard, side, planner and
-  bottom panels, one path per panel.
+- The grounds of panels and of the lock and greeter are plain.
 - Cards (`kit.card`) are square: an outline at 0.3 (one loop the pass
   draws in) and four 7 px brackets on the corners, nothing else. Framed
   panels (`kit.panel`) keep their registration marks.

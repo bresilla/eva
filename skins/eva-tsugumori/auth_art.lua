@@ -44,20 +44,8 @@ return function(ctx)
   skin.clock=require("skins.eva-tsugumori.auth_clock")(ctx)
 
   function skin.backdrop(W,H,s,role)
-    -- A still architectural grid, with large clear areas behind the controls.
-    -- No full-screen rotation, grain shader or perpetual redraw while idle.
-    local path={}
-    local function line(x,y,xx,yy) path[#path+1]=("M%.1f %.1f L%.1f %.1f"):format(x,y,xx,yy) end
-    for _,x in ipairs {W*.18,W*.82} do line(x,s(110),x,H-s(150)) end
-    for _,y in ipairs {H*.36,H*.69} do
-      line(s(38),y,W*.30,y) line(W*.70,y,W-s(38),y)
-    end
-    line(s(38),H*.69,W*.18,H*.69-s(76))
-    line(W*.82,H*.36+s(76),W-s(38),H*.36)
     return ui.Item {id=(role or "auth").."-auth-backdrop",anchors={fill=true},
       ui.Rect {anchors={fill=true},color=function() return C.surfaceContainerLowest end},
-      ui.Path {width=W,height=H,view_box={0,0,W,H},d=table.concat(path," "),
-        fill_color="#00000000",stroke_width=1,stroke_color=function() return C.primary:alpha(.045) end},
     }
   end
 
@@ -68,34 +56,6 @@ return function(ctx)
       opacity=function() return shown() and 1 or 0 end,
       behavior={opacity={duration=300,easing="out_cubic"}},
     }
-    -- Reuse the shell's phase drawing in two bounded side strips. It assembles
-    -- once on entry; there is no time uniform or idle animation afterward.
-    -- Not on a held lock.
-    if W>=s(1400) and not ctx.HELD then
-      local phase=require("skins.eva-tsugumori.phase")
-      -- Entry progress from the clock, eased out-cubic over 650 ms: the
-      -- phase timer reads it each frame, so no binding follows an animation.
-      local started
-      local function progress()
-        if not started then return 0 end
-        local t=math.min(1,(morf.time.now_ms()-started)/650)
-        return 1-(1-t)^3
-      end
-      local refresh={}
-      for i,x in ipairs {math.floor(W*.16),math.floor(W*.80)} do
-        local field,update=phase.field(C,progress,
-          {id=role.."-phase-"..i,x=x,y=math.floor(H*.33),width=s(84),height=math.floor(H*.35),opacity=.22})
-        ui.reparent(field,node) refresh[#refresh+1]=update
-      end
-      local was=false
-      morf.effect(role..".phase-entry."..(ctx.output_name or ""),function()
-        local on=shown()
-        if on==was then return end
-        was=on
-        started=on and morf.time.now_ms() or nil
-        for _,update in ipairs(refresh) do update(on and 650 or 0) end
-      end,{owner=node})
-    end
     -- Edge register is deliberately sparse. Hide side inscriptions on phones.
     if W>=s(1000) then
       ui.reparent(label {x=s(42),y=math.floor(H*.47),text=lock and "守\n護" or "暁\n光",
@@ -135,8 +95,6 @@ return function(ctx)
     local trim=ui.Item {id=id.."-trim",anchors={fill=true},z=2}
     ui.reparent(trim,host)
     corners(trim,s(22),function() return stroke(C,"corner") end)
-    ui.reparent(label {x=s(18),y=s(11),text=lock and "UNLOCK" or "SIGN IN",font_size=s(9),letter_spacing=s(2),
-      color=function() return C.primary:alpha(.55) end},trim)
     ui.reparent(label {anchors={right=true,right_margin=s(18)},y=s(10),
       text=lock and "守護" or "暁",font_family=JAPANESE,font_size=s(12),
       color=function() return C.primary:alpha(.55) end},trim)
