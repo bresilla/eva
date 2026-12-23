@@ -33,9 +33,11 @@ end
 function M.password(ctx)
   local ui,s=ctx.ui or base_ui,ctx.s
   local W,H=ctx.width,ctx.height
+  -- A package's field has no lock at its head.
+  local inset=require("themes").current.own and s(52) or s(20)
   local dot=math.min(s(10),math.max(1,math.floor((W-s(120))/ctx.max_dots*.65)))
   local node,form=require("lib.kit.widgets").lock_form {
-    id=ctx.prefix.."-form",width=W,height=H,field_height=H,padding=0,field_inset=s(52),field_radius=s(16),
+    id=ctx.prefix.."-form",width=W,height=H,field_height=H,padding=0,field_inset=inset,field_radius=s(16),
     dots=ctx.max_dots,dot_size=dot,dot_gap=math.max(1,math.floor(dot*.45)),
     placeholder=ctx.placeholder or "Password",icon=ctx.icon_name or "lock",font_size=s(16),icon_size=s(22),icon_fill=true,
     length=function() return ctx.typed:get() end}

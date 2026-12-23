@@ -30,7 +30,11 @@ return function(name,contrast)
     local tool = current:get()
     local s = material.scheme(tool and tool.accent or accent,
       { variant = "tonal_spot", mode = require("themes.color_mode").resolve(tool and tool.theme) })
-    return skin and require("themes.desk.palette")(skin, s) or s
+    if not skin then return s end
+    -- A package's quiet ink, strong enough to lie on the wallpaper.
+    s = require("themes.desk.palette")(skin, s)
+    s.onSurfaceVariant = s.onSurfaceVariant:mix(s.onSurface, 0.55)
+    return s
   end
   local roles = {}
   for key, value in pairs(scheme()) do

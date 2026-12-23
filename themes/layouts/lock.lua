@@ -342,7 +342,8 @@ return function(W, H, NAME)
     (skin.clock or text) {
       id = "lock-clock", text = function() return clock:get() end, morph = true,
       font_size = math.floor(geometry.clock_size * prefs.clock.size * (geometry.short and skin.clock_short or 1)),
-      font_weight = skin.clock_weight or 600, color = C.primary,
+      font_weight = skin.clock_weight or 600,
+      color = function() return require("themes").current.own and C.primary or C.onSurface end,
     },
     text {id="lock-date",text=function() return day:get() end,width=math.max(1,W-s(64)),
       elide="right",horizontal_alignment="center",font_size=s(22),color=C.onSurfaceVariant},

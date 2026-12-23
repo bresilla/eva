@@ -217,7 +217,8 @@ local glance = ui.Column {
   opacity = function() return showing() and (not main() or stage:get()~="sheet" or content_height()-sheet_h()>s(220)) and 1 or 0 end,
   behavior = { y = not skin.glance and GROW or nil, scale = GROW, opacity = { duration = 320 } },
   (skin.clock or text) { id = "greet-clock", text = function() return clock:get() end, morph = true,
-    font_size = math.floor(geometry.clock_size * (geometry.short and skin.clock_short or 1)), font_weight = skin.clock_weight or 600, color = C.primary },
+    font_size = math.floor(geometry.clock_size * (geometry.short and skin.clock_short or 1)), font_weight = skin.clock_weight or 600,
+    color = function() return require("themes").current.own and C.primary or C.onSurface end },
   text { text = function() return day:get() end,width=math.max(1,W-s(64)),elide="right",horizontal_alignment="center",font_size = s(22), color = C.onSurfaceVariant },
 }
 -- The accounts go when the sheet comes: it carries the chosen one. ROOM is
