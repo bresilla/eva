@@ -30,7 +30,7 @@ local function pair(x,y,dy)
   test.touch("up",10,x,y+dy) test.touch("up",11,x+60,y+dy)
   test.advance(900)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,role in ipairs {"lock","greet"} do
     test.it(style.." "..role.." keyboard resizes the entire content viewport and restores it on hide",function()
       load(role,style)

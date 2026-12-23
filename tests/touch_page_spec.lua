@@ -69,7 +69,7 @@ test.it("has a real field for every gesture on every form",function()
   test.eq(#test.logs("error"),0)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." lists each gesture with what it does",function()
     load(style)
     test.eq(test.ipc("detail"),"touch")

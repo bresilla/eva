@@ -40,7 +40,7 @@ local function load(style, width, height, workspaces, driver)
 end
 local function state() return test.ipc("gesture_state") end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." lisgd owns global swipes while Morf selects panels from the starting half",function()
     load(style,nil,nil,nil,"lisgd")
     test.falsy(state().preview)
@@ -94,7 +94,7 @@ for _,style in ipairs {"material","tsugumori"} do
   end)
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." top and bottom sheets keep identical side margins at every phone scale",function()
     for _,scale in ipairs {.75,1,1.5,1.8,2} do
       load(style,math.floor(1116/scale+.5),math.floor(2484/scale+.5))
@@ -107,7 +107,7 @@ for _,style in ipairs {"material","tsugumori"} do
   end)
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." bottom workspace preview follows and reverses without switching until release",function()
     load(style)
     test.touch("down",0,900,2480)
@@ -156,7 +156,7 @@ for _,style in ipairs {"material","tsugumori"} do
   end)
 end
 local function swipe(edge,x) test.ipc("swipe_test", edge,tostring(x or 0)) test.advance(600) end
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " side pulls open Apps from the left and Web from the right on release", function()
     load(style, nil, nil, "compositor")
     for _,edge in ipairs {"left","right"} do
@@ -240,7 +240,7 @@ local function only_open(name)
   local s = state()
   for _, other in pairs(LANDSCAPE) do test.eq(s[other], other == name, other) end
 end
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " landscape swipes open the drawer that hangs from each edge", function()
     load(style, 1280, 800)
     test.eq(#test.find_all("phone-gesture-edges"), 1)
@@ -277,7 +277,7 @@ for _, style in ipairs { "material", "tsugumori" } do
   end)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " real touch switches dashboard tabs and pulls the drawer closed", function()
     load(style)
     test.swipe({558,2480}, {558,2240}) test.advance(700)
@@ -307,7 +307,7 @@ for _, style in ipairs { "material", "tsugumori" } do
   end)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " bottom drawer follows, holds and reverses under a finger", function()
     load(style)
     local hidden = state().dashboard_y
@@ -348,7 +348,7 @@ for _, style in ipairs { "material", "tsugumori" } do
   end)
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." horizontal pages follow and hold without committing a tab",function()
     load(style)
     swipe("bottom")

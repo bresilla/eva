@@ -89,7 +89,7 @@ test.it("it can be told to forget",function()
   test.eq(test.ipc("audit").who,"alice")
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." status, layouts and Caps Lock",function()
     local leds=dir.."/leds"
     morf.fs.mkdir(leds.."/input3::capslock",{parents=true})

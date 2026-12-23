@@ -47,10 +47,10 @@ function M.session()
 end
 
 local function look_of(spec)
-  local tsugumori = spec.visual and spec.visual.id == "tsugumori"
+  local own = spec.visual and spec.visual.id
   return {
     C = spec.C, text = spec.text, icon = spec.icon, action = ui.MouseArea,
-    round = function(r) return tsugumori and 0 or r end,
+    round = function(r) return own == "tsugumori" and 0 or own == "pixel" and math.min(r, 6) or r end,
     bounce = { duration = 300, easing = "out_back" },
   }
 end

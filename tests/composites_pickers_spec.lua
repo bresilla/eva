@@ -41,7 +41,7 @@ local function clean()
   test.eq(#test.logs("warn"), 0, "warnings were logged")
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " date picker picks by pointer and keys, and turns months", function()
     load(style)
     test.click("date-field") test.settle(400)

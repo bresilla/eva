@@ -111,7 +111,7 @@ local function ended()
   end, "it to end")
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": follows a window scrolled by hand and joins it row for row", function()
     tool(style)
     following()

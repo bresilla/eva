@@ -173,7 +173,7 @@ test.it("the wheel changes the tolerance", function()
   test.eq(state().tolerance, 25)
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("draws the measure as one field on springs in " .. style, function()
     tool { EVA_STYLE = style }
     test.ipc("point", "200", "120")

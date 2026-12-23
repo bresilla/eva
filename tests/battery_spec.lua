@@ -177,7 +177,7 @@ local function power(env)
   test.settle(600)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("the Power page sets the limit in " .. style, function()
     power { EVA_FAKE_CHARGE_LIMIT = "1", EVA_STYLE = style }
     test.truthy(test.find { id = "power-limit-state", visible = true })

@@ -34,7 +34,7 @@ local function notes()
   return out
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": no note of a session row is cut off", function()
     local room = box(style, "session-lockdown-detail")
     local list, cut = notes(), {}

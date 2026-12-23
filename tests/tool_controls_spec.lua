@@ -90,7 +90,7 @@ local function tool(style, name)
   test.settle(500)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("slides its pages on a spring in " .. style, function()
     tool(style, "pages-" .. style)
     local start = test.get({ id = "spec-pages" }).x

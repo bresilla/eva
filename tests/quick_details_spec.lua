@@ -49,7 +49,7 @@ local function inside(node,id)
   return false
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." every quick control's page opens inside the panel, with More settings",function()
     load({style=style})
     for _,key in ipairs(test.ipc("q_keys")) do
@@ -203,7 +203,7 @@ test.it("a quick page takes the keys on a click, the tiles alone do not",functio
   test.eq(#test.logs("error"),0)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." a phone's sheet holds the same pages, and More settings fills the screen",function()
     load({style=style,size={868,1932}})
     test.click("utilities-toggle-wifi-detail") test.settle(1500)

@@ -61,7 +61,7 @@ local function surfaces()
   return found
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the editor pins what is selected, marks and all, and a press closes it", function()
     tool(style)
     test.falsy(test.ipc("flow").loaded, "the pin was loaded at rest")

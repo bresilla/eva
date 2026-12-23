@@ -378,7 +378,7 @@ local function window(style, name)
   test.settle(400)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("adds what is said, and lands on its page, in " .. style, function()
     window(style, "add-" .. style)
     test.click("clock-add")

@@ -56,7 +56,7 @@ test.it("reads sway's windows, the floating one on top", function()
   test.eq(state().hover, "Left")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("rides a box onto the window, its title on a chip, in " .. style, function()
     sway { EVA_STYLE = style }
     test.ipc("point", "900", "300")

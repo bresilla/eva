@@ -68,7 +68,7 @@ local function history()
   test.click("capture-history-open") test.settle(800)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the panel keeps its height until the history is asked for", function()
     tool(style)
     test.ipc("capture", "open") test.settle(1500)

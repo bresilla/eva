@@ -9,10 +9,10 @@ docs/UI.md, "Skins", describes the package itself.
 
 | skin | how eva draws the desktop |
 |---|---|
-| `material`, `tsugumori` (or `eva-material`, `eva-tsugumori`) | eva's own themes. Each is eva's skin package `skins/eva-<id>/`, which extends morf's package of the same id: its `skin.lua` paints morf's drawings in the wallpaper's scheme (`palette.lua`), and its `manifest.lua` (`skin = "eva-<id>", own = true`) names eva's dress for it: the desktop's tokens and motion, the shared kit (`themes/desk/kit.lua`) or Tsugumori's own (`skins/eva-tsugumori/desk.lua`), its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`skins/eva-tsugumori/dress.lua`). Either name picks the theme. |
-| any other package (`base`, `adwaita`, `pixel`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
+| `material`, `tsugumori`, `pixel` (or `eva-material`, `eva-tsugumori`, `eva-pixel`) | eva's own themes. Each is eva's skin package `skins/eva-<id>/`, which extends morf's package of the same id: its `skin.lua` paints morf's drawings in the wallpaper's scheme (`palette.lua`), and its `manifest.lua` (`skin = "eva-<id>", own = true`) names eva's dress for it: the desktop's tokens and motion, the shared kit (`themes/desk/kit.lua`) or a theme's own over it (`skins/eva-tsugumori/desk.lua`, `skins/eva-pixel/desk.lua`), its lock, greeter, battery, rail and frame, and what it lays over the package's drawings (`skins/eva-tsugumori/dress.lua`). Either name picks the theme. |
+| any other package (`base`, `adwaita`, one of your own) | `themes/desk`: Material's layouts and components in the package's colours, faces and corners, and every control the package draws by its own drawings |
 
-Under eva's own two the package draws every control, eva's widgets as
+Under eva's own three the package draws every control, eva's widgets as
 morf's widget of their kind, or by its archetype's drawing where morf has
 no widget of the kind, so a form or a menu never mixes two looks. eva
 keeps a drawing of its own only where none of the package's fits: a

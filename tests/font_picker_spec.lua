@@ -22,7 +22,7 @@ local function load(style, fail)
   ]]})
   test.advance(200)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." font picker searches, previews and chooses installed families",function()
     load(style)
     test.click("open-fonts") test.advance(100)

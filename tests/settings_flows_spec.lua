@@ -31,7 +31,7 @@ local function host(source, env)
   test.advance(200)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": unlocking a drive sends the passphrase once, and clears the prompt", function()
     load(style)
     test.ipc("settings", "storage") test.settle(900)

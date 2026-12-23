@@ -25,7 +25,7 @@ local function load(style,fake)
   test.settle(2000)
   test.ipc("open") test.settle(2000)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." brings the whole board up with a stand-in battery",function()
     load(style)
     local without=test.ipc("count")

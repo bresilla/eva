@@ -232,7 +232,7 @@ local function shell(fake,style,size)
   test.ipc("settings","power")
   test.settle(2500)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." says how it is charging, with its marks and the time left",function()
     shell("57,charging,fast,watts=18,limit=100",style)
     test.eq(test.get("power-charger-title").text,"Fast charging")

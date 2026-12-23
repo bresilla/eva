@@ -54,7 +54,7 @@ local function load(style,dry,w,h)
 end
 local function state() return test.ipc("state") end
 local function clean() test.eq(#test.logs("error"),0) test.eq(#test.logs("warn"),0) end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." mobile page shows live carrier, APN and saved connection actions",function()
     load(style)
     test.truthy(test.find{text="Vodafone NL",visible=true})

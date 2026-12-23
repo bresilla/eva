@@ -88,7 +88,7 @@ for _,part in ipairs {"lock","greet"} do
   test.it(part.." preserves Material control geometry and compact keyboard reachability",function()
     for _,size in ipairs {{1280,900,false},{500,720,true}} do
       local baseline={}
-      for _,style in ipairs {"material","tsugumori"} do
+      for _,style in ipairs { "material", "tsugumori", "pixel" } do
         load(part,size[1],size[2],size[3],style)
         test.ipc("stage","sheet") test.ipc("auth_test","password") test.advance(1800)
         for _,suffix in ipairs {"sheet","field","submit"} do

@@ -8,10 +8,13 @@ local unicase = require("lib.util.unicase")
 return function(theme)
 
 local M = {}
--- The outline drawn for expressive shape `name`: itself in a theme of
--- eva's own, a circle (a square for the ones with corners) under a package.
+-- Whether Material's expressive shapes stand: in a theme of eva's own that
+-- is not `plain`.
+local expressive = theme.appearance.own and not theme.appearance.plain
+-- The outline drawn for expressive shape `name`: itself where they stand,
+-- else a circle (a square for the ones with corners).
 local function outline(name)
-  if theme.appearance.own or name == nil then return name end
+  if expressive or name == nil then return name end
   return name == "square" and name or "circle"
 end
 function M.shape_path(name, ...) return require("lib.theme.shapes").path(outline(name), ...) end
@@ -37,8 +40,11 @@ end
 local function cut(r)
   local most = draw().corner and draw().corner("full")
   if not most or most.kind ~= "steps" then return r end
-  if type(r) == "function" then return function() return math.min(r() or 0, most.radius) end end
-  return math.min(r or 0, most.radius)
+  -- A round part's half height, in whole steps: small parts get one.
+  local step = most.radius / 2
+  local function stepped(v) return v <= 0 and 0 or math.min(most.radius, math.max(1, math.floor(v * 0.1 + 0.5)) * step) end
+  if type(r) == "function" then return function() return stepped(r() or 0) end end
+  return stepped(r or 0)
 end
 -- Whether a package draws icons of its own, as fields.
 local function draws_icons()
@@ -536,7 +542,7 @@ local LOADING = { "soft_burst", "cookie9", "pentagon", "pill", "sunny", "cookie4
 --- (a binding, default always) runs it; stopped, it rests.
 function M.loading(size, color, props)
   props = props or {}
-  if not theme.appearance.own then
+  if not expressive then
     local active = props.active
     if active and props.visible == nil then props.visible = active end
     return require("lib.kit.motion").current().busy(size, color, props)
@@ -764,7 +770,7 @@ function M.facts(rows, width, row_h, label_w)
   for k, r in ipairs(rows) do
     local y = (k - 1) * row_h
     if k % 2 == 1 then
-      node[#node + 1] = draw().surface { y = y, width = width, height = row_h, size = "full", radius = row_h / 2,
+      node[#node + 1] = draw().surface { y = y, width = width, height = row_h, size = "full", radius = cut(row_h / 2),
         fill = function() return theme.color.surfaceContainerHighest:alpha(0.55) end }
     end
     node[#node + 1] = M.text { x = 8, y = y + ty, text = (tostring(get(r[1]) or ""):gsub(":$", "")),
@@ -810,7 +816,7 @@ function M.panel(spec)
   local w, h = spec.width, spec.height
   local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
     clip = spec.clip, visible = spec.visible,
-    draw().surface { anchors = { fill = true }, size = "large", radius = spec.radius or 20,
+    draw().surface { anchors = { fill = true }, size = "large", radius = cut(spec.radius or 20),
       fill = function() return theme.color.surfaceContainer end },
   }
   local wn = get(w)
@@ -886,7 +892,7 @@ function M.ring(spec)
   local s = spec.size
   local sweep = spec.sweep or 300
   local from = sweep >= 360 and 0 or -sweep / 2
-  local wavy = theme.appearance.own and spec.wavy ~= false and s >= 64
+  local wavy = expressive and spec.wavy ~= false and s >= 64
   local thick = spec.thickness or (wavy and math.max(6, math.floor(s / 17)) or math.max(6, math.floor(s / 11)))
   local amp = wavy and thick * 0.42 or 0
   local r = s / 2 - thick / 2 - amp - 1
@@ -1007,7 +1013,7 @@ function M.chart(spec)
   local grid = {}
   for k = 1, 3 do grid[#grid + 1] = ("M0 %g H%g "):format(math.floor(h * k / 4) + 0.5, w) end
   local box = { id = spec.id, width = w, height = h,
-    draw().surface { anchors = { fill = true }, radius = 14,
+    draw().surface { anchors = { fill = true }, radius = cut(14),
       fill = function() return theme.color.surfaceContainerHigh end },
     ui.Path { anchors = { fill = true }, view_box = { 0, 0, w, h }, d = table.concat(grid),
       fill_color = "transparent", stroke_color = function() return theme.color.outlineVariant:alpha(0.35) end,
@@ -1134,7 +1140,7 @@ function M.cell(spec)
   local text = spec.text or function() return ("%d"):format(math.floor(v() + 0.5)) end
   local fs = math.floor(math.min(h * 0.4, w * 0.3))
   return ui.Item { id = spec.id, x = spec.x, y = spec.y, width = w, height = h,
-    draw().surface { anchors = { fill = true }, radius = math.min(14, h / 3),
+    draw().surface { anchors = { fill = true }, radius = cut(math.min(14, h / 3)),
       fill = function() return theme.color.surfaceContainerHigh:mix(get(color), 0.1) end,
       fill_motion = { duration = theme.duration.normal } },
     spec.label and M.label { x = 8, y = 4, text = spec.label, size = 9 } or nil,
@@ -1153,7 +1159,7 @@ function M.stat(spec)
   local w, h = spec.width, spec.height or 58
   local color = spec.color or M.signal("accent")
   local node = { id = spec.id, x = spec.x, y = spec.y, width = w, height = h,
-    draw().surface { anchors = { fill = true }, radius = 16,
+    draw().surface { anchors = { fill = true }, radius = cut(16),
       fill = function() return theme.color.surfaceContainerHigh end },
     M.label { x = 12, y = 7, text = spec.label, width = w - 40, elide = "right" },
     M.text { x = 12, y = 22, text = spec.value, font_size = theme.size.large - 2, font_weight = 500,
@@ -1175,6 +1181,8 @@ end
 function M.triplet(spec)
   local w = spec.width
   local cw = math.floor((w - 16) / 3)
+  -- Narrow boxes keep their words clear of the edge with less room round them.
+  local pad = cw < 72 and 7 or 12
   local function pick(i) return function() return (select(i, common.summary(get(spec.series)))) end end
   local items = { { "Now", pick(1) }, { "Average", pick(2) }, { "Peak", pick(3) } }
   local node = { id = spec.id, x = spec.x, y = spec.y, width = w, height = 74 }
@@ -1182,12 +1190,12 @@ function M.triplet(spec)
     local value = item[2]
     local function frac() return common.clamp01(value() / math.max(1e-9, get(spec.top) or 1)) end
     node[#node + 1] = ui.Item { x = (i - 1) * (cw + 8), width = cw, height = 74,
-      draw().surface { anchors = { fill = true }, radius = 16,
+      draw().surface { anchors = { fill = true }, radius = cut(16),
         fill = function() return theme.color.surfaceContainerHigh end },
-      M.label { x = 12, y = 8, text = item[1] },
-      M.text { x = 12, y = 24, text = function() return spec.format(value()) end,
-        font_size = spec.font_size or 19, font_weight = 500, color = M.ink("hi"), width = cw - 24, elide = "right" },
-      M.meter { x = 12, y = 60, width = cw - 24, height = 4, value = frac,
+      M.label { x = pad, y = 8, text = item[1] },
+      M.text { x = pad, y = 24, text = function() return spec.format(value()) end,
+        font_size = spec.font_size or 19, font_weight = 500, color = M.ink("hi"), width = cw - 2 * pad, elide = "right" },
+      M.meter { x = pad, y = 60, width = cw - 2 * pad, height = 4, value = frac,
         color = spec.color or M.level(function() return frac() * 100 end) },
     }
   end
@@ -1292,7 +1300,7 @@ function M.state_surface(spec)
   local function area() return get(spec.area) end
   local is_node = spec.area ~= nil and type(spec.area) ~= "function"
   local h = spec.height or (is_node and tonumber(spec.area.height)) or 56
-  local radius = math.min(h/2, spec.radius_on or math.max(8, math.floor(h * 0.28)))
+  local radius = cut(math.min(h/2, spec.radius_on or math.max(8, math.floor(h * 0.28))))
   local function pressed()
     local a = area()
     return (a and a.pressed) or (spec.pressed and spec.pressed()) or false
@@ -1328,7 +1336,7 @@ function M.keycap(spec)
   local function fit() return math.max(h + 4, glyphs(legend()) * 8 + 14) end
   local w = spec.width or (type(spec.text) == "function" and fit or fit())
   return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = h,
-    draw().surface { anchors = { fill = true }, radius = math.floor(h * 0.36),
+    draw().surface { anchors = { fill = true }, radius = cut(math.floor(h * 0.36)),
       fill = function() return theme.color.surfaceContainerHighest end },
     M.text { anchors = { center_in = true }, text = legend, font_size = theme.size.small - 1, font_weight = 600,
       color = M.ink("lo") },

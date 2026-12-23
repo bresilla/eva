@@ -305,7 +305,7 @@ local function window(style, extra)
   test.settle(300)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("transforms the pad and undoes it, in " .. style, function()
     window(style)
     test.click("text-pad")

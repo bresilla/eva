@@ -161,7 +161,7 @@ local function choose(label)
   test.truthy(id,"missing row: "..label) test.click(id) test.advance(100)
 end
 local function last() local calls=test.ipc("state").calls return calls[#calls] end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." Wi-Fi keeps connection order, radio control, scan and selection",function()
     load(style,"network") open() shot(style.."-network")
     local rows=test.ipc("state").rows
@@ -269,7 +269,7 @@ for _,kind in ipairs {"network","bluetooth"} do
     test.eq(#test.logs("error"),0) test.eq(#test.logs("warn"),0)
   end)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." a new secured network asks for its password before it joins",function()
     load(style,"network") open()
     local count=#test.ipc("state").calls
@@ -292,7 +292,7 @@ local function calls_named(name)
   for _,c in ipairs(test.ipc("state").calls) do if c.name==name then out[#out+1]=c end end
   return out
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." an 802.1X network signs in with a user name and a password",function()
     load(style,"network") open()
     choose("Eduroam")
@@ -341,7 +341,7 @@ for _,style in ipairs {"material","tsugumori"} do
     test.eq(#test.logs("error"),0) test.eq(#test.logs("warn"),0)
   end)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." a pairing device is answered from the page while it is open",function()
     load(style,"bluetooth") open()
     test.truthy(test.ipc("agent"),"no agent while the page is open")

@@ -13,7 +13,7 @@ local function inside(node,box,message)
   test.truthy(node.x>=box.x-.01 and node.x+node.width<=box.x+box.width+.01
     and node.y>=box.y-.01 and node.y+node.height<=box.y+box.height+.01,message)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." media seeking follows the hand and commits only on release",function()
     load(style,[[
       local value=morf.signal("geometry.seek",.2)

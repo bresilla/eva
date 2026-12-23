@@ -87,7 +87,7 @@ local function text_of(id) return tostring(test.get(id).text) end
 
 test.before_each(clean)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style,function()
     test.it("the lock opens by a key inside the window after an idle lock, and asks nothing",function()
       write(SETTINGS,{lock={grace_seconds=30}}) mark("idle")
@@ -299,7 +299,7 @@ test.it("after too many wrong passwords the field waits and asks nothing",functi
   test.eq(test.ipc("audit").submits,2,"the third is held back")
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." power buttons are off until chosen, need a yes from logind and a hold",function()
     load{style=style}
     test.falsy(shown("lock-power"))
@@ -392,7 +392,7 @@ test.it("a widget not marked safe is not drawn, and a failing one leaves the loc
   test.eq(#test.logs("error"),0)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,size in ipairs {{868,1932},{412,915},{1920,1080}} do
     test.it(style.." the card's chip and the phone's Emergency stand clear at "..size[1].."x"..size[2],function()
       write(SETTINGS,{lock={emergency={text="If found call Sam",numbers={"112"}}}})

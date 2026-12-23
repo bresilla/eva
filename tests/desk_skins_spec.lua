@@ -6,11 +6,12 @@
 --     evaa test --no-dbus tests/desk_skins_spec.lua
 local test = morf.test
 
-local SKINS = { "material", "tsugumori", "eva-material", "eva-tsugumori", "base", "adwaita", "pixel", "probe" }
+local SKINS = { "material", "tsugumori", "pixel", "eva-material", "eva-tsugumori", "eva-pixel", "base", "adwaita",
+  "probe" }
 -- The theme and the package each skin is drawn by.
 local function drawn_by(skin)
   local id = skin:match("^eva%-(.+)$") or skin
-  if id == "material" or id == "tsugumori" then return id, "eva-" .. id end
+  if id == "material" or id == "tsugumori" or id == "pixel" then return id, "eva-" .. id end
   return id, id
 end
 local PROBE = morf.paths.shell("fixtures/skins/probe")

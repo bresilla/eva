@@ -55,7 +55,7 @@ local function screen_y(node)
   return node.y
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": a drop-down opens and picks by the pointer and by the keys", function()
     load(style)
     test.click("combo") test.settle(60)

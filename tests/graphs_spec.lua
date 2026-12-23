@@ -26,7 +26,7 @@ local HOST=[[
   end
   morf.ipc.sample=function() data:set({10,10,15,20,10}) end
 ]]
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." graphs preserve native line, fill, grid and sample positions",function()
     test.load("../shell/init.lua",{source=HOST,size={120,60},env={EVA_STYLE=style,EVA_DRY_RUN="1"}})
     test.advance(1)

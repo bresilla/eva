@@ -37,7 +37,7 @@ end
 local function state() return test.ipc("window_state") end
 local function window() return test.get("tools-window") end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " the Tools window", function()
     test.it("is not built until it opens", function()
       load(style)

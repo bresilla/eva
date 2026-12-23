@@ -125,7 +125,7 @@ test.it("turns an item's ARGB pixels to RGBA and picks the nearest size",functio
   test.eq(test.ipc("rgba"),{2,3,4,1})
   test.eq(test.ipc("nearest"),48)
 end)
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." serves a watcher and lists what registers, passive items aside",function()
     load(style,1920,1080)
     test.truthy(state().has) test.eq(state().served,1)

@@ -155,7 +155,7 @@ local function check(part, style, size, args)
   test.eq(#found, 0, ("%s in %s draws shaped rectangles: %s"):format(part, style, table.concat(found, ", ")))
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style, function()
     test.it("the shell draws no plate as a shaped rectangle", function()
       check("shell", style, { 1920, 1080 })

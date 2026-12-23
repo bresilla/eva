@@ -103,7 +103,7 @@ test.describe("calendars", function()
     test.eq(#test.runs(), 0)
   end)
 
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " marks the month and lists the day, with a join button", function()
       load(style)
       local at = test.ipc("at", 2)

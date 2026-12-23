@@ -54,7 +54,7 @@ local function job(root, args, browser, more)
   return morf.fs.read(out) or ""
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("makes an app from the form, in " .. style, function()
     local root = window(style)
     test.click("webapp-add-name")

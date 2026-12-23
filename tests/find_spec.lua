@@ -55,7 +55,7 @@ test.it("follows motion over the overlay", function()
   test.truthy(test.find { id = "find-line-gap" })
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("has one field for the dim and the circle in " .. style, function()
     tool { EVA_FAKE_POINTER = "300,200", EVA_STYLE = style }
     local field = test.get("find-field")

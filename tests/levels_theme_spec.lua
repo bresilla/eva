@@ -46,7 +46,7 @@ local function reading()
   for i=1,3 do text[i]=test.get("levels-value-digit-"..i).text end
   return table.concat(text)..test.get("levels-value-sign").text
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   local hold=2200
   test.it(style.." OSD follows readings and ignores initial, settings and other-output changes",function()
     load(style)

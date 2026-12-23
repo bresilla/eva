@@ -22,17 +22,18 @@ return function(S, theme, draw, look)
   local function get(v) if type(v) == "function" then return v() end return v end
   local function role(name, near) return function() local p = P() return p[name] or p[near] end end
   local square = look.square == true
-  local function cut(r) return square and 0 or r end
+  -- A look with a size class of its own cuts every part as the skin does.
+  local function cut(r) if look.size then return nil end return square and 0 or r end
 
   -- The ground of a press: its fill, a hairline where the look has one,
   -- and the skin's press poured over it.
   local function ground(t, props, radius, fill, edge)
     props.anchors = props.anchors or { fill = true }
-    props.size, props.radius, props.fill = square and "none" or "full", cut(radius), fill
+    props.size, props.radius, props.fill = look.size or square and "none" or "full", cut(radius), fill
     props.fill_motion = { duration = 160 }
     if edge then props.border = { width = 1, color = edge } end
     local node = draw.surface(props)
-    ui.reparent(draw.motion.press(t, function() return cut(radius) end,
+    ui.reparent(draw.motion.press(t, function() return look.radius or cut(radius) end,
       function() return P().ink:alpha(.12) end, fill), node)
     return node
   end
@@ -55,7 +56,7 @@ return function(S, theme, draw, look)
     end
     local edge = look.edge and not (raised or suggested) and function() return P().accent_fill:alpha(look.edge) end
       or nil
-    local hold = draw.surface { anchors = { center_in = true }, size = square and "none" or "full", radius = cut(size / 2),
+    local hold = draw.surface { anchors = { center_in = true }, size = look.size or square and "none" or "full", radius = cut(size / 2),
       fill = function() return P().accent_fill end, visible = (spec.hold or 0) > 0,
       width = function() return t.holding and size or 0 end, height = function() return t.holding and size or 0 end,
       behavior = { width = { duration = spec.hold or 0 }, height = { duration = spec.hold or 0 } } }
@@ -128,7 +129,7 @@ return function(S, theme, draw, look)
     for k, v in pairs(spec) do
       if k ~= "variant" and k ~= "widget" and k ~= "color" and k ~= "radius" then props[k] = v end
     end
-    props.size, props.radius, props.fill = square and "none" or "small", cut(spec.radius or 0), spec.color
+    props.size, props.radius, props.fill = look.plate or square and "none" or "small", cut(spec.radius or 0), spec.color
     return draw.surface(props)
   end
 

@@ -28,7 +28,7 @@ local CAPTION = ([[
   }
 ]]):format(NOTE, NOTE)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": a caption's note stands in full on the card's width", function()
     test.load("../shell/init.lua", { source = CAPTION, size = { 500, 300 }, env = { EVA_STYLE = style } })
     test.settle(1000)

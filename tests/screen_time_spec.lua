@@ -71,7 +71,7 @@ local function usage(rows, key)
   return 0
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " counting", function()
     test.it("adds up the focused app, and moves on as the focus does", function()
       load(style)

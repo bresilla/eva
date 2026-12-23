@@ -38,7 +38,7 @@ local function up(id)
   return node~=nil and node.width>0.5 and node.height>0.5
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." starts as the bar always stood",function()
     load {style=style}
     test.truthy(up("bar-logo")) test.truthy(up("bar-clock")) test.truthy(up("bar-status"))

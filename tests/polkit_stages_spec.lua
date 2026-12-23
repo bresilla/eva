@@ -27,7 +27,7 @@ local function load(style)
   ]]})
   test.advance(1600)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." waits for a real prompt and holds biometric success visibly",function()
     load(style)
     test.ipc("start","face-1") test.advance(600)

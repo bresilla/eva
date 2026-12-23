@@ -133,7 +133,7 @@ test.it("deleting the layout chosen for login clears the choice", function()
   test.eq(test.ipc("layouts", "list"), {})
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the page saves, restores and says what is not restored", function()
     load("page-" .. style, style)
     save("work")

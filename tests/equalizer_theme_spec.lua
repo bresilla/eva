@@ -31,7 +31,7 @@ local function load(style,w,h)
     TEST_WIDTH=tostring(w or 408),TEST_HEIGHT=tostring(h or 800)}})
   test.advance(250)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." EQ cards contain their controls and remain reachable in a short pane",function()
     load(style,340,400) test.ipc("select","sound/equalizer") test.advance(400)
     local card,reset,headroom=test.get("equalizer-bands"),test.get("equalizer-reset"),test.get("equalizer-headroom")

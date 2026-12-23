@@ -38,7 +38,7 @@ local function hold(name)
   test.touch("up", 0, x, y) test.advance(300)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " folders", function()
     test.it("dropping an app on another makes a folder named for its category", function()
       phone(style)

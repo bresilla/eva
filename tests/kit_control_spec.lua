@@ -15,7 +15,7 @@ local SOURCE = [[
   ui.reparent(control.make("Control", "Control",
     { id = "kit-control", x = 20, y = 20, width = 160, height = 80, focus_policy = "strong" }), root)
   -- Both eva themes' skins, for a switch between them.
-  for _, name in ipairs { "material", "tsugumori" } do
+  for _, name in ipairs { "material", "tsugumori", "pixel" } do
     if not skin.has(name) then
       local package = require("themes.init").load(name)
       local kit = require(package.components)(require("theme"))
@@ -43,7 +43,7 @@ local function drawn()
   return n
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " draws a bare Control and switches theme without leaking", function()
     load(style)
     test.eq(test.ipc("theme"), style)

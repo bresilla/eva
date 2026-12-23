@@ -1,6 +1,6 @@
 -- Preview only: a single stable login view, never PAM or a live greeter.
 local test=morf.test
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." greeter stays on one display despite pointer and monitor metadata changes",function()
     test.load("../greet/init.lua",{size={900,600},args={"preview"},env={EVA_STYLE=style,EVA_DRY_RUN="1"},source=[[
       morf.capabilities={desktop_canvas=true}

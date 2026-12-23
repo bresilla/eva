@@ -1,5 +1,5 @@
 local test=morf.test
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." keyring supports unlock, new-password confirmation and cancellation",function()
     test.load("../shell/init.lua",{env={EVA_STYLE=style,EVA_DRY_RUN="1"},source=[[
       require("init")

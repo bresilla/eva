@@ -87,7 +87,7 @@ local function shell(style)
     EVA_SETTINGS=morf.env("XDG_CACHE_HOME").."/bar-clock-"..serial..".json"}})
   test.advance(900)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   -- Each change waits out a skin's text morph (Tsugumori's decode).
   test.it(style.." bar follows bar.clock.twelve_hour, and seconds and the date",function()
     shell(style)

@@ -42,7 +42,7 @@ local function phone(style)
   test.advance(300)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": a finger drags out a region", function()
     phone(style)
     test.ipc("screenshot", "region") test.advance(600)

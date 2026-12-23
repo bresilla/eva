@@ -73,7 +73,7 @@ local function fits(card)
   return text
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("fills the screen with a word in " .. style, function()
     tool({ "Hi" }, { EVA_STYLE = style })
     local text = fits()

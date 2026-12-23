@@ -53,7 +53,7 @@ local function open_page() test.ipc("settings", "panels") test.settle(1600) end
 local function sets() return test.ipc("sets") end
 local function centre(id) local n = test.get(id) return n.x + n.width / 2, n.y + n.height / 2 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " opens from the Eva page and shows every panel of a desk", function()
     load(style)
     test.ipc("settings", "eva") test.settle(1400)
@@ -189,7 +189,7 @@ test.it("moves the quick controls to another panel, the window staying where it 
   test.truthy(test.ipc("showing").window, "the Settings window shut as the panels moved")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " a real rebuild gives the panels their new pages, what was open staying open", function()
     load(style)
     open_page()

@@ -51,7 +51,7 @@ test.it("with the option, what is chosen is what is handed over", function()
   test.truthy(test.ipc("any"))
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the page is a form like the rest", function()
     shell("page-" .. style, { EVA_STYLE = style })
     test.ipc("utilities", "open") test.settle(600)

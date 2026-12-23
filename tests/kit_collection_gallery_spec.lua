@@ -24,7 +24,7 @@ local SOURCE = [[
   morf.ipc.built = function() return table_handle.delegates_built() end
 ]]
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " draws a table and a tree inside their boxes", function()
     test.load("../shell/init.lua", { size = { 720, 500 }, env = { EVA_STYLE = style }, source = SOURCE })
     test.settle(300)

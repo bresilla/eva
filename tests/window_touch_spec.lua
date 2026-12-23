@@ -211,7 +211,7 @@ test.it("a corner's command is held back in a dry run, even on the stand-in", fu
 end)
 
 test.it("the pages open in both themes, and their controls set what they say", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     load(1920, 1080, { EVA_STYLE = style }, false)
     test.ipc("settings", "windows") test.advance(800)
     test.click("windows-corner-top_right") test.advance(100)

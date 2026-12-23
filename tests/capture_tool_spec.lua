@@ -76,7 +76,7 @@ local function runs_of(program)
   return found
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " panel", function()
     test.it("pulls shut under a finger", function()
       tool(style, { size = { 1920, 1080 } })
@@ -205,7 +205,7 @@ end
 
 test.it("keeps the same sections and geometry in both themes", function()
   local baseline = {}
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     tool(style, { size = { 1920, 1080 } })
     test.ipc("capture", "open") test.advance(2800)
     for _, id in ipairs { "capture-page", "capture-target-region", "capture-target-screen" } do

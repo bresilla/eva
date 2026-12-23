@@ -55,7 +55,7 @@ local function centre(id)
   return n.x+n.width/2,n.y+n.height/2
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." the row shows who is signed in with all five actions",function()
     load({style=style})
     test.truthy(test.find{id="utilities-session",visible=true})

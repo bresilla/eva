@@ -30,7 +30,7 @@ local function load(style, size)
   test.settle(800)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the page lists the items, and sets their place and order", function()
     load(style)
     test.ipc("seed") test.settle(300)

@@ -74,7 +74,7 @@ local function finish()
   test.wait(function() return not test.ipc("flow").recording or nil end, 3000, "the recorder did not stop")
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": pauses by the recorder's own signal, the clock held, and resumes", function()
     tool(style)
     recording()
@@ -258,7 +258,7 @@ test.describe("a recording in the editor", function()
     return found
   end
 
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. ": drags both edges, and saves that stretch beside the original", function()
       opened(style)
       test.eq(test.ipc("capture-trim", "state").duration, 12.5)

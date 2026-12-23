@@ -76,7 +76,7 @@ local function notes()
   return out
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("a break falls due, shows, and ends by itself, in " .. style, function()
     local root = watch(nil, style)
     pass(19 * 60)
@@ -256,7 +256,7 @@ local function window(style, state)
   return root
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("shows the day and offers to start the watcher, in " .. style, function()
     local day = morf.time.format("%Y-%m-%d", morf.time.now())
     window(style, { days = { [day] = 7380 }, counts = { [day] = { taken = 3, skipped = 1 } } })

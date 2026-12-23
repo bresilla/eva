@@ -111,7 +111,7 @@ end
 --- morf skin package of another id (not eva's own) that this engine can draw.
 function M.list()
   local out, seen = {}, {}
-  for _, id in ipairs { "material", "tsugumori" } do
+  for _, id in ipairs { "material", "tsugumori", "pixel" } do
     if not M.problem(id) then
       local theme = M.load(id)
       out[#out + 1], seen[id], seen[theme.skin] = { id = id, name = theme.name or id }, true, true

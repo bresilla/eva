@@ -76,7 +76,7 @@ local function no_digits_on(ran, digits)
   end
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " Pattern page", function()
     test.it("draws a pattern twice and hands both to pkexec patty on its stdin", function()
       clean()

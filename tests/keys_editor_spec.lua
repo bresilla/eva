@@ -135,7 +135,7 @@ test.it("eva's rows carry their verb, and a moved one shows it is", function()
   test.eq(out, { "verb:overview toggle", "bind:SUPER + Q", "A key of your Hyprland configuration", false, true, true, "SUPER + Tab" })
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": a row listens, a free chord is taken at once, and it can go back", function()
     tool("free-" .. style)
     test.ipc("search", "close the window") test.settle(100)

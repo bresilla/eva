@@ -42,7 +42,7 @@ local function open(key)
   test.settle(800)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   for _, form in ipairs { { "desk", { 1920, 1080 } }, { "phone", { 412, 915 } } } do
     test.it(style .. " " .. form[1] .. ": every page shows what the machine holds", function()
       load(style, form[2])

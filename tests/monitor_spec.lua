@@ -384,7 +384,7 @@ test.it("reads temperatures and fans, and hides a machine with neither", functio
   test.truthy(test.find({ id = "monitor-sensors-empty" }).visible)
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " fits a phone, the sheet inside the page", function()
     local root = fresh { processes = 12 }
     tool(root, { EVA_STYLE = style, EVA_TEST_PAGE = "380x728" }, { 380, 800 })

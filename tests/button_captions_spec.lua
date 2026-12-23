@@ -43,7 +43,7 @@ local function shown_icon(name)
     end
   end
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,kind in ipairs {"suggested","destructive","tonal","outlined","copy","loading",
     "disclosure_button","segment","chip_filter","chip_input","tag","hold_button"} do
     test.it(style.." "..kind.." keeps changing captions within the button",function()

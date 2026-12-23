@@ -35,7 +35,7 @@ local function drag(x,y,dy)
   for i=1,8 do test.advance(25) test.touch("move",0,x,y+dy*i/8) end
   test.touch("up",0,x,y+dy) test.advance(350)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." top pulls select by starting side and settings is the rightmost tab",function()
     load(style)
     local tabs=test.ipc("top_state").keys

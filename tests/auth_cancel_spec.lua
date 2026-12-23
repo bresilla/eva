@@ -44,7 +44,7 @@ local function load(style, delayed)
   ]]})
   test.advance(1600)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,phase in ipairs {"waiting","asking","checking"} do
     test.it(style.." Cancel immediately releases "..phase.." without a backend reply",function()
       load(style)

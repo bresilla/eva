@@ -87,7 +87,7 @@ end
 local function state() return test.ipc("state") end
 local function show() test.ipc("show","on") test.advance(800) end
 local function shot(name) if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot(name..".png") end end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." bar preserves all four edges and routes its controls",function()
     load(style) show()
     -- (One shared bar layout: its edges are the same in both themes.)
@@ -144,7 +144,7 @@ test.it("bar preview suppresses window focus commands",function()
 end)
 test.it("bar auto mode and wallpaper colors remain independent of its visual theme",function()
   local accents={}
-  for _,style in ipairs {"material","tsugumori"} do
+  for _,style in ipairs { "material", "tsugumori", "pixel" } do
     load(style,500,720)
     test.ipc("show","auto") test.advance(500) test.truthy(state().on)
     accents[style]=test.ipc("color","#00c5ae") test.advance(500)

@@ -176,7 +176,7 @@ test.it("keeps its bound and its pool, however much comes", function()
   test.truthy(rows > 0 and rows < 40, rows .. " rows built")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " fits a phone", function()
     tool({ EVA_STYLE = style, EVA_TEST_PAGE = "380x728" }, nil, { 380, 800 })
     arrived(10)

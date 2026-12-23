@@ -18,7 +18,7 @@ local function inside(node,box,pad)
   test.truthy(node.y>=box.y-.1 and node.y+node.height<=box.y+box.height+.1,
     "Popup content crosses its vertical bounds")
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,kind in ipairs {"push","suggested","destructive"} do
     test.it(style.." dialog measures the entire "..kind.." button",function()
       load(style,([[

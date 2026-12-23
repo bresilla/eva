@@ -39,7 +39,7 @@ local function reach(id)
 end
 local KINDS={"volume","brightness","mic","layout","profile","dnd","awake","night","ring","bluetooth","headphones","media"}
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." sets a display's place, switches and hold, and tries it",function()
     load(style) open()
     test.eq(state().detail,"osd")
@@ -99,7 +99,7 @@ test.it("flashes every kind over IPC, and refuses one that does not exist",funct
   test.raises(function() test.ipc("osd","nonsense") end,"no such display")
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." on a real phone a finger along the level sets it, past the edge's gestures",function()
     load(style,true,868,1932)
     test.ipc("osd","volume") test.advance(800)

@@ -7,7 +7,7 @@ end
 test.describe("visual themes", function()
   test.it("changes visual components independently of wallpaper colors", function()
     local colors = {}
-    for _, style in ipairs { "material", "tsugumori" } do
+    for _, style in ipairs { "material", "tsugumori", "pixel" } do
       test.load("../shell/init.lua", { env = options(style), source = [[
         local theme = require("theme")
         local kit = require("kit")
@@ -30,7 +30,7 @@ test.describe("visual themes", function()
     test.eq(colors.material, colors.tsugumori, "visual theme changed the wallpaper palette")
     test.truthy(colors.material[1] ~= colors.material[2], "palette no longer follows its source")
   end)
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " keeps lock password handling in the controller", function()
       test.load("../lock/init.lua", { env = options(style), args = { "window", "preview" }, size = { 1920, 1080 } })
       test.advance(50)

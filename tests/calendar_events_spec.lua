@@ -105,7 +105,7 @@ local function json(value) return morf.json.encode(value) end
 local function shot(name) if morf.env("EVA_THEME_SNAPSHOTS") == "1" then test.snapshot(name .. ".png") end end
 
 test.describe("calendar events", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. ": the page makes an event, and it lands in the calendar's file", function()
       load(style)
       local day = test.ipc("day_after", 2)

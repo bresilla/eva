@@ -63,7 +63,7 @@ local function reach(id)
   end
 end
 local function click(id) reach(id) test.click(id) end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." Lule generator offers a preview and an explicit apply action",function()
     load(style,408,900) open()
     click("lule-source-generate") test.advance(200)

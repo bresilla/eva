@@ -36,7 +36,7 @@ local function quiesce()
   return test.ipc("prek-native-handoff",TOKEN,false)
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." handoff cancels an in-flight workspace preview and blocks new global gestures",function()
     load(style)
     test.falsy(test.ipc("prek-native-handoff","forged",false))

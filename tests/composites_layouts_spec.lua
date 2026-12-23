@@ -60,7 +60,7 @@ local function clean()
   test.eq(#test.logs("warn"), 0, "warnings were logged")
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " file chooser walks folders, filters, picks a file and collapses its places", function()
     load(style)
     test.eq(test.ipc("fc"), "|alpha,beta,notes.txt,photo.png,zeta.jpg")

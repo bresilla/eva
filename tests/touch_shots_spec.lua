@@ -38,7 +38,7 @@ if morf.env("EVA_GESTURE_SNAPSHOTS") ~= "1" then
 end
 
 for _, form in ipairs(touch.FORMS) do
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     local tag = style .. "-" .. form.name:gsub(" .*", "")
     test.it(tag, function()
       touch.load(form, style, SOURCE)

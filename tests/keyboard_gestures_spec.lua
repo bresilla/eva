@@ -45,7 +45,7 @@ local function pair(x,y,dx,dy,dx2,dy2)
   test.touch("up",10,x+dx,y+dy) test.touch("up",11,x+60+(dx2 or dx),y+(dy2 or dy))
   test.advance(1000)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." two fingers show from bottom, alternate anywhere on keys, and hide downward",function()
     load(style)
     pair(250,995,0,-110) test.truthy(state().open) test.eq(state().mode,"full")

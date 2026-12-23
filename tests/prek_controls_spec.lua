@@ -139,7 +139,7 @@ test.it("native token replacement cancels the previous gesture and preserves ord
   test.eq(test.ipc("prek-status",state().output).identities,1)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." semantic regions and gesture recognizers exist in landscape too",function()
     load(style,1200,600)
     for _,role in ipairs {"top_left","top_right","side_left","side_right","content_bottom","physical_bottom"} do

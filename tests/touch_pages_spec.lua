@@ -65,7 +65,7 @@ local function tiles_on_show()
 end
 
 for _, form in ipairs(touch.FORMS) do
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     local tag = style .. " " .. form.name
 
     test.it(tag .. ": a long press on a tile starts arranging the board", function()

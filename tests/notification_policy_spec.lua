@@ -328,7 +328,7 @@ test.it("a call stands out without being critical", function()
   clean()
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " a code gets its chip, and the chip copies", function()
     load(style)
     push { app = "Bank", summary = "Your code", body = "Use 482913 to sign in", urgency = 2 } test.advance(2400)

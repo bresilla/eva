@@ -71,7 +71,7 @@ local function window(options)
 end
 
 test.it("the engine's chooser holds its whole name in either theme", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     window { style = style }
     local room = test.get("translate-engine").width
     local state = fresh("measure")
@@ -310,7 +310,7 @@ test.it("a swap from Detect takes the language that was found", function()
   test.eq(test.ipc("state").target, "en")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("names the engine under its button, in " .. style, function()
     window { style = style }
     test.contains(test.get({ id = "translate-privacy" }).text, "MyMemory")

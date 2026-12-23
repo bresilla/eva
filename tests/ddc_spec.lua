@@ -126,7 +126,7 @@ test.it("off in Settings it lets go of the screen", function()
   test.eq(test.ipc("level"), false)
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the Displays page shows the external screen and its switch", function()
     shell("page-" .. style, { EVA_FAKE_SYSTEM = "1", EVA_STYLE = style })
     test.ipc("utilities", "open") test.settle(600)

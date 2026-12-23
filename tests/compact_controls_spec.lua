@@ -13,7 +13,7 @@ local function inside(node,box,message)
     and node.y>=box.y-.01 and node.y+node.height<=box.y+box.height+.01,message)
 end
 local function caption(_,text) return text end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." text field labels and hints fit beside the character counter",function()
     load(style,[[
       local label=morf.signal("compact.label","A long label for this preference")
@@ -97,7 +97,7 @@ for _,style in ipairs {"material","tsugumori"} do
     test.eq(test.logs("error"),{}) test.eq(test.logs("warn"),{})
   end)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." media seek bars resize without losing seeking or overflowing",function()
     load(style,[[
       local width,value=morf.signal("compact.width",240),morf.signal("compact.seek",.4)

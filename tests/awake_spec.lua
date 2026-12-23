@@ -53,7 +53,7 @@ local function reach(id)
   return id
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("a preset keeps the session awake, and the dial shows it, in " .. style, function()
     page(style)
     test.eq(test.get("awake-left").text, "Off")

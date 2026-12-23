@@ -111,7 +111,7 @@ local function shot(name) if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snap
 local function called(name)
   for _,entry in ipairs(test.ipc("state").calls) do if entry.name==name then return entry.value end end
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." Settings keeps every slider padded and tiles readable on narrow screens",function()
     for _,width in ipairs {360,432,744} do
       load(style,width,1160) open()
@@ -266,7 +266,7 @@ test.it("Tsugumori Settings keeps the latest detail through interrupted shared-p
   test.eq(test.get("settings-title-text").text,"SETTINGS")
   test.eq(#test.logs("error"),0)
 end)
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." VPN detail polling follows actual page visibility",function()
     test.load("../shell/init.lua",{size={432,500},env={EVA_STYLE=style},source=[[
       local ui=require("morf.ui")

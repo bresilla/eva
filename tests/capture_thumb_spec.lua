@@ -53,7 +53,7 @@ local function surface()
   end
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": a saved shot floats in the corner, and fades left alone", function()
     tool(style, { size = { 1920, 1080 } })
     test.falsy(test.ipc("flow").loaded, "the thumbnail was loaded at rest")

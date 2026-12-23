@@ -51,7 +51,7 @@ local PAGES = { "backups/more", "focus", "focus/mode", "network/proxy", "notific
 local DATES = { None = true, NONE = true, Day = true, DAY = true, Short = true, SHORT = true, Long = true, LONG = true,
   ISO = true }
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the bar's date choices are not cut off", function()
     load(style)
     test.ipc("settings", "bar")

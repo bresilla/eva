@@ -46,7 +46,7 @@ local function contrast(a, b)
   return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style, function()
     local function load()
       test.load("../shell/init.lua", { source = HOST, size = { 300, 200 },

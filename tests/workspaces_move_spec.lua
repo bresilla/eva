@@ -111,7 +111,7 @@ test.it("with a second screen a desk can go there", function()
   test.contains(labels, "Swap screens with DP-9")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": a right press opens a desk's menu, and a desk dragged takes the place dropped on", function()
     local settings = morf.env("XDG_CACHE_HOME") .. "/workspaces-move-" .. style .. ".json"
     morf.fs.remove(settings)

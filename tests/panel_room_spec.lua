@@ -45,7 +45,7 @@ test.it("a panel stands in the middle, is pushed clear, and gives up width only 
 end)
 
 local function high(id) local n = test.get(id) return n.y, n.y + n.height end
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " the launcher stands between the side panels, whole", function()
     load(style, 1280, 720)
     test.ipc("sidebar", "open", "settings") test.settle(1000)

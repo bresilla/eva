@@ -22,7 +22,7 @@ end
 
 -- The frame round the desk less the bands, joining the drawers, the rail,
 -- `own.shapes`, the levels and the island; its opening `own.rounding`
--- round and first to arrive, the skin's marks with the rail.
+-- round (`own.corner`, a corner's kind, in `own.corner_steps`) and first to arrive, the skin's marks with the rail.
 local function frame(model,own,rail_edge)
   local theme=require("theme")
   local switcher=require("themes.switcher")
@@ -34,7 +34,7 @@ local function frame(model,own,rail_edge)
   for _,shape in ipairs(own.shapes or {}) do shapes[#shapes+1]=shape end
   shapes[#shapes+1]=model.levels.shape
   if model.island then shapes[#shapes+1]=model.island.shape end
-  local opening={corner="round",radius=own.rounding,
+  local opening={corner=own.corner or "round",corner_steps=own.corner_steps,radius=own.rounding,
     x=function() local x=model.desk() return x+theme.LEFT end,
     y=function() local _,y=model.desk() return y+theme.BORDER end,
     width=function() local _,_,w=model.desk() return w-theme.LEFT-theme.BORDER end,

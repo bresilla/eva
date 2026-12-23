@@ -47,7 +47,7 @@ local function load(style)
   ]]})
   test.advance(2200)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." retains transport, seek, volume, lyrics and player selection",function()
     load(style)
     if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot(style.."-media-register.png") end

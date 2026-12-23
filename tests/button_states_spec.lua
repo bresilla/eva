@@ -21,7 +21,7 @@ local function load(style,kind,opacity)
   ]]):format(kind,opacity and "opacity=function() return opacity:get() end," or "")})
   test.advance(700)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,kind in ipairs {"push","suggested","destructive","outlined","copy","loading","menu_item","checkbox","switch","chip_input"} do
     test.it(style.." disabled "..kind.." dims as a whole without changing size",function()
       load(style,kind)

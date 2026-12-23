@@ -1,5 +1,5 @@
 local test=morf.test
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." VPN section titles stay reachable and reopen at the top",function()
     test.load("../shell/init.lua",{size={430,360},env={EVA_STYLE=style,EVA_DRY_RUN="1"},source=[[
       local ui=require("morf.ui")

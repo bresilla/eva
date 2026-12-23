@@ -30,7 +30,7 @@ end
 local function shown() return test.ipc("open_list") end
 
 local VERBS = { { "settings" }, { "notifications" }, { "tasks" }, { "calendar" }, { "assistant" }, { "drop" } }
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   for _, form in ipairs { "desk", "touchscreen alone", "phone" } do
     test.it(style .. " " .. form .. ": Escape and a press outside shut every panel", function()
       load(style, form)

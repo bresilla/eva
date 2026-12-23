@@ -73,7 +73,7 @@ local LAYOUT={spacer=true,spacer_2=true,divider=true,divider_2=true}
 local OWN={logo="bar-logo",clock="bar-clock",status="bar-status",windows="bar-windows",tray="bar-tray",
   live="bar-live"}
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." draws every module the machine has, with no errors",function()
     load_shell {style=style}
     local ids=test.ipc("q_ids")

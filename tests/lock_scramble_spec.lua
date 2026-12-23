@@ -69,7 +69,7 @@ local function place_of(wanted)
   for place, key in ipairs(order()) do if key == wanted then return place end end
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " the scrambled pad", function()
     test.it("stands in the keyboard's place, with every digit once and delete and enter", function()
       load({ keypad = "digits", scramble = true }, style)

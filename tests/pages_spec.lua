@@ -42,7 +42,7 @@ local function where() return test.ipc("where") end
 local function shut() test.ipc("close") test.settle(700) end
 
 local SHEETED = { "phone" }
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   for _, form in ipairs(SHEETED) do
     test.it(style .. " " .. form .. " has no desk panels, and every verb lands on the sheet", function()
       load(style, form)
@@ -65,7 +65,7 @@ for _, style in ipairs { "material", "tsugumori" } do
   end
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " a touchscreen alone has a desk's panels, and each verb lands in its own", function()
     load(style, "touchscreen alone")
     test.eq(where().form, "desk")
@@ -164,7 +164,7 @@ test.it("a closing verb leaves another page of the sheet alone", function()
   test.eq(test.ipc("calendar", "state"), true)
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " on a desk a moved page lands in the panel that holds it", function()
     load(style, "desk", { right = { "settings" }, left = { "tasks", "notifications" }, bottom = { "calendar", "assistant" } })
     test.eq(test.ipc("panel_of", "notifications"), "leftbar")
@@ -201,7 +201,7 @@ test.it("Settings cannot be lost, and a page named twice stays in the first", fu
   test.eq(test.ipc("panel_of", "settings"), "sidebar")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " a panel left with no pages builds quietly and does not open", function()
     load(style, "desk", { right = { "settings", "tasks", "calendar", "notifications", "assistant", "drop" }, left = {}, bottom = {} })
     test.ipc("leftbar", "open") test.settle(500)

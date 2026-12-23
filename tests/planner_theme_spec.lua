@@ -95,7 +95,7 @@ end
 local function type_field(id,value)
   scroll_to(id,"task-editor-scroll") test.click(id) test.key("a","Ctrl") test.type(value)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." Tasks filters and edits without rewriting untouched dates",function()
     load(style) page("tasks") shot(style.."-tasks")
     test.click("tasks-filter-active") test.advance(100)

@@ -133,7 +133,7 @@ test.describe("drop page", function()
     test.truthy(test.find { text = "drop serve is running" })
   end)
 
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " lists people, machines, topics and what is nearby", function()
       prepare(true)
       load(style, { DROP_FAKE_SERVING = "1" })

@@ -45,7 +45,7 @@ local function expect(name,want,label)
     test.near(pose[key],value,1e-3,("%s: %s = %s"):format(label,key,tostring(pose[key])))
   end
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,name in ipairs {"menu","sheet"} do
     test.it(style.." "..name.." comes in from its skin's pose and leaves back to it",function()
       load(style)

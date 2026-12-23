@@ -45,7 +45,7 @@ local function load(style,w,h,select)
 end
 local function tool(id) test.click("capture-editor-draw") test.advance(220) test.click("capture-tool-"..id) end
 local function more(id) test.click("capture-editor-more") test.advance(220) test.click("capture-editor-"..id) end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
 
   test.it(style.." selects at screen size before showing any editing controls",function()
     load(style,1200,800,false)

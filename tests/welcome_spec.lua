@@ -137,7 +137,7 @@ test.describe("what it says on each device", function()
 end)
 
 test.describe("the welcome in the shell", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. ": walks its steps, there and back, and shuts", function()
       shell(style)
       open()

@@ -162,7 +162,7 @@ end)
 
 -- ---------------------------------------------------------------- the window --
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("makes a code as text is typed, in " .. style, function()
     window(style)
     test.falsy(test.get({ id = "qr-plate" }).visible)

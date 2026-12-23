@@ -1,7 +1,7 @@
 -- Window/preview only: no PAM or greetd authentication. Capture only length,
 -- never the controller's input buffer, to verify hidden OSK cancellation.
 local test=morf.test
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,part in ipairs {"lock","greet"} do
     test.it(style.." "..part.." cancels held keys when the authentication sheet hides",function()
       test.load("../"..part.."/init.lua",{size={1920,1080},args=part=="lock" and {"window","preview"} or {"preview"},
@@ -69,7 +69,7 @@ local function pair(x,y,dy)
   test.touch("up",10,x,y+dy) test.touch("up",11,x+60,y+dy)
   test.advance(500)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,role in ipairs {"lock","greet"} do
     test.it(style.." "..role.." shares the large keyboard and its two-finger gestures",function()
       load(role,style)

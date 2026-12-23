@@ -55,7 +55,7 @@ local function load(style)
   test.advance(2200)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " launcher motion", function()
     test.it("stays open through every change of mode", function()
       load(style)

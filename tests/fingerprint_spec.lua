@@ -53,7 +53,7 @@ local function press(id)
   error("never came into view: " .. id)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " the page", function()
     test.it("lists what the reader holds, and what can be added", function()
       load(style)

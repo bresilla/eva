@@ -21,7 +21,7 @@ local function reach(id)
   end
   return id
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." the Eva tile holds the bar and how the panels open",function()
     load(style)
     test.ipc("utilities","open") test.settle(900)

@@ -38,7 +38,7 @@ local function sink(name,form,address)
 end
 local function rows(value) test.ipc("rows",morf.json.encode(value)) test.advance(300) end
 test.it("headphones connect in a centred display and leave without taking keyboard focus",function()
-  for _,style in ipairs {"material","tsugumori"} do
+  for _,style in ipairs { "material", "tsugumori", "pixel" } do
     load(style)
     test.falsy(test.ipc("state").open)
     rows {sink("Studio headphones","headphone","AA:BB:CC:DD:EE:FF")}

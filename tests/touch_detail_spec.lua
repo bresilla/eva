@@ -78,7 +78,7 @@ local function drag(x, y, dx, dy)
   test.touch("up", 0, x + dx, y + dy) test.advance(900)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " a picture zooms under two fingers and springs back past its limits", function()
     load(style, PICTURE)
     pinch(200, 160, 30, 90, true)

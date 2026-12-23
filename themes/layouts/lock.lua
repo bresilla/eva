@@ -140,7 +140,8 @@ return function(W, H, NAME)
     -- goes.
     ui.SdfShape {
       id = "lock-opening",
-      shape = "box", operation = "subtract", radius = skin.square and 0 or ROUND,
+      shape = "box", operation = "subtract", radius = skin.square and 0 or skin.frame_radius or ROUND,
+      corner = skin.corner, corner_steps = skin.corner_steps,
       x = function() return opened() and 0 or BORDER end,
       y = function() return opened() and 0 or BORDER end,
       width = function() return opened() and W or W - 2 * BORDER end,
@@ -170,7 +171,11 @@ return function(W, H, NAME)
       ui.SdfShape {
         id = "lock-swell",
         shape = "box", operation = "smooth_union", blend = skin.blend or s(26),
-        radius = function() if skin.square then return 0 end return up() > 0.5 and s(38) or s(12) end,
+        corner = skin.corner, corner_steps = skin.corner_steps,
+        radius = function()
+          if skin.square then return 0 end
+          return up() > 0.5 and (skin.sheet_radius or s(38)) or skin.bud_radius or s(12)
+        end,
         fill_color = function() return up() > 0.5 and (skin.sheet_color and skin.sheet_color() or C.surfaceContainer) or C.surface end,
         x = function() return math.floor((W - swell_w()) / 2) end,
         y = function() return band_h() - swell_h() end,
@@ -322,21 +327,21 @@ return function(W, H, NAME)
     width = math.max(1,W-s(64)),
     anchors = { horizontal_center = true }, gap = s(6), align = "center",
     y = function()
-      if stage:get() == "sheet" and main() then
+      if stage:get() == "sheet" and main() and not skin.glance then
         return math.max(s(40), math.floor((content_height() - BORDER - sheet_h()) / 2 - geometry.clock_sheet_offset))
       end
       return CLOCK_Y
     end,
-    scale = function() return (stage:get() == "sheet" and main()) and 0.72 or 1 end,
+    scale = function() return (stage:get() == "sheet" and main() and not skin.glance) and 0.72 or 1 end,
     opacity = function()
       if main() and parts.card_open:get() then return 0 end
       return resting() and (not main() or stage:get() ~= "sheet" or content_height() - sheet_h() > s(220)) and 1 or 0
     end,
-    behavior = { y = GROW, scale = GROW, opacity = { duration = 320 } },
+    behavior = { y = not skin.glance and GROW or nil, scale = GROW, opacity = { duration = 320 } },
     weather or ui.Item {visible=false},
     (skin.clock or text) {
       id = "lock-clock", text = function() return clock:get() end, morph = true,
-      font_size = math.floor(geometry.clock_size * prefs.clock.size),
+      font_size = math.floor(geometry.clock_size * prefs.clock.size * (geometry.short and skin.clock_short or 1)),
       font_weight = skin.clock_weight or 600, color = C.primary,
     },
     text {id="lock-date",text=function() return day:get() end,width=math.max(1,W-s(64)),
@@ -542,6 +547,17 @@ return function(W, H, NAME)
     end
   end
 
+  local scene = ui.Item {
+    id = "lock-scene", anchors = { fill = true },
+    opacity = function() return leaving() and not skin.leave and 0 or 1 end,
+    behavior = { opacity = require("themes.reveal").MOTION },
+    skin.chrome and skin.chrome(W, H, s, "lock") or ui.Item {},
+    frame,band,status_row,power_row or ui.Item {},glance,UPRIGHT and ui.Item {} or widget_stand,
+    hint,left_corner,right_corner,emergency_at,sheet,emergency_card,
+  }
+  if skin.leave then skin.leave(scene, leaving) end
+  if skin.glance then skin.glance(glance, main) end
+
   -- Opaque from the first frame: a lock that let the desk show through for
   -- a moment would not be a lock, and morf will not hold one that could.
   local root = ui.Rect {
@@ -550,14 +566,7 @@ return function(W, H, NAME)
     color = C.surface:alpha(1),
     kb.content {
       backdrop,
-      ui.Item {
-        id = "lock-scene", anchors = { fill = true },
-        opacity = function() return leaving() and 0 or 1 end,
-        behavior = { opacity = require("themes.reveal").MOTION },
-        skin.chrome and skin.chrome(W, H, s, "lock") or ui.Item {},
-        frame,band,status_row,power_row or ui.Item {},glance,UPRIGHT and ui.Item {} or widget_stand,
-        hint,left_corner,right_corner,emergency_at,sheet,emergency_card,
-      },
+      scene,
     },
     not kb.embedded and kb.node or ui.Item {}, kb.edge,
     reveal,

@@ -60,7 +60,7 @@ local function load(style, size, settings, env)
   test.settle(900)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " the catalogue", function()
     test.it("offers what the shell can do, on the same board", function()
       load(style)

@@ -20,7 +20,7 @@ local SOURCE=[[
     stage=capture.editor.phase:get(),phase=capture.phase:get(),snapshots=snapshots,closed=closed,
     keyboard=morf.surface.keyboard_focus} end
 ]]
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." PrintScreen keeps the bottom panel and waits for selection before editing",function()
     test.load("../apps/screenshot/app.lua",{source=SOURCE,size={1200,800},env={EVA_STYLE=style,EVA_DRY_RUN="1"}})
     test.ipc("capture","open") test.advance(500)

@@ -44,7 +44,7 @@ test.describe("the lan-mouse service", function()
   end)
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " Mouse sharing", function()
     test.it("lists the machines, adds one and takes it away", function()
       load(style)

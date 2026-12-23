@@ -30,7 +30,7 @@ end
 
 local function shown() return test.ipc("standby", "state").showing end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " StandBy", function()
     test.it("comes on charge sideways, and builds every view", function()
       load { style = style }

@@ -101,7 +101,7 @@ local function shown() return test.ipc("state").shown end
 local POSITIONS={"top_left","top_center","top_right","center_left","center","center_right",
   "bottom_left","bottom_center","bottom_right"}
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." puts a display at each of the nine places, swelling from its edge or floating free",function()
     load(style)
     for _,position in ipairs(POSITIONS) do

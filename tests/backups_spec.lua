@@ -58,7 +58,7 @@ test.describe("backups", function()
     test.truthy(text("backups-need-1"):find("services.snapper.configs", 1, true))
   end)
 
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. ": shows snapper's snapshots, newest first, without the live one", function()
       load(style, nil, "snapper")
       open()

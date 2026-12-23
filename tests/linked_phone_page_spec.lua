@@ -52,7 +52,7 @@ test.describe("phone page", function()
     test.eq(#test.runs(), 0)
   end)
 
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " shows the reachable phone, its battery and notifications", function()
       load(style)
       local s = shown()

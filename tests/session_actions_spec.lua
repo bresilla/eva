@@ -37,7 +37,7 @@ local function logged(pattern)
 end
 local YES={suspend="yes",hibernate="yes",reboot="yes",power_off="yes"}
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." hibernate and suspend go when logind says no",function()
     load(style,{can={suspend="no",hibernate="na",reboot="yes",power_off="yes"}})
     local have=ids()

@@ -100,7 +100,7 @@ local function focused()
   for _,node in ipairs(test.nodes()) do if node.focused then return node.id end end
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." popup over the dashboard closes on Escape and gives focus back",function()
     load(style)
     -- Reach the page's action by keyboard and press it.

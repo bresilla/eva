@@ -1,5 +1,5 @@
 local test=morf.test
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." lock and greet share clock sizing on short, portrait and desktop monitors",function()
     for _,size in ipairs {{800,480},{720,1280},{1920,1080}} do
       local fonts={}

@@ -25,7 +25,7 @@ local function tiles()
   return count
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " grid", function()
     test.it("opens as a grid when asked, and a list once something is typed", function()
       phone { style = style }

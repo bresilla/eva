@@ -52,7 +52,7 @@ test.it("tsugumori marks a chosen row plainly",function()
   test.key("Down") test.advance(400)
   test.falsy(test.find {id="launcher-selection-strip"},"a striped strip on the chosen row")
 end)
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." launcher lists its rows without headings and opens nested actions",function()
     load(style)
     if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot(style.."-launcher-register.png") end

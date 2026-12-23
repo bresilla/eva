@@ -116,7 +116,8 @@ local frame = ui.Sdf {
   },
   ui.SdfShape {
     id = "greet-opening",
-    shape = "box", operation = "subtract", radius = skin.square and 0 or ROUND,
+    shape = "box", operation = "subtract", radius = skin.square and 0 or skin.frame_radius or ROUND,
+    corner = skin.corner, corner_steps = skin.corner_steps,
     x = function() return opened() and 0 or BORDER end,
     y = function() return opened() and 0 or BORDER end,
     width = function() return opened() and W or W - 2 * BORDER end,
@@ -146,7 +147,11 @@ local band = ui.Item {
     ui.SdfShape {
       id = "greet-swell",
       shape = "box", operation = "smooth_union", blend = skin.blend or s(26),
-      radius = function() if skin.square then return 0 end return up() > 0.5 and s(38) or s(12) end,
+      corner = skin.corner, corner_steps = skin.corner_steps,
+      radius = function()
+        if skin.square then return 0 end
+        return up() > 0.5 and (skin.sheet_radius or s(38)) or skin.bud_radius or s(12)
+      end,
       fill_color = function() return up() > 0.5 and (skin.sheet_color and skin.sheet_color() or C.surfaceContainer) or C.surface end,
       x = function() return math.floor((W - swell_w()) / 2) end,
       y = function() return band_h() - swell_h() end,
@@ -203,16 +208,16 @@ local glance = ui.Column {
   width=math.max(1,W-s(64)),
   anchors = { horizontal_center = true }, gap = s(6), align = "center",
   y = function()
-    if main() and stage:get() == "sheet" then
+    if main() and stage:get() == "sheet" and not skin.glance then
       return math.max(s(40), math.floor((content_height() - BORDER - sheet_h()) / 2 - geometry.clock_sheet_offset))
     end
     return CLOCK_Y
   end,
-  scale = function() return main() and stage:get() == "sheet" and 0.72 or 1 end,
+  scale = function() return main() and stage:get() == "sheet" and not skin.glance and 0.72 or 1 end,
   opacity = function() return showing() and (not main() or stage:get()~="sheet" or content_height()-sheet_h()>s(220)) and 1 or 0 end,
-  behavior = { y = GROW, scale = GROW, opacity = { duration = 320 } },
+  behavior = { y = not skin.glance and GROW or nil, scale = GROW, opacity = { duration = 320 } },
   (skin.clock or text) { id = "greet-clock", text = function() return clock:get() end, morph = true,
-    font_size = geometry.clock_size, font_weight = skin.clock_weight or 600, color = C.primary },
+    font_size = math.floor(geometry.clock_size * (geometry.short and skin.clock_short or 1)), font_weight = skin.clock_weight or 600, color = C.primary },
   text { text = function() return day:get() end,width=math.max(1,W-s(64)),elide="right",horizontal_alignment="center",font_size = s(22), color = C.onSurfaceVariant },
 }
 -- The accounts go when the sheet comes: it carries the chosen one. ROOM is
@@ -373,19 +378,23 @@ form=require("themes.auth_form").sheet {
 local sheet=form.node
 formed:set(formed:get()+1)
 
+local scene = ui.Item {
+  id = "greet-scene", anchors = { fill = true },
+  visible = function() return stage:get() ~= "left" end,
+  opacity = function() return leaving() and not skin.leave and 0 or 1 end,
+  behavior = { opacity = require("themes.reveal").MOTION },
+  skin.chrome and skin.chrome(W, H, s, "greet") or ui.Item {},
+  frame,band,glance,choosing,hint,sheet,power_row,host_label,access_panel,
+}
+if skin.leave then skin.leave(scene, leaving) end
+if skin.glance then skin.glance(glance, main) end
+
 local root = ui.Item {
   anchors = { fill = true },
   clip=true,
   kb.content {
     backdrop,
-    ui.Item {
-      id = "greet-scene", anchors = { fill = true },
-      visible = function() return stage:get() ~= "left" end,
-      opacity = function() return leaving() and 0 or 1 end,
-      behavior = { opacity = require("themes.reveal").MOTION },
-      skin.chrome and skin.chrome(W, H, s, "greet") or ui.Item {},
-      frame,band,glance,choosing,hint,sheet,power_row,host_label,access_panel,
-    },
+    scene,
   },
   not kb.embedded and kb.node or ui.Item {}, kb.edge,
   kb.surface {

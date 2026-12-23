@@ -282,7 +282,7 @@ function V.build(model)
     accessible_role = "dialog", accessible_name = title, shortcuts = shortcuts,
     -- Its empty parts take presses, so they reach nothing under it.
     ui.MouseArea { anchors = { fill = true }, z = -1 },
-    kit.surface { id = name .. "-window-ground", anchors = { fill = true }, z = -1,
+    (kit.window_ground or kit.surface) { id = name .. "-window-ground", anchors = { fill = true }, z = -1,
       radius = model.phone and 0 or kit.round(theme.ROUNDING), color = function() return C.surface end,
       border_width = model.phone and 0 or 1, border_color = kit.stroke("quiet") },
     ui.Item { anchors = { fill = true }, L.decor_box("corners", { length = 12 }) },

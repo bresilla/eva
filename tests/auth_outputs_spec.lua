@@ -140,7 +140,7 @@ test.it("greeter output arbitration grants one explicit submission and broadcast
   test.eq(#test.logs("error"),0)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   -- Cage shows one login window on the output it chose: that window owns the
   -- keyboard from the start, and output claims or focus events move nothing.
   test.it(style.." greeter keeps keyboard focus on the output Cage shows it on",function()

@@ -62,7 +62,7 @@ test.it("a timer from the launcher is the pill and the indicator, and the pill s
   test.eq(test.ipc("q_run",[[return #require('timers_model').list()]]),0)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." takes no room while nothing is going on",function()
     load_shell {style=style}
     test.eq(test.ipc("q_list"),{})

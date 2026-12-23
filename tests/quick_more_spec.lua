@@ -566,7 +566,7 @@ test.it("reduce motion reaches the shell's own setting",function()
   test.ipc("q_set","reducemotion","on") test.advance(50)
   test.truthy(test.ipc("q_config","appearance.reduce_motion"))
 end)
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." the flashlight has a strength, on its page",function()
     shell({fake=true,style=style})
     test.ipc("settings","flashlight") test.settle(1500)

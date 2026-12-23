@@ -138,7 +138,7 @@ test.it("an overlay's page shuts the window and starts its program", function()
   test.eq(#test.logs("error"), 0)
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("builds every tool's page whole, in " .. style, function()
     shell { style = style }
     for _, entry in ipairs(test.ipc("tools-search")) do

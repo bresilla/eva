@@ -257,7 +257,7 @@ test.it("keeps its log bounded", function()
   test.eq(test.ipc("state").log[40], "line 500")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " fits a phone", function()
     local root = nixos(folder("phone"))
     quiet_managers()

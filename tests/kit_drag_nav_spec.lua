@@ -26,7 +26,7 @@ local SOURCE = [[
   morf.ipc.pop = function() nav.pop() end
 ]]
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " draws and runs a split, a navigation view and an expander", function()
     test.load("../shell/init.lua", { size = { 640, 360 }, env = { EVA_STYLE = style }, source = SOURCE })
     test.settle(300)
@@ -44,7 +44,7 @@ for _, style in ipairs { "material", "tsugumori" } do
   end)
 end
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." navigation sends clicks only to the incoming page during rapid changes",function()
     test.load("../shell/init.lua",{size={400,240},env={EVA_STYLE=style},
       source=[[

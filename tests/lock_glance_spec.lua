@@ -33,7 +33,7 @@ local function at_rest()
     test.falsy(test.get(id).visible,id.." appeared before the upward gesture")
   end
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." touch-only lock ignores taps and wake keys until swiped upward",function()
     for _,size in ipairs {{406,903},{1920,1080}} do
       local w,h=size[1],size[2]

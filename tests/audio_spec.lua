@@ -52,7 +52,7 @@ local function reach(id)
   return id
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("shows what plays and what records, each on its page, in " .. style, function()
     shell(style, { EVA_DRY_RUN = "1" })
     test.ipc("settings", "sound") test.settle(1200)

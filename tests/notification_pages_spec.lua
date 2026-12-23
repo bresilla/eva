@@ -39,7 +39,7 @@ local function reach(id)
   end
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   for _, form in ipairs(FORMS) do
     local name, size = form[1], form[2]
     test.it(style .. " " .. name .. ": the Focus page turns a mode on from its switch", function()

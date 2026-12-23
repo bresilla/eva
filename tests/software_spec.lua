@@ -60,7 +60,7 @@ local function press(id)
   error("never came into view: " .. id)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.describe(style .. " getting an app", function()
     test.it("goes from the grid's chip to what the machine can install", function()
       phone(style, { EVA_FAKE_SYSTEM = "1" })

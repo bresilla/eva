@@ -68,7 +68,7 @@ local function on_screen(id)
   test.truthy(node.x>=0 and node.y>=0 and node.x+node.width<=W+0.5 and node.y+node.height<=H+0.5,
     id.." falls off the phone: "..node.x..","..node.y.." "..node.width.."x"..node.height)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,part in ipairs {"lock","greet"} do
     test.it(style.." "..part.." on a phone: rest, sheet, keyboard",function()
       auth(part,style)
@@ -106,7 +106,7 @@ local PANELS={
   {"keyboard",{"keyboard","open"}},
   {"notifications",{"sidebar","open","notifications"}},
 }
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." shell on a phone: the frame and every panel",function()
     shell(style)
     shot(style.."-shell-0-rest")

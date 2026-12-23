@@ -97,7 +97,7 @@ local function load(style,kind,w,h,dry,missing)
 end
 local function open() test.ipc("show","yes") test.advance(2500) end
 local function shot(name) if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot(name..".png") end end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." Wired reads ports and dispatches by current interface",function()
     load(style,"wired") open() shot(style.."-wired")
     test.truthy(test.find {text="Connected ·\u{a0}Campus ·\u{a0}10.20.30.4 ·\u{a0}1000 Mb/s ·\u{a0}AA:BB:01"})
@@ -198,7 +198,7 @@ test.it("Network disappearance clears cached ports and rejects stale connection 
   end
 end)
 test.it("Missing network and Tor services retain honest empty states in both themes",function()
-  for _,style in ipairs {"material","tsugumori"} do for _,kind in ipairs {"wired","tor"} do
+  for _,style in ipairs { "material", "tsugumori", "pixel" } do for _,kind in ipairs {"wired","tor"} do
     load(style,kind,nil,nil,true,true) open()
     local text=kind=="tor" and "Tor is not installed" or "NetworkManager is not running"
     test.truthy(test.find {text=text,visible=true},style.." "..kind)

@@ -108,7 +108,7 @@ test.it("Tsugumori battery status changes flash without adding hidden data reads
   test.near(test.get("battery-charge-change-flash").opacity,0,.001)
   test.eq(#test.logs("error"),0)
 end)
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." battery keeps readings and charge status while history uses the device name",function()
     load(style)
     local state=test.ipc("status")

@@ -143,7 +143,7 @@ test.it("a warning shows, input takes it away, and a locked session is not locke
   test.falsy(test.find{id="idle-warning-field"},"no field stands when it is not warning")
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." the warning draws as a field on an overlay, taking no input",function()
     load{style=style,settings={idle={lock=60,suspend=0,blank=0,dim=10}}}
     test.ipc("at","warning") test.advance(120)
@@ -246,7 +246,7 @@ test.it("a closed lid with a lid-lock is not this spec's to fire, but the settin
   test.eq(#test.logs("error"),0)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   for _,size in ipairs {{1600,1000},{432,960}} do
     test.it(style.." the pages open from Eva's settings at "..size[1],function()
       load{style=style,size=size,settings={idle={lock=300}},env={EVA_FAKE_BATTERY="60,discharging"}}

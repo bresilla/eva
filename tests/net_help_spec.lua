@@ -35,7 +35,7 @@ local function logged(part)
 end
 
 test.describe("connection help", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. ": says who it asks, and walks a working connection", function()
       load(style)
       open()

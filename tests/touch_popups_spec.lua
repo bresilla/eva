@@ -56,7 +56,7 @@ local function pinch(x, y, from, to)
 end
 
 for _, form in ipairs(touch.FORMS) do
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     local tag = style .. " " .. form.name
 
     test.it(tag .. ": a popup follows a swipe and goes, and a short pull springs back", function()

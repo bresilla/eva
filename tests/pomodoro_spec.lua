@@ -257,7 +257,7 @@ end)
 
 -- ---------------------------------------------------------------- the window --
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("shows the dial and starts from its button, in " .. style, function()
     local state = fresh("window-" .. style)
     local appearance = state .. "/appearance.json"

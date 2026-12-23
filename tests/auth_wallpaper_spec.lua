@@ -7,7 +7,7 @@ morf.fs.write(root.."/shared/colors.json",morf.json.encode(palette))
 morf.fs.write(root.."/user/colors.json",morf.json.encode(palette))
 morf.fs.write(root.."/config.json",morf.json.encode {directory=root.."/shared",user="akari",command="eva-wallpaper-test"})
 for _,role in ipairs {"greet","lock"} do
-  for _,style in ipairs {"material","tsugumori"} do
+  for _,style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style.." "..role.." displays the shared blurred image",function()
       test.load("../"..role.."/init.lua",{size={406,903},source=[[
         local ui=require("morf.ui") local make=ui.Image local picture

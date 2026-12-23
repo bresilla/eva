@@ -50,7 +50,7 @@ end
 local function shot(name)
   if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot(name..".png") end
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." weather preserves units, forecast, daylight and hidden service gating",function()
     load(style)
     test.eq(test.ipc("reads"),0)

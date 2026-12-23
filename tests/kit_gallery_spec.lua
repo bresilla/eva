@@ -140,7 +140,7 @@ local function spills()
   return out
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   for _, size in ipairs { { 1920, 1080 }, { 1280, 800 }, { 3840, 2160 } } do
     test.it(("%s draws every display widget inside its cell at %dx%d"):format(style, size[1], size[2]), function()
       load(style, size)

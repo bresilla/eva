@@ -30,7 +30,7 @@ end
 local function state() return test.ipc("panel_state") end
 
 test.describe("eva panels", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " dismisses the left planner outside either tab while preserving inside clicks", function()
       load(true, style)
       test.ipc("planner_hover", "no")

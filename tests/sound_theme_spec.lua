@@ -120,7 +120,7 @@ local function scroll(dy)
   local view=test.get("sound-scroll")
   test.wheel(0,dy,{x=view.x+view.width-2,y=view.y+math.min(view.height-10,200)})
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." Sound preserves volume, channels, mute, selection and app routing",function()
     load(style) open() shot(style.."-sound-output")
     test.click("sound-output-mute") test.advance(100)

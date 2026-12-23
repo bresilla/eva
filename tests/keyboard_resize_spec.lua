@@ -43,7 +43,7 @@ local function pair(y,dy)
   test.touch("up",10,230,y+dy) test.touch("up",11,310,y+dy)
   test.advance(1200)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." keyboard resizes open panels and lifts workspace pills without closing them",function()
     load(style,620,1380)
     test.ipc("dashboard","open") test.ipc("sidebar","open","settings") test.advance(1000)

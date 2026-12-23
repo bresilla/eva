@@ -136,7 +136,7 @@ test.it("dimming is left alone until it is turned on, and sent again after a rel
   test.eq(sent_with("dim_inactive = false"), 1)
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the pages list, edit and delete a rule", function()
     load("pages-" .. style, style)
     test.ipc("rules", "add", FLOAT) test.settle(100)

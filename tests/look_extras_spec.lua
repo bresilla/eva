@@ -44,7 +44,7 @@ local function load(spec)
 end
 
 test.describe("the island", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " grows out of the frame when asked, and opens on a press", function()
       load { style = style, settings = { island = { enabled = true } } }
       test.truthy(test.find { id = "island", visible = true }, "no island")

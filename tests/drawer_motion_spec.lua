@@ -86,7 +86,7 @@ local SHELL = [[
   end
 ]]
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " has nothing moving at rest, with a drawer open or shut", function()
     test.load("../shell/init.lua", { source = SHELL, size = { 1920, 1080 },
       env = { EVA_STYLE = style, EVA_DRY_RUN = "1", EVA_WALLPAPER = "" } })

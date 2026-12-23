@@ -29,7 +29,7 @@ local function load(style, w, h, touch)
 end
 local function state() return test.ipc("rail_state") end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " rail switches workspace on a press, on the slot pressed", function()
     load(style)
     test.click("rail-hit-4") test.advance(200)

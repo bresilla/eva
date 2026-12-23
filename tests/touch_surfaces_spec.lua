@@ -34,7 +34,7 @@ local function open(key)
 end
 
 for _, form in ipairs(touch.FORMS) do
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     local tag = style .. " " .. form.name
 
     test.it(tag .. ": a panel follows the finger shut and a fling carries it", function()

@@ -292,7 +292,7 @@ local function swaymsg_calls()
   return calls
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the page shows both monitors, the selected one's mode, and its profiles", function()
     tool(style)
     test.truthy(test.find { id = "displays-tile-1", visible = true })

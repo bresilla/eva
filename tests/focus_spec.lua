@@ -31,7 +31,7 @@ local function focused()
   end
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": Tab walks the buttons, Shift+Tab walks back", function()
     load(style)
     test.key("Tab") test.advance(50)

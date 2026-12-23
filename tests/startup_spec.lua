@@ -63,7 +63,7 @@ local function reach(id)
   return id
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("lists the user's and the system's entries, and the timers, in " .. style, function()
     page(style)
     test.truthy(test.find { text = "Applet", visible = true })

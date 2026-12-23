@@ -21,7 +21,7 @@ local function marked(id)
   return row ~= nil and row.checked == true
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": the panel's All settings opens the window beside its way round", function()
     load(style)
     test.click("utilities-all-settings") test.settle(900)
@@ -214,7 +214,7 @@ local HOST = [[
 
 -- What logind says this machine cannot do is not offered, in either place the
 -- session's actions are.
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": session buttons follow CanSuspend and CanHibernate", function()
     local env = { EVA_STYLE = style, EVA_DRY_RUN = "1", EVA_FAKE_SYSTEM = "1", EVA_FAKE_CAN = "suspend=no,hibernate=na",
       EVA_WALLPAPER = "", EVA_FONT_FILE = "", HOME = morf.env("XDG_CACHE_HOME") }
@@ -286,7 +286,7 @@ test.it("every setting a person might want is reachable from a page", function()
   test.eq(table.concat(test.ipc("unreached"), " "), "")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": a window too narrow for two panes shows one page at a time", function()
     load(style, { 800, 600 })
     test.ipc("settings", "home") test.settle(900)

@@ -63,7 +63,7 @@ local function tool(style, size)
   test.click("capture-history-open") test.settle(800)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. ": reads a shot in the place of the list, and searches its lines", function()
     tool(style)
     test.ipc("choose_named", "a.png")

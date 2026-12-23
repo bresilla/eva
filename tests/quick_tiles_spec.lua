@@ -154,7 +154,7 @@ end)
 
 -- ----------------------------------------------------------------- editing --
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." edit mode hides, adds back, resizes and resets",function()
     load({style=style,size={1600,2400}})
     edit()
@@ -371,7 +371,7 @@ end)
 
 -- ------------------------------------------------------------------- sheet --
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." the phone sheet fits its content, and a quick page its own",function()
     load({style=style,size={620,1380}})
     test.ipc("sidebar","open","settings") test.settle(2500)
@@ -436,7 +436,7 @@ local function at_rest()
   end
   return table.concat(parts,";")
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." nothing moves at rest, open or being edited",function()
     load({style=style,fake=true})
     open()

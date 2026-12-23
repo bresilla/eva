@@ -117,7 +117,7 @@ test.it("desktop scale migrates once and survives a different shell settings fil
   test.near(test.ipc("zoom").factor, math.sqrt(.5), .001)
 end)
 for _, part in ipairs {"lock", "greet"} do
-  for _, style in ipairs {"material", "tsugumori"} do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " " .. part .. " reads shared scale and keeps its authentication controls visible", function()
       morf.fs.write(path, '{"zoom":0.5}')
       local before=morf.fs.read(path)

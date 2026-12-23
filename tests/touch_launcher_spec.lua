@@ -23,7 +23,7 @@ local function open(style, devices, size, settings)
   test.ipc("launcher", "open") test.settle(700)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " a swipe down shuts the launcher, following the finger", function()
     for _, case in ipairs { { TOUCH, PHONE }, { COVER, DESK } } do
       open(style, case[1], case[2])

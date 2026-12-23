@@ -110,7 +110,7 @@ end
 
 local function state() return test.ipc("state") end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("stands a lens on the pointer, a field round it, in " .. style, function()
     lens { EVA_FAKE_POINTER = "300,200", EVA_STYLE = style }
     test.eq({ state().x, state().y }, { 300, 200 })

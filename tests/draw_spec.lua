@@ -159,7 +159,7 @@ test.it("keeps the toolbar on a phone's screen", function()
   test.eq(state().pen, "g")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("builds in " .. style, function()
     tool { EVA_STYLE = style }
     drag({ 100, 100 }, { 200, 200 })

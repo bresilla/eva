@@ -30,7 +30,7 @@ local SOURCE = [[
 ]]
 
 for _, form in ipairs(touch.FORMS) do
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     local tag = style .. " " .. form.name
     test.it(tag .. ": a slide along the volume module turns it, a pull off the bar opens the panel", function()
       touch.load(form, style, SOURCE)

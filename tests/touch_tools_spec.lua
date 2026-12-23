@@ -37,7 +37,7 @@ local function drag(x, y, dx, dy)
   test.touch("up", 0, x + dx, y + dy, on) test.advance(900)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " a tool's tabs turn under a finger and rubber band at the ends", function()
     load(style)
     local track = test.get("probe-pages")

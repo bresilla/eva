@@ -95,7 +95,7 @@ local function held(app) test.ipc("rule", app, "digest", "true") end
 local function tick() test.advance(30100) end
 
 test.describe("the scheduled summary", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. ": holds a noisy app, then hands it over with conversations first", function()
       load(style)
       held("News") held("Signal")

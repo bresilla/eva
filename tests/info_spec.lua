@@ -200,7 +200,7 @@ test.it("draws the facts, a card to each kind", function()
   test.truthy(test.find { id = "about-copy" })
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " keeps the cards within a phone", function()
     local root = fresh()
     tool(root, { EVA_STYLE = style }, { 380, 800 })

@@ -144,7 +144,7 @@ test.describe("the collapse order",function()
   end)
 end)
 
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." puts the clock at the left and the status at the right, in the Android order",function()
     load(style,868,1932)
     for _,kv in ipairs {{"modem","true"},{"wifi_connected","true"},{"strength","80"}} do test.ipc("set",kv[1],kv[2]) end

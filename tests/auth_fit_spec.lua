@@ -61,7 +61,7 @@ end
 
 for _,part in ipairs {"lock","greet"} do
   test.it(part.." fits short, portrait and ultrawide outputs without clipping controls",function()
-    for _,style in ipairs {"material","tsugumori"} do
+    for _,style in ipairs { "material", "tsugumori", "pixel" } do
       for _,size in ipairs {{320,240},{640,360},{800,480},{500,720},{1080,1920},{3440,1440}} do
         load(part,size[1],size[2],true,style)
         if part=="greet" and size[2]<375 then
@@ -114,7 +114,7 @@ for _,part in ipairs {"lock","greet"} do
       end
     end
   end)
-  for _,style in ipairs {"material","tsugumori"} do
+  for _,style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style.." "..part.." rebuilds after resize and rotation without losing its draft",function()
       load(part,1920,1080,false,style)
       test.ipc("stage","sheet") test.ipc("auth_test","password") test.advance(1000)
@@ -155,7 +155,7 @@ for _,part in ipairs {"lock","greet"} do
 end
 
 for _,part in ipairs {"greet","lock"} do
-  for _,style in ipairs {"material","tsugumori"} do
+  for _,style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style.." "..part.." accepts physical keys after clicking the sheet and after resize",function()
       load(part,1920,1080,false,style)
       test.key("Return") test.advance(1200)

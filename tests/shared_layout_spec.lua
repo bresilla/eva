@@ -53,7 +53,7 @@ test.it("dashboard, settings and workspaces keep the same sections and geometry 
     {"calendar","open",nil,{"planner-calendar","planner-scroll"}},
   }
   local baseline={}
-  for _,style in ipairs {"material","tsugumori"} do
+  for _,style in ipairs { "material", "tsugumori", "pixel" } do
     load(style)
     for index,case in ipairs(cases) do
       test.ipc("close") test.advance(1100)
@@ -103,7 +103,7 @@ end)
 for _,part in ipairs {"lock","greet"} do
   test.it(part.." keeps the same account, field and authentication sheet geometry",function()
     local baseline={}
-    for _,style in ipairs {"material","tsugumori"} do
+    for _,style in ipairs { "material", "tsugumori", "pixel" } do
       test.load("../"..part.."/init.lua",{size={1280,900},args=part=="lock" and {"window","preview"} or {"preview"},
         env={EVA_STYLE=style,EVA_DRY_RUN="1",GREETD_SOCK=false,LULE_A="/nonexistent/lule"}})
       test.ipc("stage","sheet") test.advance(2800)

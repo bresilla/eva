@@ -41,7 +41,7 @@ local function state() return test.ipc("state") end
 local function shot(name) if morf.env("EVA_THEME_SNAPSHOTS") == "1" then test.snapshot(name .. ".png") end end
 
 test.describe("notes", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " says where notes live while there are none", function()
       load(style)
       test.truthy(test.get("notes-empty").visible)

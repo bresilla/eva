@@ -9,7 +9,7 @@ local function load(style,source)
   ]]..source})
   test.advance(700)
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." button rows redistribute space when actions are hidden",function()
     load(style,[[
       local shown=morf.signal("page.actions.shown",true)

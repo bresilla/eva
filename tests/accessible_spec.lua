@@ -60,7 +60,7 @@ local function unnamed()
   return out
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " names every control of the capture tool's panel", function()
     test.load("../apps/screenshot/app.lua", { size = { 1920, 1080 }, env = { EVA_STYLE = style, EVA_DRY_RUN = "1",
       LULE_A = "/nonexistent/lule" } })

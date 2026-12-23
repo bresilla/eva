@@ -225,7 +225,7 @@ test.it("reads every mount from the sampler, only on its page", function()
   test.eq(test.get({ id = "disk-mount-name-1" }).text, "/")
 end)
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style .. " keeps its boxes inside a phone", function()
     local root = tree()
     tool(root, { EVA_STYLE = style, EVA_TEST_PAGE = "380x728" }, { 380, 800 })

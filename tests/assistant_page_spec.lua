@@ -98,7 +98,7 @@ end
 local function shot(name) if morf.env("EVA_THEME_SNAPSHOTS") == "1" then test.snapshot(name .. ".png") end end
 
 test.describe("assistant page", function()
-  for _, style in ipairs { "material", "tsugumori" } do
+  for _, style in ipairs { "material", "tsugumori", "pixel" } do
     test.it(style .. " says plainly that nothing is connected, and offers the settings", function()
       load(style)
       test.settle(600)

@@ -45,7 +45,7 @@ local function load(style,part,w,h,dry)
   test.advance(2600)
 end
 local function shot(name) if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot(name..".png") end end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." lock weather and media share controller data and playback actions",function()
     load(style,"lock")
     test.truthy(test.find {text="Morning signal",visible=true})

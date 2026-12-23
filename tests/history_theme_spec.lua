@@ -43,7 +43,7 @@ end
 local function shot(name)
   if morf.env("EVA_THEME_SNAPSHOTS")=="1" then test.snapshot(name..".png") end
 end
-for _,style in ipairs {"material","tsugumori"} do
+for _,style in ipairs { "material", "tsugumori", "pixel" } do
   test.it(style.." history groups, expands, copies and dismisses by identity",function()
     load(style)
     test.ipc("push","Build","First task","First body")

@@ -184,7 +184,7 @@ local function page(style, size)
   test.ipc("settings", "theme/fonts") test.settle(1500)
 end
 
-for _, style in ipairs { "material", "tsugumori" } do
+for _, style in ipairs { "material", "tsugumori", "pixel" } do
   test.it("picks a family from the kit's picker and previews it, in " .. style, function()
     page(style)
     test.truthy(test.find { id = "fonts-search", visible = true })
