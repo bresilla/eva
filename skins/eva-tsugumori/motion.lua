@@ -251,18 +251,7 @@ return function(theme)
       if ctx.floating then return (panel.width_target or panel.width) + 2 end
       return ctx.tucked()
     end
-    -- A floating panel comes into sight as it travels: nothing of it shows at
-    -- the far end of its way.
-    local sight
-    local function show(there, duration)
-      if sight then sight:stop() end
-      local to = there and 1 or 0
-      sight = morf.animation.play { { parallel = {
-        { node = panel, property = "opacity", to = to, duration = duration, easing = "out_cubic" },
-        { node = d.shape, property = "opacity", to = to, duration = duration, easing = "out_cubic" },
-      } } }
-    end
-    if ctx.floating then panel.opacity, d.shape.opacity = d.open:get() and 1 or 0, d.open:get() and 1 or 0 end
+    if ctx.floating then d.shape.opacity = d.open:get() and 1 or 0 end
     -- The panel's travel, on this theme's own spring. `out` follows the
     -- choreography: closing covers, then withdraws.
     local out = morf.signal(id .. ".out", d.open:get())
@@ -291,8 +280,7 @@ return function(theme)
       if hidden then
         curtain.width, curtain.x = math.max(panel.width, panel.width_target or 0), 0
       end
-      panel.visible, curtain.visible, content.opacity = true, true, 1
-      if not ctx.floating then d.shape.opacity = 1 end
+      panel.visible, curtain.visible, content.opacity, d.shape.opacity = true, true, 1, 1
       flash.x,flash.visible,flash.opacity=curtain.x,true,0
       glow.x,glow.visible,glow.opacity=curtain.x-12,true,0
       local width = panel.width_target or panel.width
@@ -349,7 +337,6 @@ return function(theme)
       end
       local function travel(there,next_phase)
         out:set(there)
-        if ctx.floating then show(there, there and 160 or 200) end
         if axis.arrived() then next_phase() return end
         arrive=function() if generation==own then next_phase() end end
       end
@@ -373,14 +360,10 @@ return function(theme)
         if running then running:stop() running=nil end
         if lock_motion then lock_motion:stop() lock_motion=nil end
         if boot then boot.stop() end
-        if sight then sight:stop() end
-        if ctx.floating then panel.opacity = 1 end
         for _, node in ipairs {curtain,glow,flash,corner_a,corner_b,pip} do node.visible=false end
       end,
       grab = function(from)
-        panel.visible, content.opacity = true, 1
-        if sight then sight:stop() end
-        panel.opacity, d.shape.opacity = 1, 1
+        panel.visible, content.opacity, d.shape.opacity = true, 1, 1
         out:set(true)
         ctx.reveal(true)
         return axis.grab(from)

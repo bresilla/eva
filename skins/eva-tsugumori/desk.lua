@@ -12,7 +12,8 @@ local unicase = require("lib.util.unicase")
 local common = require("themes.kit_common")
 local get, clamp01 = common.get, common.clamp01
 return function(theme)
-  local M = {}
+  -- `instrument`: the shared layouts draw it thin, dim and in outline.
+  local M = { instrument = true }
   local C = theme.color
   local feedback, _, keyed = require("skins.eva-tsugumori.interaction")(theme)
   local stripes = require("skins.eva-tsugumori.stripes")
@@ -29,16 +30,15 @@ return function(theme)
 
   -- ------------------------------------------------------------ colour --
 
-  -- Status signals follow the desk's terminal palette (green, yellow, cyan,
-  -- magenta), an alert the scheme's error; the accent is the wallpaper's primary.
-  local SIGNAL = { ok = "color2", warn = "color3", info = "color6", extra = "color5" }
+  -- Status signals follow the desk's terminal palette (green, yellow, red,
+  -- cyan, magenta); the accent is the wallpaper's primary.
+  local SIGNAL = { ok = "color2", warn = "color3", alert = "color1", info = "color6", extra = "color5" }
   function M.signal(kind)
     return function()
       local k = get(kind)
-      if k == "alert" then return C.error end
       if k == "accent" or not SIGNAL[k] then return C.primary end
       local lule = theme.lule
-      return lule and common.status_on(lule[SIGNAL[k]], C.surface) or C.primary
+      return lule and lule[SIGNAL[k]] or C.primary
     end
   end
   function M.ink(kind)
@@ -309,9 +309,22 @@ return function(theme)
   -- No codes inside menus and panels; the frame prints its own.
   function M.code() return "" end
 
+  --- The lead under the pip and, `striped`, a block of `/` stripes
+  --- 4..12 high ending a little short of `vw`.
+  local function hazard_d(vw, striped)
+    local out = { "M0 14 H20 V16 H0 Z " }
+    if striped and vw > 120 then
+      for k = 0, 4 do
+        local x = vw - 46 + k * 7
+        out[#out + 1] = ("M%g 12 H%g L%g 4 H%g Z "):format(x, x + 3, x + 7, x + 4)
+      end
+    end
+    return table.concat(out)
+  end
   --- A caption row across `width`: a registration pip,
   --- the caps text, a rule under the row
-  --- and the note at its right end when it has one.
+  --- out to its end tick, a block of hazard stripes at its right end, and
+  --- the note there instead when it has one.
   function M.caption(spec)
     local w = spec.width
     -- Without a note, L.caption lays the row 140 wider than it shows.
@@ -320,19 +333,21 @@ return function(theme)
     local ink = spec.color or M.ink("accent")
     local pip = M.draw.flat { y = 5, width = 5, height = 5, color = ink }
     local lead = 11
-    local alone = spec.note == nil or spec.note == ""
+    local striped = spec.note == nil or spec.note == ""
     local rule = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, vw(), 16 } end,
       transform_origin_x = 0,
-      d = function() local r = vw() return ("M0 15.5 H%g"):format(r) end,
+      d = function() local r = vw() return ("M0 15.5 H%g M%g 9 V16 M%g 9 V16"):format(r, r - .5, r - 1.5) end,
       fill_color = "transparent", stroke_width = 1, stroke_color = function() return C.primary:alpha(.3) end }
+    local hazard = ui.Path { width = vw, height = 16, view_box = function() return { 0, 0, vw(), 16 } end,
+      d = function() return hazard_d(vw(), striped) end, fill_color = function() return get(ink):alpha(.4) end }
     local node = ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 16,
-      rule, pip,
+      rule, hazard, pip,
       M.label { text = spec.text, x = lead, y = 0, height = 14, color = ink, elide = "right",
-        width = function() return math.max(0, alone and vw() - lead or get(w) - 90 - lead + 11) end },
+        width = function() return math.max(0, striped and vw() - lead - 52 or get(w) - 90 - lead + 11) end },
       spec.note and M.label { text = spec.note, anchors = { right = true }, y = 0, height = 14,
         horizontal_alignment = "right" } or nil,
     }
-    registry.captions[node] = { plate = pip, rule = rule }
+    registry.captions[node] = { plate = pip, rule = rule, hazard = hazard }
     return node
   end
 
@@ -403,12 +418,44 @@ return function(theme)
   function M.collect(list)
     collector = list
   end
-  -- Card chrome: a hairline outline and four short corner brackets. Every
-  -- path is one node whose data changes only when the card is resized.
-  local LEG = 7
+  -- Card chrome: a hairline outline, four corner brackets, and a tick ruler
+  -- on the foot, a serial strip under the top edge and an index notch at the
+  -- middle of each side. Every path is one node whose data changes only when
+  -- the card is resized.
+  local LEG = 12
   --- The box as one loop from its bottom-right corner, so its half-way
   --- point is the top-left one.
   local function loop_d(w, h) return ("M%g %g H.5 V.5 H%g Z"):format(w - .5, h - .5, w - .5) end
+  local SERIAL = {}
+  for k = 0, 7 do
+    local xs, x, seed = {}, 0, k * 7 + 3
+    while x < 24 do
+      seed = (seed * 37 + 11) % 97
+      xs[#xs + 1] = x
+      if seed % 3 == 0 then x = x + 1 xs[#xs + 1] = x end
+      x = x + 2 + seed % 2
+    end
+    SERIAL[k] = xs
+  end
+  local serial_count = 0
+  local function ticks_on(w, h, serial)
+    local out = {}
+    if w >= 120 and h >= 28 then
+      local x0 = w - 22 - 48
+      for k = 0, 12 do
+        out[#out + 1] = ("M%g %g V%g "):format(x0 + k * 4 + .5, h - 2, h - 2 - (k % 4 == 0 and 6 or 3))
+      end
+    end
+    if w >= 120 then
+      for _, x in ipairs(serial) do out[#out + 1] = ("M%g 4 V8 "):format(w - 48 + x + .5) end
+    end
+    if h >= 24 then
+      local mid = math.floor(h / 2)
+      out[#out + 1] = ("M0 %g H7 M0 %g H7 M%g %g H%g M%g %g H%g "):format(mid - .5, mid + .5, w - 7, mid - .5, w,
+        w - 7, mid + .5, w)
+    end
+    return #out > 0 and table.concat(out) or "M0 0"
+  end
   --- A path laid over its parent whose data `build(w, h)` follows its size.
   local function sized(props, build)
     props.anchors = props.anchors or { fill = true }
@@ -420,13 +467,21 @@ return function(theme)
     end
     return node
   end
+  --- The ruler, serial strip and notches onto `props`.
+  local function ticks(props)
+    serial_count = serial_count + 1
+    local serial = SERIAL[serial_count % 8]
+    props[#props + 1] = sized({ fill_color = "transparent", stroke_width = 1,
+      stroke_color = function() return C.primary:alpha(.3) end }, function(w, h) return ticks_on(w, h, serial) end)
+  end
   --- The chrome onto a card's children after what it holds: the outline,
-  --- and the four brackets. Returns the registry entry.
+  --- the ticks and the four brackets. Returns the registry entry.
   local function card_chrome(props)
     local entry = {}
     entry.outline = sized({ fill_color = "transparent", stroke_width = 1, stroke_join = "miter",
       stroke_color = function() return C.primary end, opacity = registry.OUTLINE }, loop_d)
     props[#props + 1] = entry.outline
+    ticks(props)
     local corners, marks = hud().marked { length = LEG, color = hud().line("hot") }
     props[#props + 1] = corners
     entry.marks = marks
@@ -475,6 +530,7 @@ return function(theme)
     node[#node + 1] = M.draw.surface { anchors = { fill = true }, size = "none", fill = fill,
       border = { width = 1, color = spec.mark or M.stroke("idle", spec.color) } }
     node[#node + 1] = registration(MARK, M.stroke("mark", spec.color))
+    ticks(node)
     if spec.header and type(wn) == "number" then
       node[#node + 1] = M.header { x = 12, y = 8, width = wn - 24, key = spec.id or spec.title,
         title = spec.title, status = spec.status, color = spec.color }
@@ -966,7 +1022,7 @@ return function(theme)
     }
   end
 
-  --- An emphasised fill: a tinted run up to the level over a faint tint,
+  --- An emphasised fill: a hatched run up to the level over a faint tint,
   --- a solid head at the level and a base line where full would be.
   function M.fill(spec)
     local w, h = spec.width, spec.height or 14
@@ -976,7 +1032,8 @@ return function(theme)
       M.draw.flat { y = h - 1, width = w, height = 1, color = M.stroke("idle", color) },
       ui.Item { height = h, clip = true, width = function() return w * v() end, behavior = { width = settle() },
         visible = function() return v() > .002 end,
-        M.draw.flat { width = w, height = h, color = function() return get(color):alpha(.55) end } },
+        M.draw.flat { width = w, height = h, color = function() return get(color):alpha(.18) end },
+        stripes.box { width = w, height = h, gap = 7, weight = 2.5, color = color } },
       M.draw.flat { x = function() return math.max(0, w * v() - 2) end, width = 2, height = h, color = color,
         opacity = function() return v() > 0.002 and 1 or 0 end, behavior = { x = settle() } },
     }
@@ -1054,7 +1111,10 @@ return function(theme)
       ui.Path { anchors = { fill = true }, view_box = box, d = grid, fill_color = "transparent",
         stroke_color = M.stroke("faint", color), stroke_width = 1 },
       ui.Path { anchors = { fill = true }, view_box = box, series = first.id, plot = plot("steps_area"),
-        fill_color = function() return get(color):alpha(strong and .26 or .16) end },
+        fill_color = function() return get(color):alpha(strong and .14 or .08) end },
+      ui.Path { anchors = { fill = true }, view_box = box, series = first.id, plot = plot("hatch_steps"),
+        fill_color = "transparent", stroke_color = function() return get(color):alpha(strong and .8 or .55) end,
+        stroke_width = 1.5, stroke_cap = "butt" },
       ui.Path { anchors = { fill = true }, view_box = box, series = first.id, plot = plot("steps"),
         fill_color = "transparent", stroke_color = color, stroke_width = 1.5, stroke_join = "miter" },
     }
@@ -1322,6 +1382,8 @@ return function(theme)
   function M.spring()
     return { duration = theme.duration.small, easing = theme.ease.standard }
   end
+  -- Tsugumori moves without squash and stretch.
+  M.STRETCH = nil
   local indicators = setmetatable({}, { __mode = "k" })
   function M.elastic(node, axis, _, _, start, finish)
     if indicators[node] then indicators[node]:stop() end

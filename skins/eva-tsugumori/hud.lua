@@ -1,5 +1,6 @@
 -- Instrument pieces for lists and keys: L-bracket corners, the list
--- selection (a plate with an accent edge, brackets and one scanline pass when it lands) and bracketed key caps.
+-- selection (a plate with an accent edge, brackets, a hatched strip at its
+-- far end and one scanline pass when it lands) and bracketed key caps.
 -- Brought over from the Futuristic theme.
 local morf = require("morf")
 local ui = require("morf.ui")
@@ -7,6 +8,7 @@ local unicase = require("lib.util.unicase")
 
 return function(theme, kit)
   local C = theme.color
+  local stripes = require("skins.eva-tsugumori.stripes")
   local common = require("themes.kit_common")
   local get = common.get
   local H = {}
@@ -91,17 +93,24 @@ return function(theme, kit)
   end
 
   --- The highlight under a list's chosen row: `track` (the item that moves
-  --- from row to row), `color` (the plate), `id`.
+  --- from row to row), `color` (the plate), `ended` (whether the row shows
+  --- something at its end, which the striped strip leaves clear), `id`.
   function H.selection(spec)
     local track = spec.track
     local color = spec.color or function() return C.primary:alpha(.1) end
     local scan = kit.draw.flat { anchors = { left = true, right = true }, height = 1, z = 2,
       color = function() return C.primary end, opacity = 0 }
+    local ended = spec.ended
+    local strip = ui.Item { id = spec.id and spec.id .. "-strip" or nil,
+      anchors = { right = true, top = true, bottom = true, right_margin = 10, top_margin = 8, bottom_margin = 8 },
+      width = 64, z = 1, clip = true, visible = ended and function() return not ended() end or true,
+      stripes.box { width = 64, height = 64, gap = 7, weight = 2.5, color = function() return C.primary:alpha(.5) end } }
     local brackets, marks = H.marked { length = 7, color = line("hot") }
     for _, child in ipairs {
       kit.draw.flat { anchors = { left = true, top = true, bottom = true }, width = 3, z = 2,
         color = function() return C.primary end },
       brackets,
+      strip,
       scan,
     } do ui.reparent(child, track) end
     local settle_timer, running

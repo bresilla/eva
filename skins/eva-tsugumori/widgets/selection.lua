@@ -5,6 +5,7 @@
 local morf = require("morf")
 local ui = require("morf.ui")
 local unicase = require("lib.util.unicase")
+local stripes = require("skins.eva-tsugumori.stripes")
 local stroke = require("skins.eva-tsugumori.strokes")
 
 return function(S, theme, M, hud)
@@ -87,7 +88,7 @@ return function(S, theme, M, hud)
   local function inset(d) return function(x, y, w, h) return x + d, y + d, math.max(0, w - 2 * d), math.max(0, h - 2 * d) end end
 
   --- A square block on `track`: `fill` (a colour binding), `edge` (a
-  --- frame colour), `hatch` (a wash inside, its colour), `corners`.
+  --- frame colour), `hatch` (a hatched run inside, its colour), `corners`.
   local function block(track, o)
     o = o or {}
     local parts = {}
@@ -97,7 +98,7 @@ return function(S, theme, M, hud)
     end
     if o.hatch then
       ui.reparent(ui.Item { anchors = { fill = true }, clip = true,
-        M.draw.flat { anchors = { fill = true }, color = o.hatch } }, track)
+        stripes.box { width = 480, height = 120, gap = 7, weight = 2, color = o.hatch } }, track)
     end
     if o.edge then
       ui.reparent(M.draw.surface { anchors = { fill = true }, size = "none", border = { width = 1, color = o.edge } }, track)
@@ -134,7 +135,7 @@ return function(S, theme, M, hud)
     return slots
   end
 
-  --- A month on a hairline lattice; the blanks empty; the chosen day a
+  --- A month on a hairline lattice; the blanks hatched; the chosen day a
   --- primary block that shutters across the weeks.
   function S.day_grid(t, spec)
     local track = glide(t, inset(1))
@@ -145,6 +146,8 @@ return function(S, theme, M, hud)
         local text = label_of(value)
         if text == "" or (type(value) == "table" and value.blank) then
           return ui.Item { anchors = { fill = true },
+            ui.Item { anchors = { fill = true, margins = 1 }, clip = true,
+              stripes.box { width = 80, height = 80, gap = 6, weight = 1, color = function() return stroke(C, "quiet") end } },
             M.draw.surface { anchors = { fill = true }, size = "none",
               border = { width = 1, color = function() return stroke(C, "quiet") end } } }
         end

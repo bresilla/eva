@@ -37,6 +37,7 @@ return function(theme)
   end
   local function caption_rest(entry)
     entry.plate.opacity, entry.rule.scale_x = 1, 1
+    if entry.hazard then entry.hazard.opacity = 1 end
   end
   B.card_rest = card_rest
 
@@ -148,6 +149,12 @@ return function(theme)
           { at = 1, value = 1 } } }
         tracks[#tracks + 1] = { node = entry.rule, property = "scale_x", from = 0, to = 1, delay = at, duration = 300,
           easing = "out_cubic" }
+        if entry.hazard then
+          entry.hazard.opacity = 0
+          tracks[#tracks + 1] = timed { node = entry.hazard, property = "opacity", delay = at, duration = 340, keyframes = {
+            { at = 0, value = 0 }, { at = .5, value = 0 }, { at = .58, value = 1 }, { at = .7, value = .2 },
+            { at = .8, value = 1 }, { at = 1, value = 1 } } }
+        end
       end
       play(tracks)
     end

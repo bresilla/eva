@@ -29,9 +29,10 @@ local function reading(as, spec)
     return ("%d%%"):format(math.floor(math.max(0, math.min(1, (v - from) / math.max(1e-9, to - from))) * 100 + 0.5))
   end
 end
--- A button given a ground of its own is filled with it.
+-- A button given a ground of its own is filled with it; an instrument
+-- theme's (`kit.instrument`) stays a line.
 local function coloured(as, spec)
-  if spec.color == nil then return end
+  if spec.color == nil or require("kit").instrument then return end
   local v = spec.variant
   local function filled(own)
     if type(own) == "table" then own = table.concat(own, " ") end

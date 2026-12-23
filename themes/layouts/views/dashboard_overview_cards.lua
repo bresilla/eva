@@ -197,13 +197,14 @@ return function(model, ROW1, ROW2, GAP)
         -- Today's mark blooms in each time the dashboard opens.
         kit.shape { anchors = { center_in = true }, width = mark, height = mark,
           shape = function() return opened:get() and "cookie9" or "circle" end, duration = 700,
-          color = kit.signal("accent"), visible = function() return day().today end },
+          color = function() return kit.signal("accent")():alpha(kit.instrument and .3 or 1) end,
+          visible = function() return day().today end },
         kit.text { anchors = { center_in = true },
           font_size = math.max(theme.size.normal - 2, math.min(theme.size.large, math.floor(CELL_H * .45))),
           text = function() return tostring(day().day) end,
           color = function()
             local d = day()
-            if d.today then return theme.color.onPrimary end
+            if d.today then return kit.instrument and kit.ink("accent")() or theme.color.onPrimary end
             if not d.current then return kit.stroke("mark")() end
             if d.weekend then return kit.signal("info")() end
             return kit.ink("hi")()

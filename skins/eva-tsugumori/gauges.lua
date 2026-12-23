@@ -1,5 +1,5 @@
--- The instrument gauges: a tick ruler, a thick value arc over its track, a
--- needle at its head
+-- The instrument gauges: a segmented outer ring, a tick ruler, a thick
+-- value arc glowing over its track, a needle at its head
 -- and end stops; the centre is left to whatever it sits on. Small gauges keep a plain arc over a dashed track. Taken
 -- whole from the Futuristic theme's instruments.
 local morf = require("morf")
@@ -36,7 +36,7 @@ return function(theme, kit)
     local thick = spec.thickness or math.max(5, s / 9)
     local color = spec.color or accent()
     local c = s / 2
-    local r0 = c - 1                           -- the gauge's rim
+    local r0 = c - 1                           -- segmented outer ring
     local r1 = r0 - 6                          -- tick ring
     local r2 = r1 - 6 - thick / 2              -- value arc
     local r3 = r2 - thick / 2 - 5              -- inner hairline
@@ -51,14 +51,21 @@ return function(theme, kit)
     end
     local lit = function() return v() > .002 and 1 or 0 end
     local trim = function() return math.max(.001, v()) end
+    local glow = path { d = value_arc, stroke_color = function() return get(color):alpha(.16) end,
+      stroke_width = thick * 1.7, opacity = lit, trim_end = trim, behavior = { trim_end = settle() } }
     local value = path { d = value_arc, stroke_color = color, stroke_width = thick,
       opacity = lit, trim_end = trim, behavior = { trim_end = settle() } }
     local function angle() return from + sweep * v() end
     local node = { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = s, height = s,
-      path { d = table.concat(ticks), stroke_color = line("quiet", color), stroke_width = 1 },
-      -- Track, then the value on top.
+      -- Outer ring in segments, the ruler inside it.
+      path { d = arc(c, c, r0, 0, 360), stroke_color = line("quiet", color), stroke_width = 2,
+        dash = { math.max(0.5, math.pi * 2 * r0 / 48 - 3), 3 } },
+      path { d = table.concat(ticks), stroke_color = line("mark", color), stroke_width = 1 },
+      -- Track, then the value: a wide faint stroke under the arc makes its
+      -- glow, the arc itself on top.
       path { d = value_arc, stroke_color = function() return get(color):alpha(.12) end, stroke_width = thick },
-      value,
+      glow, value,
+      path { d = arc(c, c, r3, 0, 360), stroke_color = line("idle", color), stroke_width = 1, dash = { 3, 3 } },
     }
     -- The needle: a bright bar across the arc at its head.
     local needle = ui.Item { anchors = { fill = true }, rotation = angle, behavior = { rotation = settle() },
@@ -85,11 +92,11 @@ return function(theme, kit)
     -- A boot pass empties the arc and the needle and lets them sweep back up.
     registry.values[item] = function(delay)
       if v() <= .002 then return nil end
-      value.trim_end, needle.rotation = .001, from
-      for node, property in pairs { [value] = "trim_end", [needle] = "rotation" } do
+      glow.trim_end, value.trim_end, needle.rotation = .001, .001, from
+      for node, property in pairs { [glow] = "trim_end", [value] = "trim_end", [needle] = "rotation" } do
         morf.animation.finish(node, property)
       end
-      local function bind() value.trim_end, needle.rotation = trim, angle end
+      local function bind() glow.trim_end, value.trim_end, needle.rotation = trim, trim, angle end
       local handle = morf.animation.play { { pause = math.max(1, delay) }, on_finished = function(reason)
         if reason == "completed" then pcall(bind) end
       end }
