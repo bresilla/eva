@@ -125,7 +125,7 @@ function M.build(model)
   local RAIN_H = 16
   local HH = math.max(30, hh - L.chart_h(0) - L.lh(S.micro) - RAIN_H - 6)
   local hours = P.tile {
-    id = "weather-hours", width = HOURS_W, height = HOURS_H, title = "Next 24 h",
+    id = "weather-hours", width = HOURS_W, height = HOURS_H, title = "Next 24 hours",
     note = function() local _, hi = trange() return temperature(hi - 1, true) end,
     (L.chart { width = hw, height = HH, samples = 24, caption = "Temperature",
       scale = function() local _, hi = trange() return temperature(hi - 1, true) end,

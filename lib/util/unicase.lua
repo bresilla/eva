@@ -97,12 +97,13 @@ local UNITS = { min = true, h = true, s = true, ms = true, Hz = true, kHz = true
 local NAMES = { ["Wi-Fi"] = true }
 
 --- `text` in capitals for a caption, but for a unit after a number, a word
---- with a digit in it and a name written its own way: "30 min", "eDP-1".
+--- with a digit in it and a name written its own way: "30 min", "eDP-1";
+--- a number joined to a word is one of the words: "7-DAY".
 function M.caps(text)
   local out, number = {}, false
   for space, word in tostring(text or ""):gmatch("(%s*)(%S+)") do
     local bare = word:gsub("[%p]+$", "")
-    local keep = NAMES[bare] or (number and UNITS[bare]) or word:find("%d")
+    local keep = NAMES[bare] or (number and UNITS[bare]) or word:find("%d") and not word:find("^%d+%-%a+$")
     out[#out + 1] = space .. (keep and word or M.upper(word))
     number = word:find("%d[%d.,]*$") ~= nil
   end
