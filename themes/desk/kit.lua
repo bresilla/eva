@@ -8,7 +8,13 @@ local unicase = require("lib.util.unicase")
 return function(theme)
 
 local M = {}
-function M.shape_path(...) return require("lib.theme.shapes").path(...) end
+-- The outline drawn for expressive shape `name`: itself in a theme of
+-- eva's own, a circle (a square for the ones with corners) under a package.
+local function outline(name)
+  if theme.appearance.own or name == nil then return name end
+  return name == "square" and name or "circle"
+end
+function M.shape_path(name, ...) return require("lib.theme.shapes").path(outline(name), ...) end
 
 -- The skin package's drawing helpers (themes.desk.components sets M.draw).
 local function draw() return M.draw or require("lib.kit.draw") end
@@ -22,6 +28,7 @@ local function reading(name)
   if read_for ~= made then
     readings, read_for = {}, made
     require("skins.material.draw.readings")(readings, made.theme, made.draw)
+    if not theme.appearance.own then readings.emblem = M.disc_emblem end
   end
   return readings[name]
 end
@@ -205,7 +212,8 @@ function M.text(props)
   if props.axes == nil and type(props.font_size) == "number" then
     props.axes = { opsz = props.font_size * 3 / 4, ROND = 25, wght = props.font_weight }
   elseif props.font_weight and props.axes == nil then
-    props.axes = { wght = props.font_weight }
+    local weight = props.font_weight
+    props.axes = type(weight) == "function" and function() return { wght = weight() } end or { wght = weight }
   end
   -- A colour the caller set fades as it changes.
   if props.color == nil then props.color = function() return theme.color.onSurface end
@@ -320,9 +328,6 @@ function M.ride(name, node, d, distance)
     ui.follow(node, "translate_x", spec)
   end)
 end
-
---- Squash and stretch for something that travels (see UI.md, `stretch`).
-M.STRETCH = { stiffness = 260, damping = 14, scale = 0.14, max = 0.3 }
 
 --- Moves a bar from `[l0, r0]` to `[l1, r1]` along `axis` ("x" or "y")
 --- the way an M3 indicator does: the edge in front leaves first and fast,
@@ -467,6 +472,8 @@ end
 --- binding; `duration`, `easing`.
 function M.shape(props)
   shapes = shapes or require("lib.theme.shapes")
+  local shape = props.shape
+  props.shape = type(shape) == "function" and function() return outline(shape()) end or outline(shape)
   props.easing = props.easing or theme.ease.spatial
   props.duration = props.duration or 450
   return shapes.Shape(props)
@@ -478,6 +485,7 @@ end
 local svgs = {}
 function M.svg(name)
   shapes = shapes or require("lib.theme.shapes")
+  name = outline(name)
   if not svgs[name] then
     svgs[name] = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="%s"/></svg>')
       :format(shapes.path(name))
@@ -524,10 +532,15 @@ end
 local LOADING = { "soft_burst", "cookie9", "pentagon", "pill", "sunny", "cookie4", "oval", "flower" }
 
 --- M3 expressive's loading indicator: a shape that morphs from one to the
---- next every 650 ms while turning, in `color`, `size` across. `active()`
+--- next every 650 ms while turning (a package's own spinner under one), in `color`, `size` across. `active()`
 --- (a binding, default always) runs it; stopped, it rests.
 function M.loading(size, color, props)
   props = props or {}
+  if not theme.appearance.own then
+    local active = props.active
+    if active and props.visible == nil then props.visible = active end
+    return require("lib.kit.motion").current().busy(size, color, props)
+  end
   local step = morf.signal("eva.loading." .. tostring(props.id or math.random(1e9)), 1)
   local active = props.active or function() return true end
   props.active = nil
@@ -863,7 +876,8 @@ local function morphing(props, build, ms)
   return node
 end
 
---- A large gauge: a thick round-capped arc (wavy unless `wavy = false`),
+--- A large gauge: a thick round-capped arc (wavy in eva's own themes unless
+--- `wavy = false`),
 --- a gap, the tonal track and its stop dot, round a tonal disc with the
 --- reading. `size`, `value` (0..1), `color`, `text` (the percentage when
 --- nil), `label`, `sweep` (300), `thickness`, `track`, `disc` (false for
@@ -872,7 +886,7 @@ function M.ring(spec)
   local s = spec.size
   local sweep = spec.sweep or 300
   local from = sweep >= 360 and 0 or -sweep / 2
-  local wavy = spec.wavy ~= false and s >= 64
+  local wavy = theme.appearance.own and spec.wavy ~= false and s >= 64
   local thick = spec.thickness or (wavy and math.max(6, math.floor(s / 17)) or math.max(6, math.floor(s / 11)))
   local amp = wavy and thick * 0.42 or 0
   local r = s / 2 - thick / 2 - amp - 1
@@ -1190,6 +1204,18 @@ local EMBLEM = {
   alert = { shape = "soft_burst", icon = "priority_high" },
   info = { shape = "cookie4", icon = "info_i" },
 }
+
+--- The status mark under a package: a plain disc of the kind's colour with
+--- its glyph; `spec` as `emblem`'s.
+function M.disc_emblem(spec)
+  local size = spec.size or 48
+  local function kind() local k = get(spec.kind) return EMBLEM[k] and k or "info" end
+  return ui.Item { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = size, height = size,
+    draw().surface { anchors = { fill = true }, size = "full", radius = size / 2,
+      fill = spec.color or function() return M.signal(kind())() end },
+    M.icon(function() return EMBLEM[kind()].icon end, math.floor(size * 0.5),
+      spec.ink or function() return theme.color.surface end, { anchors = { center_in = true } }) }
+end
 
 --- A status mark: `kind` (alert, warn, ok, info; may be a binding),
 --- `size` (48), `color` (the kind's signal).

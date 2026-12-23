@@ -24,13 +24,26 @@ local function bare_notification(S, _, draw)
   S.NotificationList = require("themes.desk.history_dress")(draw)
 end
 
+-- Draws what only the desktop has under a package as eva does -- the
+-- launcher's rows, the overview's desks and the switcher's cards -- its
+-- corners no rounder than the package's own; the keys lie on the panel.
+local function desktop_parts(S, T, draw)
+  local most = draw.corner("large").radius or 12
+  local look = { instrument = false, round = function(r) return math.min(r, most) end,
+    ring = function(C) return C.primary end }
+  for _, part in ipairs { "launcher", "desks", "switcher" } do
+    require("skins.eva-material.draw." .. part)(S, T, draw, look)
+  end
+  S.Keyboard.background = empty
+end
+
 return function(theme)
   local M = require(theme.appearance.desktop or "themes.desk.kit")(theme)
   local id, own = theme.appearance.skin, theme.appearance.own
   local vocabulary = require("themes.kit.vocabulary")
   vocabulary.register(M.skins)
   local packages = require("lib.kit.skin_package")
-  local options = { use = false, after = { bare_notification } }
+  local options = { use = false, after = { bare_notification, desktop_parts } }
   if own then
     local loaded = packages.load(id)
     options.P = require("themes.desk.colours")(theme, loaded and loaded.tokens,

@@ -15,7 +15,7 @@ M.ROLES = {
   primary = "accent_fill", onPrimary = "accent_ink", primaryContainer = "accent_soft",
   onPrimaryContainer = "accent_soft_ink", secondary = "focus", onSecondary = "accent_ink",
   secondaryContainer = "accent_soft", onSecondaryContainer = "accent_soft_ink",
-  error = "bad", onError = "bad_ink", shadow = "shade", scrim = "scrim",
+  error = "bad_text", onError = "surface", shadow = "shade", scrim = "scrim",
 }
 
 local CIRCLE = "flat circular"
@@ -29,11 +29,21 @@ local function reading(as, spec)
     return ("%d%%"):format(math.floor(math.max(0, math.min(1, (v - from) / math.max(1e-9, to - from))) * 100 + 0.5))
   end
 end
+-- A button given a ground of its own is filled with it.
+local function coloured(as, spec)
+  if spec.color == nil then return end
+  local v = spec.variant
+  local function filled(own)
+    if type(own) == "table" then own = table.concat(own, " ") end
+    return (own and own ~= "") and ("opaque " .. own) or "opaque"
+  end
+  as.variant = type(v) == "function" and function() return filled(v()) end or filled(v)
+end
 --- morf's widget each of eva's is drawn as, and the variant it adds.
 M.ALIAS = {
   push = { "button" }, suggested = { "button", "suggested" }, destructive = { "button", "destructive" },
   flat = { "button", "flat" }, text = { "button", "flat" }, raised = { "button" }, outlined = { "button" },
-  tonal = { "button" }, elevated = { "button" }, pill = { "button" }, circular = { "button", "circular" },
+  tonal = { "button" }, elevated = { "button" }, pill = { "button", nil, coloured }, circular = { "button", "circular" },
   icon = { "button", CIRCLE }, close = { "button", CIRCLE }, help = { "button", CIRCLE },
   back = { "button", CIRCLE }, forward = { "button", CIRCLE }, copy = { "button", "flat" },
   loading = { "button" }, repeat_button = { "button" }, hold_button = { "button" }, keycap = { "button" },
