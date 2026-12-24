@@ -94,7 +94,7 @@ function M.build(model)
           visible = function() return not now().available end }),
       },
       ui.Column { x = TX, y = math.max(0, TY - L.lh(S.label)), gap = 0,
-        kit.text { id = "weather-temperature", width = TW, height = big_h, font_size = big, font_weight = 300,
+        kit.text { id = "weather-temperature", width = TW, height = big_h, font_size = big, font_weight = kit.WEIGHT.display,
           color = kit.ink("accent"), elide = "right",
           text = function() local w = now() return w.available and temperature(w.temperature) or "--" end },
         kit.text { id = "weather-condition", width = TW, height = L.lh(S.body), elide = "right",
@@ -183,7 +183,7 @@ function M.build(model)
     return P.tile {
       id = id, width = w, height = DET_H, title = label, note = extra,
       kit.text { width = vw, height = L.lh(vs), elide = "right", text = value,
-        font_size = vs, font_weight = 300, color = kit.ink("hi") },
+        font_size = vs, font_weight = kit.WEIGHT.name, color = kit.ink("hi") },
       kit.meter { x = vw + 10, y = math.floor((L.lh(vs) - 6) / 2), width = iw - vw - 10, height = 6, count = 16,
         value = function() return active() and level() or 0 end, color = color },
     }
@@ -240,7 +240,7 @@ function M.build(model)
             kit.vmeter { width = 6, height = BAR_H, value = 1, color = kit.signal("warn") } },
         },
       },
-      kit.text { y = HI_Y, width = RX - 6, height = L.lh(hi_size), font_size = hi_size, font_weight = 300,
+      kit.text { y = HI_Y, width = RX - 6, height = L.lh(hi_size), font_size = hi_size, font_weight = kit.WEIGHT.name,
         color = kit.ink("hi"), elide = "right",
         text = function() local d = day() return d and temperature(d.high, true) or "--" end },
       L.label { y = LO_Y, width = RX - 6, elide = "right", color = kit.signal("info"),

@@ -28,6 +28,8 @@ function V.build(M)
   local RW = NARROW - 2 * PAD
   local LABEL_H = L.lh(L.role_size("label"))
   local QUIET = kit.quiet == true
+  -- Names set light and dim until chosen.
+  local THIN = kit.instrument or kit.expressive
   local NAME = math.floor(L.role_size("title") * (QUIET and .95 or 1.15))
   local NAME_H = L.lh(NAME)
   local ROW_H = math.max(TOUCH and 72 or 54, 6 + NAME_H + LABEL_H + 8)
@@ -93,11 +95,13 @@ function V.build(M)
   -- The operator: picture (or the theme's mark), name and tags.
   local face = M.picture
   local PIC = OP_H - 8
+  local FACE = kit.expressive and kit.FACE or "square"
   local picture = ui.Item {
     id = "session-picture", x = PAD, y = HEAD_H + 4, width = PIC, height = PIC,
-    kit.shape { anchors = { fill = true }, shape = "square", color = function() return C.surfaceContainerHigh end },
-    face and ui.Image { anchors = { fill = true, margins = 4 }, source = face, fill_mode = "preserve_aspect_crop",
-      mask = kit.shape { width = PIC - 6, height = PIC - 6, shape = "square", color = "#ffffff" } }
+    kit.portrait and kit.portrait { size = PIC, name = M.username, face = face }
+      or kit.shape { anchors = { fill = true }, shape = FACE, color = function() return C.surfaceContainerHigh end },
+    kit.portrait and ui.Item {} or face and ui.Image { anchors = { fill = true, margins = 4 }, source = face, fill_mode = "preserve_aspect_crop",
+      mask = kit.shape { width = PIC - 6, height = PIC - 6, shape = FACE, color = "#ffffff" } }
       or kit.icon("person", 30, kit.signal("accent"), { anchors = { center_in = true }, fill = true }),
     L.decor_box("corners", { length = 7, color = kit.signal("accent"), inset = -3 }),
   }
@@ -109,7 +113,7 @@ function V.build(M)
     kit.label { y = NAME_Y, width = OW, elide = "right",
       text = code ~= "" and ("Signed in  ·  " .. code) or "Signed in as" },
     kit.label { y = NAME_Y + LABEL_H, width = OW, height = L.lh(USER), elide = "right", text = tostring(M.username),
-      font_size = USER, font_weight = 300, color = kit.ink("hi") },
+      font_size = USER, font_weight = kit.WEIGHT.name, color = kit.ink("hi") },
   }
 
   local rows = {}
@@ -120,6 +124,10 @@ function V.build(M)
     behavior = { blend = { duration = 300, easing = theme.ease.standard } },
   }
   local REST = L.control_round(ROW_H)
+  -- Where a row's words stand: past its icon, their two lines in the middle.
+  local SHAPE = kit.expressive and 36 or 0
+  local WORDS = kit.expressive and 56 or 44
+  local TOP = math.floor((ROW_H - NAME_H - LABEL_H) / 2)
   for index, item in ipairs(M.actions) do
     local on = function() return focused() == index end
     local signal = signal_of(item)
@@ -130,32 +138,37 @@ function V.build(M)
       width = RW, height = ROW_H, cursor = "pointer",
       on_entered = function() M.focus:set(index) end,
       on_clicked = function() M.activate(item.id) end,
-      kit.icon(item.icon, 22, function() return on() and signal() or kit.ink("hi")() end,
-        { x = 12, y = math.floor((ROW_H - 22) / 2), fill = on }),
-      kit.label { x = 44, y = 4, width = RW - 44 - 92, height = NAME_H, elide = "right", text = item.name,
-        font_size = NAME, font_weight = QUIET and 500 or kit.instrument and 300 or 400,
-        color = function() return (on() or not kit.instrument) and kit.ink("hi")() or kit.ink("lo")() end,
+      kit.expressive and ui.Item { x = 10, y = math.floor((ROW_H - SHAPE) / 2), width = SHAPE, height = SHAPE,
+        kit.shape { anchors = { fill = true }, shape = function() return on() and "cookie9" or "circle" end,
+          color = function() return on() and signal() or C.secondaryContainer end },
+        kit.icon(item.icon, 20, function() return on() and C.surface or C.onSecondaryContainer end,
+          { anchors = { center_in = true }, fill = on }) }
+        or kit.icon(item.icon, 22, function() return on() and not kit.gnome and signal() or kit.ink("hi")() end,
+          { x = 12, y = math.floor((ROW_H - 22) / 2), fill = on }),
+      kit.label { x = WORDS, y = TOP, width = RW - WORDS - 92, height = NAME_H, elide = "right", text = item.name,
+        font_size = NAME, font_weight = QUIET and 500 or THIN and 300 or 400,
+        color = function() return (on() or not THIN) and kit.ink("hi")() or kit.ink("lo")() end,
         behavior = { color = { duration = theme.duration.small } } },
-      kit.label { id = "session-" .. item.id .. "-detail", x = 45, y = 4 + NAME_H, width = RW - 45 - 26, elide = "right",
+      kit.label { id = "session-" .. item.id .. "-detail", x = WORDS + 1, y = TOP + NAME_H, width = RW - WORDS - 27, elide = "right",
         font_weight = QUIET and 400 or nil, text = function() return detail_of(item) end,
         color = function() return counting() and signal() or kit.ink("lo")() end },
       -- Its letter, in the corner.
-      kit.label { id = "session-" .. item.id .. "-key", anchors = { right = true, right_margin = 12 }, y = 4 + NAME_H,
+      kit.label { id = "session-" .. item.id .. "-key", anchors = { right = true, right_margin = 12 }, y = TOP + NAME_H,
         width = 16, horizontal_alignment = "right", text = unicase.upper(item.key or ""),
         color = kit.stroke("mark") },
       kit.action { id = "session-" .. item.id .. "-cancel", anchors = { right = true, right_margin = 8 },
-        y = 2, width = 76, height = NAME_H + 2, cursor = "pointer", visible = counting,
+        y = TOP - 2, width = 76, height = NAME_H + 2, cursor = "pointer", visible = counting,
         accessible_name = "Cancel", on_clicked = M.cancel,
         kit.label { anchors = { center_in = true }, text = "Cancel", color = kit.ink("hi") } },
       -- The focused row's trailing emphasis sweeps out to the right edge.
-      ui.Item { x = RW - 86, y = 4 + math.floor((NAME_H - 16) / 2), height = 16, clip = true,
+      ui.Item { x = RW - 86, y = TOP + math.floor((NAME_H - 16) / 2), height = 16, clip = true,
         width = function() return on() and not counting() and 76 or 1 end,
         opacity = function() return on() and not counting() and 1 or 0 end,
         behavior = { width = { duration = theme.duration.large, easing = theme.ease.spatial },
           opacity = { duration = theme.duration.small } },
         L.decor_box("hatch", { width = 76, height = 16, spacing = 8, weight = 3.5, color = signal }) },
       -- Its code holds the same slot while the row rests.
-      kit.label { anchors = { right = true, right_margin = 8 }, y = 4 + math.floor((NAME_H - LABEL_H) / 2),
+      kit.label { anchors = { right = true, right_margin = 8 }, y = TOP + math.floor((NAME_H - LABEL_H) / 2),
         width = 84, horizontal_alignment = "right", elide = "left", color = kit.stroke("mark"),
         opacity = function() return on() and 0 or 1 end, behavior = { opacity = { duration = theme.duration.small } },
         text = kit.code(item.id, "##-### // SYS") },
@@ -166,6 +179,7 @@ function V.build(M)
       radius = function() return on() and REST * 2 or REST end,
       fill_color = function()
         local base = area.hovered and C.surfaceContainerHigh or C.surfaceContainer
+        if kit.gnome then return base:mix(C.onSurface, on() and .14 or .02) end
         return base:mix(signal(), on() and .1 or .02)
       end,
       behavior = { fill_color = { duration = theme.duration.small },
@@ -193,7 +207,8 @@ function V.build(M)
     x = function() return row_x(focused()) end,
     y = function() return row_y(focused()) end,
     behavior = { x = ui.spring { stiffness = 340, damping = 24 }, y = ui.spring { stiffness = 340, damping = 24 } },
-    kit.surface { anchors = { fill = true }, color = "transparent", border_width = 1, radius = REST * 2,
+    stretch = kit.STRETCH,
+    kit.surface { anchors = { fill = true }, color = "transparent", border_width = kit.gnome and 0 or 1, radius = REST * 2,
       border_color = kit.stroke("hot") },
     L.decor_box("corners", { length = 9, weight = 2, inset = -3, color = kit.stroke("hot") }),
   }

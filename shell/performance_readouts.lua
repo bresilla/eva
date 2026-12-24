@@ -1,5 +1,14 @@
 -- Shared labels and formatted readings for each device kind. No visual nodes.
 local M={}
+-- The processor's energy preferences, said plainly.
+local PREFERENCES={performance="Performance",balance_performance="Balanced, fast",balance_power="Balanced, saving",
+  power="Power saving",default="Default"}
+-- Time up in the room of one tile: days, hours and minutes past the first day.
+local function up_text(seconds,duration)
+  seconds=math.floor(tonumber(seconds) or 0)
+  if seconds<86400 then return duration(seconds) end
+  return ("%dd %02d:%02d"):format(seconds//86400,seconds%86400//3600,seconds%3600//60)
+end
 function M.build(model)
   local cpu,memory,temps,system=model.cpu,model.memory,model.temps,model.system
   local the_drive,the_iface,the_card,the_fan=model.the_drive,model.the_iface,model.the_card,model.the_fan
@@ -17,7 +26,7 @@ function M.build(model)
           local t = temps().cpu
           return t and ("%d °C"):format(math.floor(t + 0.5)) or "--"
         end),
-        stat("Up time", function() return duration_text(system().uptime) end),
+        stat("Up time", function() return up_text(system().uptime,duration_text) end),
       },facts={
         { "Base speed:", ghz(info.base_mhz) },
         { "Max speed:", ghz(info.max_mhz) },
@@ -29,7 +38,7 @@ function M.build(model)
         { "L3 cache:", size_text(info.caches.L3 or 0) },
         { "Cpufreq driver:", info.driver },
         { "Cpufreq governor:", info.governor },
-        { "Power preference:", info.preference },
+        { "Power preference:", PREFERENCES[info.preference] or info.preference },
       }},
     memory={stats={
         stat("In use", function() return size_text(memory().used) end, "solid", "memory"),

@@ -222,7 +222,8 @@ function M.navigation(model, w, h)
   morf.time.timer(400, function() settled:set(true) end, false)
   local glider = ui.Item { width = rw, height = row_h, stretch = theme.stretch and theme.stretch.selection or nil,
     visible = function() return marked() ~= nil end,
-    kit.state_surface { on = function() return true end, tone = "secondary", height = row_h } }
+    kit.state_surface { on = function() return true end, tone = "secondary", height = row_h,
+      radius_on = kit.expressive and row_h / 2 or nil } }
   local column = ui.Column(list)
   local function at() local row = marked() return row and (row.layout_y or 0) - (column.layout_y or 0) or 0 end
   ui.claims(glider, {

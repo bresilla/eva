@@ -43,7 +43,7 @@ function V.build(model, w)
     buttons[#buttons + 1] = widgets.hold_button {
       id = "utilities-session-" .. action.id, accessible_name = action.name, icon = action.icon,
       width = spread, height = BUTTON, hold = action.hold and HOLD or 0,
-      tone = action.tone,
+      tone = action.tone, variant = kit.gnome and "circular" or nil,
       on_pressed = action.hold and function() say(action.name .. "…") end or nil,
       on_hold_canceled = function() say("Hold to confirm", 1800) end,
       on_clicked = function()
@@ -54,11 +54,13 @@ function V.build(model, w)
   end
 
   local user = model.session_user()
-  local mask = kit.shape { width = PICTURE, height = PICTURE, shape = "circle", color = "#ffffff" }
+  local mask = kit.shape { width = PICTURE, height = PICTURE, shape = kit.FACE or "circle", color = "#ffffff" }
   local picture = ui.Item { id = "utilities-session-picture", width = PICTURE, height = PICTURE,
-    kit.shape { anchors = { fill = true }, shape = "circle", color = function() return C.primaryContainer end },
+    kit.portrait and kit.portrait { size = PICTURE, name = user.label }
+      or kit.shape { anchors = { fill = true }, shape = kit.FACE or "circle", color = function() return C.primaryContainer end },
     user.face and ui.Image { anchors = { fill = true }, source = user.face, fill_mode = "preserve_aspect_crop", mask = mask }
-      or kit.icon("person", 24, function() return C.onPrimaryContainer end, { anchors = { center_in = true }, fill = true }),
+      or not kit.portrait and kit.icon("person", 24, function() return C.onPrimaryContainer end,
+        { anchors = { center_in = true }, fill = true }) or nil,
   }
   local NAME_W = one_line and inner - PICTURE - S.m - S.m - across or inner - PICTURE - S.m
   local who = ui.Row { gap = S.m, align = "center",

@@ -341,7 +341,7 @@ function M.build(ctx)
       kit.text { id = "media-position", width = POS_W, horizontal_alignment = "center", height = P.lh(POS_SIZE),
         vertical_alignment = "center",
         text = function() return media.duration(active().position) end,
-        font_size = POS_SIZE, font_weight = 300, color = accent },
+        font_size = POS_SIZE, font_weight = kit.WEIGHT.name, color = accent },
       P.icon_button { area = ctx.area, id = "media-tab-next", name = "Next", width = 36, height = 36, icon = "skip_next",
         on_clicked = function() control("next") end },
       ui.Item { width = 4, height = 1 },

@@ -77,7 +77,7 @@ function M.build(model)
       ui.Column {
         anchors = { center_in = true }, gap = 0, align = "center",
         kit.icon(function() return charging() and "bolt" or "battery_full" end, 20, CHARGE, { fill = true }),
-        kit.text { id = "battery-percent", height = math.ceil(percent * 1.2), font_size = percent, font_weight = 300,
+        kit.text { id = "battery-percent", height = math.ceil(percent * 1.2), font_size = percent, font_weight = kit.WEIGHT.display,
           color = kit.ink("accent"), horizontal_alignment = "center",
           text = function() return present() and ("%d%%"):format(math.floor(capacity() + 0.5)) or "--" end },
         kit.text { width = math.floor(RING * .5), height = L.lh(S.body), horizontal_alignment = "center", elide = "right",

@@ -102,7 +102,8 @@ function V.build(ctx)
   local main = ui.Item { id = "bar-live",
     x = function() return (select(1, box())) end, y = function() return (select(2, box())) end,
     width = function() return (select(3, box())) end, height = function() return (select(4, box())) end,
-    visible = any, behavior = { x = spring, y = spring, width = spring, height = spring } }
+    visible = any, behavior = { x = spring, y = spring, width = spring, height = spring },
+    stretch = kit.STRETCH and { stiffness = 260, damping = 20, scale = 0.08 } or nil }
 
   -- A second activity, standing off the end of the pill until a press draws it in.
   local bubble = ui.Item { id = "bar-live-bubble",

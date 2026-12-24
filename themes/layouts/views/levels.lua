@@ -26,6 +26,8 @@ local INSTANT = { duration = 0 }
 local EXIT_MS, FADE_MS = 260, 180
 local LEAVE = { duration = EXIT_MS, easing = theme.ease.emphasized_accel }
 local FADE = { duration = FADE_MS }
+-- The stretch along its run, where the theme stretches.
+local STRETCH = kit.STRETCH and { stiffness = 360, damping = 30, scale = .1, max = .2 } or nil
 
 -- How far a bud reaches under the frame.
 local BLEED = S.s
@@ -316,7 +318,7 @@ function V.build(model)
     }
     body.clip = true
     local panel = ui.Item { id = "levels-swell" .. tag, visible = function() return not gone() end,
-      body }
+      stretch = STRETCH, body }
 
     -- A bud on show that takes another face fades it in.
     local face_now = ctx.face()

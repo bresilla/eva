@@ -53,7 +53,7 @@ return function(model, ROW1, ROW2, GAP)
       },
       ui.Column { x = tx, anchors = { vertical_center = true }, gap = 2,
         kit.text { id = "dashboard-temperature", width = tw, height = big_h,
-          font_size = big, font_weight = 300, color = kit.ink("accent"), elide = "right",
+          font_size = big, font_weight = kit.WEIGHT.display, color = kit.ink("accent"), elide = "right",
           text = function()
             local w = now()
             if not w.available then return "--" end
@@ -98,28 +98,32 @@ return function(model, ROW1, ROW2, GAP)
     local up_size = math.floor(theme.size.normal * k)
     local code_w = math.floor(84 * k)
     local CHIP = 82
+    local up = kit.text { height = L.lh(up_size), font_size = up_size, font_weight = kit.WEIGHT.name,
+      color = kit.ink("accent"), text = function() return uptime_short(system().uptime) end }
+    local function up_w() return up.layout_width and up.layout_width > 0 and up.layout_width or code_w end
     return P.tile {
       id = "dashboard-user", title = "User", width = W, height = H, clip = true,
       L.item { x = 4, y = math.floor((ih - AV) / 2), width = AV, height = AV,
-        kit.shape { width = AV, height = AV, shape = "circle", color = kit.stroke("faint") },
-        kit.icon("person", math.floor(AV * 0.48), kit.ink("lo"), { anchors = { center_in = true }, visible = not has_face, fill = true }),
+        kit.portrait and kit.portrait { size = AV, name = model.username }
+          or kit.shape { width = AV, height = AV, shape = kit.FACE or "circle", color = kit.expressive and function() return theme.color.secondaryContainer end or kit.stroke("faint") },
+        kit.icon("person", math.floor(AV * 0.48), kit.ink("lo"), { anchors = { center_in = true },
+          visible = not has_face and not kit.portrait, fill = true }),
         has_face and ui.Image { anchors = { fill = true }, source = face, fill_mode = "preserve_aspect_crop",
-          mask = ui.Path { view_box = { 0, 0, 100, 100 }, d = kit.shape_path("circle"), fill_color = "#ffffff" } } or nil,
+          mask = ui.Path { view_box = { 0, 0, 100, 100 }, d = kit.shape_path(kit.FACE or "circle"), fill_color = "#ffffff" } } or nil,
         kit.decor("brackets", { x = -4, y = -4, width = AV + 8, height = AV + 8, length = 10, color = kit.stroke("hot") }),
       },
       ui.Column { x = X, anchors = { vertical_center = true }, gap = 2,
         L.code("user", "UID ####", { width = RW }),
         L.item { width = RW, height = L.lh(name_size),
           kit.text { width = RW - CHIP - 8, height = L.lh(name_size), elide = "right",
-            text = model.username, font_size = name_size, font_weight = 300, color = kit.ink("hi") },
+            text = model.username, font_size = name_size, font_weight = kit.WEIGHT.name, color = kit.ink("hi") },
           kit.chip { id = "dashboard-wm", anchors = { right = true, vertical_center = true },
-            width = CHIP, text = function() return model.desktop() end },
+            text = function() return model.desktop() end },
         },
         L.item { width = RW, height = L.lh(up_size),
-          kit.text { width = code_w, height = L.lh(up_size), font_size = up_size, font_weight = 300,
-            color = kit.ink("accent"), text = function() return uptime_short(system().uptime) end },
-          L.label { id = "dashboard-uptime", x = code_w + 4, anchors = { vertical_center = true },
-            width = RW - code_w - 4, elide = "right",
+          up,
+          L.label { id = "dashboard-uptime", x = function() return up_w() + 10 end, anchors = { vertical_center = true },
+            width = function() return math.max(1, RW - up_w() - 10) end, elide = "right",
             text = function()
               if not opened:get() then return "" end
               local host = system().hostname
@@ -156,11 +160,11 @@ return function(model, ROW1, ROW2, GAP)
       ui.Column { x = 12, anchors = { vertical_center = true }, width = CW, gap = 0, align = "center",
         line { text = kit.code("hrs", "HRS"), font_size = S.micro, color = kit.stroke("mark") },
         kit.text { text = function() return model.clock_hour() end, width = CW, height = dh, horizontal_alignment = "center",
-          font_size = digits, font_weight = 300, color = kit.ink("hi") },
+          font_size = digits, font_weight = kit.WEIGHT.display, color = kit.ink("hi") },
         L.item { width = 60, height = 10,
           kit.decor("ticks", { x = 0, y = 2, length = 60, count = 6, major = 3, size = 6, color = kit.stroke("mark") }) },
         kit.text { text = t("%M"), width = CW, height = dh, horizontal_alignment = "center",
-          font_size = digits, font_weight = 300, color = kit.ink("accent") },
+          font_size = digits, font_weight = kit.WEIGHT.display, color = kit.ink("accent") },
         line { text = kit.code("min", "MIN"), font_size = S.micro, color = kit.stroke("mark") },
         ui.Item { width = 1, height = 4 },
         line { text = t("%p"), visible = function() return model.twelve_hour() end, font_size = S.body,
@@ -184,6 +188,7 @@ return function(model, ROW1, ROW2, GAP)
     local CELL_W = math.floor(iw / 7)
     local GX = math.floor((iw - 7 * CELL_W) / 2)
     local month = model.calendar
+    local weekend = kit.gnome and kit.ink("lo") or kit.signal("info")
     local names_y = 32
     local grid_y = names_y + L.lh(S.label) + 2
     local foot = L.lh(S.micro) + 4
@@ -206,7 +211,7 @@ return function(model, ROW1, ROW2, GAP)
             local d = day()
             if d.today then return kit.instrument and kit.ink("accent")() or theme.color.onPrimary end
             if not d.current then return kit.stroke("mark")() end
-            if d.weekend then return kit.signal("info")() end
+            if d.weekend then return weekend() end
             return kit.ink("hi")()
           end },
       }
@@ -215,7 +220,7 @@ return function(model, ROW1, ROW2, GAP)
     for i, n in ipairs { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" } do
       names[#names + 1] = ui.Item { width = CELL_W, height = L.lh(S.label),
         L.label { width = CELL_W, horizontal_alignment = "center", text = n,
-          color = (i == 1 or i == 7) and kit.signal("info") or kit.ink("lo") } }
+          color = (i == 1 or i == 7) and weekend or kit.ink("lo") } }
     end
     local function arrow(icon, delta, id)
       return kit.hover(kit.action {
@@ -340,11 +345,12 @@ return function(model, ROW1, ROW2, GAP)
       },
       L.item { width = IW, height = 8 + L.lh(S.micro),
         kit.decor("ticks", { width = IW, length = IW, count = 34, major = 5, size = 6, color = kit.stroke("idle") }),
-        L.label { y = 8, width = IW - 40, font_size = S.micro, color = kit.ink("hi"), text = function()
+        L.label { y = 8, width = kit.instrument and IW - 40 or IW, font_size = S.micro, color = kit.ink("hi"),
+          horizontal_alignment = not kit.instrument and "center" or nil, text = function()
             local a = active()
             local function mmss(s) s = math.floor(tonumber(s) or 0) return ("%02d:%02d"):format(s // 60, s % 60) end
             return opened:get() and a.length and a.length > 0 and (mmss(a.position) .. " / " .. mmss(a.length))
-              or "--:-- / --:--"
+              or kit.instrument and "--:-- / --:--" or ""
           end },
         L.code("feed", "CH ##", { anchors = { right = true }, y = 8, width = 40, horizontal_alignment = "right" }),
       },

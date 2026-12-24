@@ -634,17 +634,21 @@ function M.build(model)
       id = "performance-device-" .. row.key,
       width = W, height = ROW_H, cursor = "pointer",
       on_clicked = function() selected:set(row.key) end,
-      -- The picked row: its bar swells out of the left edge and the
-      -- theme's corner marks close in on it.
-      draw.flat { height = ROW_H, color = accent,
-        width = function() return picked() and 4 or 0 end, behavior = { width = settle } },
+      -- The picked row: the theme's corner marks close in on it.
       L.item { width = W, height = ROW_H, opacity = function() return picked() and 1 or 0 end,
         scale = function() return picked() and 1 or 1.06 end,
         behavior = { opacity = { duration = theme.duration.normal }, scale = settle },
         kit.decor("brackets", { width = W, height = ROW_H, length = 7, color = kit.stroke("hot") }) },
       -- What it is, as an icon (the picked one lit), and the theme's code.
-      kit.icon(function() return icon_of(row) end, 22, function() return picked() and accent() or kit.ink("lo")() end,
-        { x = 16, y = 5, fill = picked }),
+      kit.expressive and ui.Item { x = 9, y = (ROW_H - 36) / 2, width = 36, height = 36,
+        kit.shape { anchors = { fill = true }, shape = function() return picked() and "cookie9" or "circle" end,
+          color = function() return picked() and accent() or theme.color.secondaryContainer end },
+        kit.icon(function() return icon_of(row) end, 20,
+          function() return picked() and theme.color.onPrimary or theme.color.onSecondaryContainer end,
+          { anchors = { center_in = true }, fill = picked }) }
+        or kit.icon(function() return icon_of(row) end, 22,
+          function() return picked() and accent() or kit.ink("lo")() end,
+          { x = 16, y = kit.instrument and 5 or (ROW_H - 22) / 2, fill = picked }),
       L.code("dev" .. row.key, "##", { x = 4, y = 29, width = TX - 8, horizontal_alignment = "center" }),
       kit.text { x = TX, y = 5, width = W - TX - VW - 6, height = L.lh(S.body), elide = "right",
         text = function() return row_title(row) end, font_size = S.body, color = kit.ink("hi") },
@@ -659,8 +663,9 @@ function M.build(model)
     }
     -- The picked row on the theme's hover plate, a shade deeper.
     return kit.hover(area, function(hovered)
-      return accent():alpha(picked() and .12 or hovered and .05 or 0)
-    end, math.floor(ROW_H / 4))
+      local tone = kit.gnome and kit.ink("hi")() or accent()
+      return tone:alpha(picked() and .16 or hovered and .05 or 0)
+    end, kit.expressive and ROW_H / 2 or math.floor(ROW_H / 4))
   end
 
   -- The resource mix: every kind's load on one hexagon.
@@ -702,8 +707,8 @@ function M.build(model)
   -- The devices: whole rows only, the list a number of rows tall and
   -- scrolled; on a phone a few of them.
   local LIST_ROWS = 4
-  local function rows_h(room) return math.max(1, math.floor((room + 3) / (ROW_H + 3))) * (ROW_H + 3) - 3 end
-  local DEV_T = COMPACT and rows_h(LIST_ROWS * (ROW_H + 3)) + P.CAPTION_H + 2 * PAD or H - RADAR_T - GAP
+  local function rows_h(room) return math.max(1, math.floor((room + 4) / (ROW_H + 4))) * (ROW_H + 4) - 4 end
+  local DEV_T = COMPACT and rows_h(LIST_ROWS * (ROW_H + 4)) + P.CAPTION_H + 2 * PAD or H - RADAR_T - GAP
   local _, DEV_IN = P.tile_inner(SIDE_T, DEV_T)
   local devices_tile = P.tile { id = "performance-devices-list", caption_id = "performance-devices-title",
     title = "Devices", width = SIDE_T, height = DEV_T,

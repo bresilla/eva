@@ -94,12 +94,12 @@ function P.button(spec)
     color = spec.color or function()
       if get(spec.enabled) == false then return C.surfaceContainerHighest end
       if (spec.selected and spec.selected()) or primary() then return C.primary end
-      return C.surfaceContainerHighest
+      return kit.expressive and C.primaryContainer or C.surfaceContainerHighest
     end,
     ink = spec.ink or function()
       if get(spec.enabled) == false then return C.onSurface end
       if (spec.selected and spec.selected()) or primary() then return C.onPrimary end
-      return C.onSurface
+      return kit.expressive and C.onPrimaryContainer or C.onSurface
     end }
   if spec.visible then pill.visible = spec.visible end
   return ui.Item { id = spec.id and spec.id .. "-box", width = width, height = spec.height or P.BUTTON_H,
@@ -275,7 +275,10 @@ end
 --- Its icon and trailing part stand on the card's content edges, as every
 --- other block in the card does; a pressable row's ground reaches past them.
 P.ROW_REACH = 10
+-- The rows made, which a boxed list draws its lines between.
+local rows = setmetatable({}, { __mode = "k" })
 P.ROW_TEXT_X = 36
+P.BADGE = 36            -- an icon's shape in a row
 function P.row(spec)
   local w, h = spec.width, spec.height or P.ROW_H
   local trailing = spec.trailing
@@ -283,7 +286,11 @@ function P.row(spec)
     if not trailing or get(trailing.visible) == false then return 0 end
     return (trailing.layout_width or 0) > 0 and trailing.layout_width or get(trailing.width) or 0
   end
-  local text_x = spec.icon and P.ROW_TEXT_X or 0
+  -- Where the expressive shapes stand, the icon is on one: a disc that turns
+  -- into a cookie under the pointer or while the row is on.
+  local badge = kit.expressive and spec.icon ~= nil
+  local over = badge and morf.signal("eva.row.over." .. tostring(spec.id or spec), false)
+  local text_x = badge and P.BADGE + 12 or spec.icon and P.ROW_TEXT_X or 0
   local text_w = function()
     local room = trailing_w()
     return math.max(1e-3, get(w) - text_x - (room > 0 and room + 16 or 0))
@@ -301,8 +308,13 @@ function P.row(spec)
   h = function() return math.max(get(fixed), text.layout_height or 0) end
   local body = {
     id = spec.id, width = w, height = h, enter = spec.enter, exit = spec.exit,
-    spec.icon and kit.icon(spec.icon, 22, function() return lit() and kit.ink("accent")() or kit.ink("lo")() end,
-      { x = 0, anchors = { vertical_center = true } }) or nil,
+    badge and ui.Item { width = P.BADGE, height = P.BADGE, anchors = { vertical_center = true },
+      kit.shape { anchors = { fill = true }, shape = function() return (lit() or over:get()) and "cookie9" or "circle" end,
+        color = function() return lit() and C.primary or C.secondaryContainer end },
+      kit.icon(spec.icon, 20, function() return lit() and C.onPrimary or C.onSecondaryContainer end,
+        { anchors = { center_in = true }, fill = lit }) }
+      or spec.icon and kit.icon(spec.icon, 22, function() return lit() and kit.ink("accent")() or kit.ink("lo")() end,
+        { x = 0, anchors = { vertical_center = true } }) or nil,
     text,
   }
   if trailing then
@@ -326,15 +338,31 @@ function P.row(spec)
       on_clicked = spec.on_clicked or function()
         if get(switch.enabled) ~= false then switch.on_toggled(not get(switch.on)) end
       end }
+    if badge then
+      area.on_entered = function() over:set(true) end
+      area.on_exited = function() over:set(false) end
+    end
     local press = flips and ui.MouseArea(area) or kit.action(area)
     -- Its ground's corners follow the card's, the reach in from its edge.
     kit.press_ground(press, kit.round(math.max(4, P.RADIUS - P.PAD + P.ROW_REACH)))
-    return ui.Item { width = w, height = h, visible = spec.visible, press }
+    local whole = ui.Item { width = w, height = h, visible = spec.visible, press }
+    rows[whole] = true
+    return whole
   end
+  rows[node] = true
   return node
 end
 
 -- -------------------------------------------------------------- sections --
+
+-- The line over row `i` of a boxed list `w` wide, across the card, while
+-- one stands above it.
+local function ruled(items, i, w)
+  ui.reparent(L.rule { x = -P.PAD, y = -math.ceil(P.ROW_GAP / 2), width = w, visible = function()
+    for k = 1, i - 1 do if get(items[k].visible) ~= false then return true end end
+    return false
+  end }, items[i])
+end
 
 --- A caption over one card: `id`, `title` (the caption; none, no caption),
 --- `caption_id`, `note`, `width`, `visible` (with `fold`, it folds in and out
@@ -344,7 +372,10 @@ function P.section(spec)
   local w = spec.width
   local items = children(spec)
   local col = { x = P.PAD, y = P.PAD, gap = P.ROW_GAP }
-  for i, item in ipairs(items) do col[i] = item end
+  for i, item in ipairs(items) do
+    if kit.gnome and i > 1 and rows[item] then ruled(items, i, w) end
+    col[i] = item
+  end
   local column = ui.Column(col)
   local card = kit.card { id = spec.id and spec.id .. "-card", width = w, radius = kit.round(P.RADIUS),
     height = function() return (column.layout_height or 0) + 2 * P.PAD end,

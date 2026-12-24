@@ -180,7 +180,7 @@ function V.build(M)
     end
     local summary = kit.heading {
       id = "notification-summary-" .. i, x = TEXT_X, y = SUM_Y, width = SUM_W, height = SUM_H, elide = "right",
-      level = "title", font_size = SUM, font_weight = 400, text = summary_text, reveal_delay = 240,
+      level = "title", font_size = SUM, font_weight = kit.WEIGHT.title, text = summary_text, reveal_delay = 240,
       active = function() return M.opened:get() and n() ~= nil end,
       ink = function() return kit.ink("hi")() end,
     }
@@ -242,37 +242,40 @@ function V.build(M)
         value = function() return progress_of(n()) or 0 end },
       kit.text { anchors = { right = true }, y = 0, width = 52, height = L.lh(COUNT), horizontal_alignment = "right",
         text = function() return ("%d%%"):format(math.min(100, math.floor((progress_of(n()) or 0) * 100 + .5))) end,
-        font_size = COUNT, font_weight = 300, color = signal },
+        font_size = COUNT, font_weight = kit.WEIGHT.name, color = signal },
       kit.label { y = 18, width = CARD_W - TEXT_X - 74, elide = "right",
         text = function() return text_of.progress_line(n()) end },
     }
 
     -- The footer rule: the verdict and the theme's code for the card.
-    local footer = ui.Item { visible = not QUIET, anchors = { left = true, right = true, bottom = true, left_margin = 8,
+    local footer = ui.Item { visible = not QUIET, anchors = { left = true, right = true, bottom = true, left_margin = 12,
       right_margin = 12, bottom_margin = 4 }, height = FOOT_H,
-      L.rule { y = 1, width = CARD_W - 22 },
+      L.rule { y = 1, width = CARD_W - 24 },
       kit.label { y = 4, width = 250, elide = "right", color = signal, text = function() return text_of.verdict(kind()) end },
       kit.label { anchors = { right = true }, y = 4, width = 100, horizontal_alignment = "right",
         text = function() return code("PT - ###") end },
     }
 
+    -- The card's tools: in its colour, or as GNOME's plain round buttons.
+    local tool_ink = kit.gnome and kit.ink("hi") or signal
+    local tool_rest, tool_round = kit.gnome and .1 or .06, kit.gnome and EXPAND / 2 or L.control_round(EXPAND)
     local expand_area
     expand_area = kit.action {
       id = "notification-expand-" .. i, anchors = { right = true, right_margin = 12 },
       y = SUM_Y + math.floor((SUM_H - EXPAND) / 2), width = EXPAND, height = EXPAND, cursor = "pointer",
       on_clicked = function() local x = n() if x then M.toggle(x.id) end end,
       kit.icon(function() local x = n() return (x and is_open(x.id)) and "expand_less" or "expand_more" end,
-        18, signal, { anchors = { center_in = true } }),
+        18, tool_ink, { anchors = { center_in = true } }),
     }
-    kit.hover(expand_area, function(hovered) return signal():alpha(hovered and .2 or .06) end, L.control_round(EXPAND))
+    kit.hover(expand_area, function(hovered) return tool_ink():alpha(hovered and .2 or tool_rest) end, tool_round)
     local tools_area = kit.action {
       id = "notification-tools-" .. i, accessible_name = "Snooze, mute, rules",
       anchors = { right = true, right_margin = 12 + EXPAND + 4 },
       y = SUM_Y + math.floor((SUM_H - EXPAND) / 2), width = EXPAND, height = EXPAND, cursor = "pointer",
       on_clicked = function() local x = n() if x then M.toggle_tools(x.id) end end,
-      kit.icon("more_horiz", 18, signal, { anchors = { center_in = true } }),
+      kit.icon("more_horiz", 18, tool_ink, { anchors = { center_in = true } }),
     }
-    kit.hover(tools_area, function(hovered) return signal():alpha(hovered and .2 or .06) end, L.control_round(EXPAND))
+    kit.hover(tools_area, function(hovered) return tool_ink():alpha(hovered and .2 or tool_rest) end, tool_round)
 
     -- Swiped sideways, or away from the stack's edge, a card follows the
     -- finger, flies off past its distance or speed and springs back short of
@@ -332,6 +335,7 @@ function V.build(M)
       on_dismissed = function() M.dismiss_at(i) end,
       on_toggled = function() local x = n() if x then M.toggle(x.id) end end,
     }
+    card.stretch = kit.STRETCH
     swipe = require("themes.kit.swipe").new(card, { ways = ways, axes = { x = true, y = true },
       reveal = { left = REVEAL }, distance = function(way) return way == "left" and REVEAL + 72 or 72 end,
       extent = function() return CARD_W end,

@@ -109,6 +109,7 @@ function M.overlay()
     width = function() return rect().w end, height = function() return rect().h end,
     behavior = { x = theme.spring.spatial, y = theme.spring.spatial, width = theme.spring.spatial,
       height = theme.spring.spatial },
+    stretch = kit.STRETCH,
   }
   local close = ui.Item {
     id = "kill-cancel-box", z = 3, width = S.TARGET, height = S.TARGET,
