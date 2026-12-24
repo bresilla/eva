@@ -34,8 +34,12 @@ function M.manifest(id)
   local material = require("skins.eva-material.manifest")
   local made = copy(material)
   made.id, made.name, made.skin, made.own = id, loaded.name or id, id, nil
+  made.password_mark = nil
   made.tokens = M.tokens(loaded, material.tokens)
   made.components, made.desktop = "themes.desk.components", "themes.desk.calm"
+  if id == "adwaita" then
+    made.desktop, made.lock, made.greet = "themes.desk.gnome", "themes.desk.gnome_lock", "themes.desk.gnome_greet"
+  end
   return made
 end
 

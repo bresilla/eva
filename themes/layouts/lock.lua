@@ -53,7 +53,7 @@ return function(W, H, NAME)
   -- The on-screen keyboard: on a phone, or wherever no keyboard is attached.
 
   local SW = geometry.sheet_width
-  local AV = s(52)
+  local AV = s(skin.avatar_size or 52)
   local FIELD_W, FIELD_H = SW-s(48), geometry.field_height
 
   local function dismiss()

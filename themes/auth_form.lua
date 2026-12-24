@@ -35,7 +35,7 @@ function M.password(ctx)
   local W,H=ctx.width,ctx.height
   -- A package's field has no lock at its head.
   local inset=require("themes").current.own and s(52) or s(20)
-  local dot=math.min(s(10),math.max(1,math.floor((W-s(120))/ctx.max_dots*.65)))
+  local dot=math.min(s(require("themes").current.password_mark or 10),math.max(1,math.floor((W-s(120))/ctx.max_dots*.65)))
   local node,form=require("lib.kit.widgets").lock_form {
     id=ctx.prefix.."-form",width=W,height=H,field_height=H,padding=0,field_inset=inset,field_radius=s(16),
     dots=ctx.max_dots,dot_size=dot,dot_gap=math.max(1,math.floor(dot*.45)),
@@ -52,9 +52,17 @@ end
 function M.sheet(ctx)
   local ui,s,C=ctx.ui or base_ui,ctx.s,ctx.C
   local W,PAD=ctx.width,s(24)
-  local inner,AV=W-2*PAD,s(52)
+  local centred=ctx.skin.centred
+  local inner,AV=W-2*PAD,s(ctx.skin.avatar_size or 52)
+  local head=centred and AV+s(40) or AV
   local function spacer(h) return ui.Item {width=1,height=h} end
-  local header=ui.Item {id=ctx.prefix.."-identity",width=inner,height=AV,
+  -- The person: beside their picture, or (`centred`) under it.
+  if centred then ctx.avatar.x=(inner-AV)/2 end
+  local header=centred and ui.Item {id=ctx.prefix.."-identity",width=inner,height=head,
+    ctx.avatar,
+    (ctx.heading or ctx.text) {id=ctx.prefix.."-name",y=AV+s(10),width=inner,height=s(30),elide="right",
+      horizontal_alignment="center",text=ctx.name,font_size=s(22),font_weight=800,active=ctx.active},
+  } or ui.Item {id=ctx.prefix.."-identity",width=inner,height=AV,
     ctx.avatar,
     ctx.text {x=AV+s(16),y=0,width=math.max(1,inner-AV-s(16)),height=s(20),
       text=ctx.prefix=="lock" and "Unlock" or "Sign in",font_size=s(13),color=C.onSurfaceVariant},
@@ -62,7 +70,7 @@ function M.sheet(ctx)
       width=math.max(1,inner-AV-s(16)),height=s(28),elide="right",
       text=ctx.name,font_size=s(20),font_weight=600,active=ctx.active},
   }
-  local entry_top=PAD+AV+s(20)
+  local entry_top=PAD+head+s(20)
   local function entry_height()
     if type(ctx.entry_height)=="function" then return ctx.entry_height() end
     return ctx.entry_height

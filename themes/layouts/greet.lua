@@ -53,7 +53,7 @@ local SHORT = geometry.short
 local FOOTER = SHORT and s(60) or 0
 
 local SW = geometry.sheet_width
-local AV = s(52)
+local AV = s(skin.avatar_size or 52)
 local FIELD_W, FIELD_H = SW-s(48), geometry.field_height
 
 local kb=require("themes.auth_keyboard").new {
