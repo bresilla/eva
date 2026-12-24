@@ -61,20 +61,23 @@ return function(S, _, draw, look)
     -- The clear button grows in with the first letter typed and out with the last.
     local function has_query() return M.query:get() ~= "" end
     local rail = look.instrument and 0 or h / 2
+    -- GNOME's entry: a whole pill with a bare symbol and no line under it.
+    local bare = kit.gnome == true
     return ui.Item { id = "launcher-field",
       anchors = { left = true, right = true, left_margin = pad, right_margin = pad }, y = function() return t.field_y end,
       height = h,
-      draw.surface { anchors = { fill = true }, radius = look.round(h / 2), fill = function() return C.surfaceContainerHigh end },
+      draw.surface { anchors = { fill = true }, radius = bare and h / 2 or look.round(h / 2), fill = function() return C.surfaceContainerHigh end },
       draw.flat { anchors = { left = true, right = true, bottom = true, left_margin = rail, right_margin = rail },
-        height = 2, color = function() return C.primary end,
+        height = 2, color = function() return C.primary end, visible = not bare,
         opacity = function() return has_query() and 1 or 0 end,
         behavior = { opacity = { duration = theme.duration.small } } },
       kit.decor("corners", { length = 8 }) or ui.Item {},
       ui.Item { id = "launcher-badge",
         anchors = { left = true, left_margin = 8, vertical_center = true }, width = 36, height = 36,
-        kit.shape { anchors = { fill = true }, shape = function() return badge_of()[1] end,
+        kit.shape { anchors = { fill = true }, shape = function() return badge_of()[1] end, visible = not bare,
           color = function() return C.primaryContainer end },
-        kit.icon(function() return badge_of()[2] end, 20, function() return C.onPrimaryContainer end,
+        kit.icon(function() return badge_of()[2] end, 20,
+          function() return bare and C.onSurfaceVariant or C.onPrimaryContainer end,
           { anchors = { center_in = true } }) },
       -- Over the grid the on-screen keyboard waits for a press on the field.
       kit.action { id = "launcher-summon-keyboard", accessible_name = "Search", z = 1,

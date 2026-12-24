@@ -50,7 +50,7 @@ do
       M.bounce[name] = { duration = math.ceil(morf.easing.curve(path):duration()), easing = path }
     end
   end
-  local deform = tonumber(config.get("appearance.deform")) or 0
+  local deform = tonumber(config.get("appearance.deform")) or 1
   for _, stretch in pairs(M.stretch or {}) do
     if stretch then stretch.scale = stretch.scale * deform end
   end

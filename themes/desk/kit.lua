@@ -11,6 +11,9 @@ local M = {}
 -- Whether Material's expressive shapes stand: in a theme of eva's own that
 -- is not `plain`.
 local expressive = theme.appearance.own and not theme.appearance.plain
+M.expressive = expressive
+-- The shape a person's picture is cut in.
+M.FACE = expressive and "cookie9" or "circle"
 -- The outline drawn for expressive shape `name`: itself where they stand,
 -- else a circle (a square for the ones with corners).
 local function outline(name)
@@ -335,6 +338,10 @@ function M.ride(name, node, d, distance)
   end)
 end
 
+--- Squash and stretch for something that travels (see UI.md, `stretch`),
+--- where the expressive shapes stand.
+M.STRETCH = expressive and { stiffness = 260, damping = 14, scale = 0.14, max = 0.3 } or nil
+
 --- Moves a bar from `[l0, r0]` to `[l1, r1]` along `axis` ("x" or "y")
 --- the way an M3 indicator does: the edge in front leaves first and fast,
 --- the one behind follows, so the bar stretches out towards its target and
@@ -621,13 +628,14 @@ end
 
 --- A straight M3 expressive progress bar: the value in `color`, a gap, the
 --- track, a stop dot at the end; a bar under 160 wide or 6 high is a plain
---- fill over its track. `spec`: `width`, `stroke`, `value()` (0..1),
+--- fill over its track where the expressive shapes do not stand. `spec`: `width`, `stroke`, `value()` (0..1),
 --- `color`, `track`, `id`.
 function M.bar(spec)
   local h = spec.stroke or 6
-  local plain = h < 6 or type(spec.width) == "number" and spec.width < 160
+  local plain = not expressive and (h < 6 or type(spec.width) == "number" and spec.width < 160)
   return reading("meter") { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = spec.width,
-    height = h, gap = plain and 0 or 4 + h, dot = not plain and nil, value = spec.value, color = spec.color, track = spec.track,
+    height = h, gap = plain and 0 or 4 + h, dot = not plain and nil, value = spec.value,
+    wave = expressive and h <= 10 and type(spec.width) == "number" and spec.width >= 120 and math.max(1.5, h * 0.4) or nil, color = spec.color, track = spec.track,
     motion = spec.motion or { duration = theme.duration.large, easing = theme.ease.emphasized_decel } }
 end
 
@@ -724,8 +732,10 @@ end
 
 --- Material prints no decorative codes.
 function M.code() return "" end
+--- The weights large words are set in: a reading, a person's name, a title.
+M.WEIGHT = { display = 300, name = 300, title = 400 }
 --- Whether a layout says a thing once, in text weights.
-M.quiet = true
+M.quiet = not expressive
 --- False where a gauge is its value over the whole track, no gap or dot.
 M.stop_dot = nil
 

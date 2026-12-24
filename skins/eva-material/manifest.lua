@@ -8,6 +8,7 @@ return {
   tokens = require("skins.eva-material.tokens"),
   motion = "skins.eva-material.motion",
   components = "themes.desk.components",
+  password_mark = 16,
   lock = "themes.layouts.lock", greet = "themes.layouts.greet",
   views = { rail = "skins.eva-material.views.rail", frame = "skins.eva-material.views.frame" },
 }

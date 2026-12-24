@@ -13,6 +13,8 @@ return {
     "skins.eva-material.draw.desktop",
     "skins.eva-material.draw.keys",
     "skins.eva-material.draw.auth",
+    "skins.eva-material.draw.marks",
+    "skins.eva-material.draw.range",
     "skins.eva-material.draw.greeter",
     "skins.eva-material.draw.parts",
     "skins.eva-material.draw.rail",
