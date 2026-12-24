@@ -135,8 +135,8 @@ return function(ctx)
     local trim=ui.Item {id=id.."-trim",anchors={fill=true},z=2}
     ui.reparent(trim,host)
     corners(trim,s(22),function() return stroke(C,"corner") end)
-    ui.reparent(label {x=s(18),y=s(11),text=lock and "UNLOCK" or "SIGN IN",font_size=s(9),letter_spacing=s(2),
-      color=function() return C.primary:alpha(.55) end},trim)
+    ui.reparent(label {anchors={right=true,right_margin=s(50)},y=s(12),text=lock and "SHUGO" or "AKATSUKI",
+      font_size=s(9),letter_spacing=s(2),color=function() return C.primary:alpha(.55) end},trim)
     ui.reparent(label {anchors={right=true,right_margin=s(18)},y=s(10),
       text=lock and "守護" or "暁",font_family=JAPANESE,font_size=s(12),
       color=function() return C.primary:alpha(.55) end},trim)

@@ -1,6 +1,6 @@
 -- How a press feels, sampled a frame at a time: Material pours the pressed
 -- tone out of where the finger went down and drains it once let go;
--- Tsugumori marks a press with a hard edge and pours nothing. In both a
+-- Tsugumori washes and scans a press and pours nothing. In both a
 -- switch's knob pours across its trough and a slider's grip swells.
 local test = morf.test
 local FRAME = 16
@@ -97,25 +97,33 @@ end)
 
 test.describe("tsugumori presses", function()
   for _, id in ipairs { "button", "tile", "chip", "row" } do
-    test.it(id .. " marks a press with a hard edge and pours nothing", function()
+    test.it(id .. " answers a press with a wash and a scan, no strip at its edge", function()
       load("tsugumori")
       local box, x, y = aim(id)
-      local function mark()
+      local function strip()
         for _, node in ipairs(under(id .. "-background")) do
-          if node.element == "Rect" and node.width <= 4 and math.abs(node.height - box.height) < 0.01 then return node end
+          if node.element == "Rect" and node.width <= 4 and math.abs(node.height - box.height) < 0.01 and node.visible then
+            return node
+          end
+        end
+      end
+      local function part(name)
+        for _, node in ipairs(under(id)) do
+          if type(node.id) == "string" and node.id:sub(-#name) == name then return node end
         end
       end
       test.move(x, y)
       test.advance(FRAME)
-      test.falsy(mark() and mark().visible, "a hover marked the control")
+      test.falsy(strip(), "a hover drew a strip")
       test.press(x, y)
-      test.advance(FRAME)
-      test.truthy(mark() and mark().visible, "the press left no mark")
+      test.advance(FRAME * 4)
+      test.truthy(part("-wash").opacity > 0, "the press washed nothing")
+      test.truthy(part("-scan").opacity > 0, "the press sent no scan")
+      test.falsy(strip(), "the press drew a strip")
       test.falsy(pour(id), "tsugumori poured")
       test.release(x, y)
-      test.advance(FRAME)
-      -- A tile is a toggle: on, it keeps the mark.
-      if id ~= "tile" then test.falsy(mark().visible, "the mark outlived the press") end
+      test.advance(400)
+      test.falsy(strip(), "a strip stayed")
       test.eq(#test.logs("error"), 0)
     end)
   end
@@ -125,7 +133,7 @@ for _, style in ipairs { "material", "tsugumori" } do
   test.describe(style .. " moving parts", function()
     local thins = style == "tsugumori"
     test.it(thins and "the switch's knob thins as it pours across its trough"
-      or "the switch's knob keeps its shape as it crosses its trough", function()
+      or "the switch's knob squashes as it crosses its trough and lands round", function()
       load(style)
       -- The knob: the skin's indicator, else the block in its trough.
       local function knob()
@@ -145,7 +153,7 @@ for _, style in ipairs { "material", "tsugumori" } do
         bent = math.max(bent, math.abs(moving.width - moving.height))
       end
       if thins then test.truthy(bent > 4, "the knob did not thin as it travelled")
-      else test.truthy(bent < 0.05, "the knob stretched as it travelled") end
+      else test.truthy(bent > 0.5, "the knob crossed without a squash") end
       test.advance(240)
       local done = knob()
       test.near(done.width, done.height, 0.05, "the knob did not settle back round")

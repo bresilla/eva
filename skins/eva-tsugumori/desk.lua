@@ -13,7 +13,7 @@ local common = require("themes.kit_common")
 local get, clamp01 = common.get, common.clamp01
 return function(theme)
   -- `instrument`: the shared layouts draw it thin, dim and in outline.
-  local M = { instrument = true }
+  local M = { instrument = true, WEIGHT = { display = 300, name = 300, title = 400 } }
   local C = theme.color
   local feedback, _, keyed = require("skins.eva-tsugumori.interaction")(theme)
   local stripes = require("skins.eva-tsugumori.stripes")
@@ -344,7 +344,7 @@ return function(theme)
       rule, hazard, pip,
       M.label { text = spec.text, x = lead, y = 0, height = 14, color = ink, elide = "right",
         width = function() return math.max(0, striped and vw() - lead - 52 or get(w) - 90 - lead + 11) end },
-      spec.note and M.label { text = spec.note, anchors = { right = true }, y = 0, height = 14,
+      spec.note and M.label { text = spec.note, anchors = { right = true, right_margin = 7 }, y = 0, height = 14,
         horizontal_alignment = "right" } or nil,
     }
     registry.captions[node] = { plate = pip, rule = rule, hazard = hazard }
@@ -563,12 +563,12 @@ return function(theme)
   function M.chip(spec)
     local color = spec.color or M.signal("accent")
     local text = spec.text
-    local w = spec.width or math.ceil(12 + 5.6 * utf8.len(tostring(get(text) or "")))
+    local w = spec.width or function() return math.ceil(12 + 5.6 * utf8.len(tostring(get(text) or ""))) end
     local filled = spec.filled
     return M.draw.surface { id = spec.id, x = spec.x, y = spec.y, anchors = spec.anchors, width = w, height = 13,
       size = "none", fill = filled and color or nil, border = { width = 1, color = color },
       M.label { text = text, x = 5, y = 0, height = 13, font_size = 8, vertical_alignment = "center",
-        width = w - 9, elide = "right", letter_spacing = .5,
+        width = function() return math.max(1, get(w) - 9) end, elide = "right", letter_spacing = .5,
         color = filled and function() return C.surface end or color },
     }
   end
@@ -903,7 +903,7 @@ return function(theme)
   --- The ground of a stateful control (a quick-settings tile, a profile
   --- choice). Square plate; hover lifts its hairline, a press sinks the
   --- plate a step inside its frame, and `on` fills it with the tone and
-  --- marks it with an accent edge and the registration marks.
+  --- marks it with the registration marks.
   function M.state_surface(spec)
     local area = spec.area
     local function on() return spec.on and spec.on() == true end
@@ -928,9 +928,7 @@ return function(theme)
     node[2] = M.draw.surface { anchors = { fill = true, margins = 3 }, size = "none",
       fill = function() return tone():alpha(.14) end,
       opacity = function() return down() and 1 or 0 end, behavior = { opacity = { duration = 90 } } }
-    node[3] = M.draw.flat { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone,
-      opacity = function() return on() and 1 or 0 end, behavior = { opacity = { duration = 160 } } }
-    node[4] = registration(8, tone, 0, function() return on() and 1 or 0 end)
+    node[3] = registration(8, tone, 0, function() return on() and 1 or 0 end)
     return ui.Item(node)
   end
 

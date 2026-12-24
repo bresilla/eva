@@ -107,8 +107,6 @@ return function(theme, kit)
       stripes.box { width = 64, height = 64, gap = 7, weight = 2.5, color = function() return C.primary:alpha(.5) end } }
     local brackets, marks = H.marked { length = 7, color = line("hot") }
     for _, child in ipairs {
-      kit.draw.flat { anchors = { left = true, top = true, bottom = true }, width = 3, z = 2,
-        color = function() return C.primary end },
       brackets,
       strip,
       scan,

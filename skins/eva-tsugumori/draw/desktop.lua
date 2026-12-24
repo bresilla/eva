@@ -52,8 +52,6 @@ return function(S, _, draw)
         color = function() return tone():alpha(.16) end, behavior = { width = theme.spring.fast } },
       draw.flat { anchors = { fill = true, margins = 3 }, color = function() return tone():alpha(.14) end,
         opacity = function() return down() and 1 or 0 end, behavior = { opacity = theme.spring.effects } },
-      draw.flat { width = 3, anchors = { top = true, bottom = true, left = true }, color = tone, opacity = lit,
-        behavior = { opacity = theme.spring.effects } },
       marks(kit, 8, tone, lit) }
     local fg = face.ink(t)
     local chevron = ui.Item { anchors = { right = true, top = true, bottom = true, top_margin = 8, bottom_margin = 8,

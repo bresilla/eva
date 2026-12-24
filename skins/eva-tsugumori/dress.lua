@@ -1,16 +1,14 @@
 -- What Tsugumori's desktop lays over a skin package's drawings, by the name
 -- it draws under: a button's feedback under the pointer and a press
 -- (skins.eva-tsugumori.interaction, built when first reached) in place of
--- the package's own, and its leading edge lit hard while held; a switch's
--- block pours across its trough. Popups come in by the package's own popup
--- motion.
+-- the package's own; a switch's block pours across its trough. Popups come
+-- in by the package's own popup motion.
 local morf = require("morf")
 local ui = require("morf.ui")
 local draw = require("lib.kit.draw")
 
 return function(theme, feedback)
   local D = {}
-  local PRESSED = { button = true, toggle_button = true }
   local REACH = 10
 
   --- A switch's block pours across: it reaches `REACH` px ahead as it
@@ -36,12 +34,6 @@ return function(theme, feedback)
 
   function D.Press(t, spec, slots)
     if feedback then slots.badge = feedback(t, spec.id) end
-    local ground = slots.background
-    if PRESSED[spec.widget] and ground ~= nil and type(ground) ~= "function" then
-      ui.reparent(draw.flat { width = 3, anchors = { left = true, top = true, bottom = true },
-        color = function() return theme.color.primary end,
-        visible = function() return t.down == true end }, ground)
-    end
     local knob = slots.indicator
     if spec.widget == "switch" and knob ~= nil and type(knob) ~= "function" then pour(t, knob) end
   end
